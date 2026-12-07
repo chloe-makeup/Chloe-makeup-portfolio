@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Tiệm Makeup &amp; Cho Thuê Đồ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-title">Studio Thu Chi &amp; Tủ Đồ</span>
+        <span class="brand-sub">Makeup • Dạy học • Váy &amp; Áo dài</span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="sync-btn" id="btnOpenSync" title="Kết nối đồng bộ Google Sheets">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncLabel">Offline</span>
+        </button>
+        <div class="role-toggle" role="group" aria-label="Chế độ hiển thị">
+          <button type="button" class="role-btn active" data-role="manager">Quản lý</button>
+          <button type="button" class="role-btn" data-role="staff">Thợ / Quầy</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tab-nav" id="tabNav" aria-label="Điều hướng chính">
+      <button type="button" class="tab-btn active" data-tab="overview" data-manager-only="true">Tổng quan</button>
+      <button type="button" class="tab-btn" data-tab="calendar">Lịch hẹn</button>
+      <button type="button" class="tab-btn" data-tab="income">Nhật ký Thu</button>
+      <button type="button" class="tab-btn" data-tab="expense">Nhật ký Chi</button>
+      <button type="button" class="tab-btn" data-tab="wardrobe">Tủ đồ</button>
+      <button type="button" class="tab-btn" data-tab="forecast" data-manager-only="true">Dự kiến 6 tháng</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- TAB 1: TỔNG QUAN (MANAGER ONLY) -->
+    <section id="tab-overview" class="tab-panel active" data-manager-only="true">
+      <div class="panel-header">
+        <div>
+          <h1>Tổng quan tháng</h1>
+          <p class="muted">Số liệu tự động tổng hợp từ Nhật ký Thu, Chi &amp; Tủ đồ</p>
+        </div>
+        <div class="month-filter">
+          <label for="overviewMonth">Tháng:</label>
+          <input type="month" id="overviewMonth" />
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-income">
+          <span class="kpi-label">Tổng Doanh thu</span>
+          <strong class="kpi-value" id="kpiTotalIncome">0đ</strong>
+          <div class="kpi-breakdown" id="kpiIncomeBreakdown"></div>
+        </div>
+
+        <div class="kpi-card kpi-expense">
+          <span class="kpi-label">Tổng Chi phí</span>
+          <strong class="kpi-value" id="kpiTotalExpense">0đ</strong>
+          <div class="kpi-breakdown" id="kpiExpenseBreakdown"></div>
+        </div>
+
+        <div class="kpi-card kpi-profit">
+          <span class="kpi-label">Lãi ròng chia 50/50 (mỗi người)</span>
+          <strong class="kpi-value" id="kpiEachProfit">0đ</strong>
+          <div class="kpi-breakdown" id="kpiReimburseBreakdown"></div>
+        </div>
+
+        <div class="kpi-card kpi-status">
+          <span class="kpi-label">Cọc đang giữ &amp; Tủ đồ khóa</span>
+          <strong class="kpi-value" id="kpiDepositHeld">0đ</strong>
+          <div class="kpi-breakdown" id="kpiLockedCount"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Thông số chia lãi &amp; Đối soát cuối tháng</h2>
+        </div>
+        <div class="settings-grid">
+          <label class="field">
+            <span>Tỷ lệ chia Bạn (%)</span>
+            <input type="number" id="cfgShareYou" min="0" max="100" step="1" />
+          </label>
+          <label class="field">
+            <span>Tỷ lệ chia 2T (%)</span>
+            <input type="number" id="cfgShare2T" disabled />
+          </label>
+          <label class="field">
+            <span>Trích hoàn vốn / Khấu hao tháng (đ)</span>
+            <input type="number" id="cfgCapitalRecovery" min="0" step="100000" />
+          </label>
+          <label class="field">
+            <span>% Quỹ tái đầu tư tủ đồ</span>
+            <input type="number" id="cfgWardrobeFundPct" min="0" max="100" step="1" />
+          </label>
+        </div>
+        <div class="summary-table-wrap">
+          <table class="data-table">
+            <tbody id="overviewSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: LỊCH HẸN (APPLE CALENDAR STYLE) -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Lịch hẹn khách</h1>
+          <p class="muted">Theo dõi lịch Makeup, Thử đồ, Dạy học &amp; xuất sang Apple Calendar (.ics)</p>
+        </div>
+        <div class="cal-nav-actions">
+          <button type="button" class="btn btn-secondary" id="btnCalPrev">‹ Tháng trước</button>
+          <button type="button" class="btn btn-secondary" id="btnCalToday">Hôm nay</button>
+          <button type="button" class="btn btn-secondary" id="btnCalNext">Tháng sau ›</button>
+        </div>
+      </div>
+
+      <div class="cal-layout">
+        <div class="card cal-grid-card">
+          <div class="card-header">
+            <h2 id="calMonthTitle">Tháng 12, 2026</h2>
+            <div class="cal-legend">
+              <span class="legend-item"><i class="dot dot-makeup"></i>Makeup</span>
+              <span class="legend-item"><i class="dot dot-fitting"></i>Thử đồ</span>
+              <span class="legend-item"><i class="dot dot-teach"></i>Dạy học</span>
+              <span class="legend-item"><i class="dot dot-return"></i>Lấy/Trả đồ</span>
+            </div>
+          </div>
+          <div class="cal-weekdays">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+          <div class="cal-days" id="calDaysGrid"></div>
+        </div>
+
+        <div class="cal-side">
+          <div class="card">
+            <div class="card-header">
+              <h2 id="calSelectedDateTitle">Lịch ngày ...</h2>
+            </div>
+            <div id="calDayEvents" class="cal-events-list"></div>
+          </div>
+
+          <form id="calendarForm" class="card form-card">
+            <div class="card-header">
+              <h2>Đặt lịch hẹn mới</h2>
+            </div>
+            <div class="form-grid">
+              <label class="field">
+                <span>Ngày hẹn</span>
+                <input type="date" id="calDate" required />
+              </label>
+              <label class="field">
+                <span>Loại hẹn</span>
+                <select id="calType" required>
+                  <option value="Makeup">Makeup</option>
+                  <option value="Thử đồ">Thử đồ</option>
+                  <option value="Dạy học">Dạy học</option>
+                  <option value="Lấy/Trả đồ">Lấy/Trả đồ</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Giờ bắt đầu</span>
+                <input type="time" id="calStart" value="09:00" required />
+              </label>
+              <label class="field">
+                <span>Giờ kết thúc</span>
+                <input type="time" id="calEnd" value="10:30" required />
+              </label>
+              <label class="field field-wide">
+                <span>Tên khách / SĐT</span>
+                <input type="text" id="calCustomer" placeholder="VD: Chị Ngọc - 0908xxx" required />
+              </label>
+              <label class="field">
+                <span>Mã đồ liên quan (nếu có)</span>
+                <input type="text" id="calDressCode" placeholder="VD: VC-02" />
+              </label>
+              <label class="field field-wide">
+                <span>Ghi chú</span>
+                <input type="text" id="calNote" placeholder="VD: Thử 2 mẫu váy tiệc tối" />
+              </label>
+            </div>
+            <div class="form-footer">
+              <span></span>
+              <button type="submit" class="btn btn-primary">Lưu lịch hẹn</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NHẬT KÝ THU -->
+    <section id="tab-income" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Nhật ký Thu</h1>
+          <p class="muted">Chọn mã đồ đang Sẵn sàng, tự nhảy giá &amp; tự tách dòng Combo</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnExportIncome">Xuất CSV Thu</button>
+      </div>
+
+      <form id="incomeForm" class="card form-card">
+        <div class="card-header">
+          <h2>Thêm giao dịch Thu mới</h2>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Ngày</span>
+            <input type="date" id="incDate" required />
+          </label>
+
+          <label class="field">
+            <span>Tên khách / SĐT</span>
+            <input type="text" id="incCustomer" placeholder="VD: Chị Lan - 0909xxx" required />
+          </label>
+
+          <label class="field">
+            <span>Loại giao dịch</span>
+            <select id="incType" required>
+              <option value="Makeup">Makeup</option>
+              <option value="Dạy học">Dạy học</option>
+              <option value="Thuê đồ">Thuê đồ</option>
+              <option value="Combo">Combo (Makeup + Thuê đồ)</option>
+              <option value="Phụ kiện/Khác">Phụ kiện/Khác</option>
+            </select>
+          </label>
+
+          <label class="field" id="incMakeupPriceWrap">
+            <span id="incMakeupPriceLabel">Giá dịch vụ (đ)</span>
+            <input type="number" id="incMakeupPrice" min="0" step="10000" value="400000" />
+          </label>
+
+          <label class="field hidden" id="incDressWrap">
+            <span>Mã đồ thuê (Chỉ hiện đồ Sẵn sàng)</span>
+            <select id="incDressCode">
+              <option value="">-- Chọn mã đồ --</option>
+            </select>
+          </label>
+
+          <label class="field hidden" id="incDressPriceWrap">
+            <span>Giá thuê niêm yết (đ)</span>
+            <input type="number" id="incDressPrice" min="0" step="10000" readonly />
+          </label>
+
+          <label class="field">
+            <span>Giảm giá / Combo (đ)</span>
+            <input type="number" id="incDiscount" min="0" step="10000" value="0" />
+          </label>
+
+          <label class="field hidden" id="incDepositWrap">
+            <span>Tiền cọc thế chân (đ)</span>
+            <input type="number" id="incDeposit" min="0" step="50000" value="0" />
+          </label>
+
+          <label class="field hidden" id="incDepositStatusWrap">
+            <span>Trạng thái cọc</span>
+            <select id="incDepositStatus">
+              <option value="Đang giữ cọc">Đang giữ cọc</option>
+              <option value="Không có">Không có</option>
+              <option value="Đã hoàn cọc">Đã hoàn cọc</option>
+              <option value="Trừ cọc hỏng đồ">Trừ cọc hỏng đồ</option>
+            </select>
+          </label>
+
+          <label class="field field-wide">
+            <span>Thanh toán &amp; Ghi chú</span>
+            <input type="text" id="incNote" placeholder="VD: CK - Đã chụp ảnh tình trạng váy" />
+          </label>
+        </div>
+
+        <div class="form-footer">
+          <div class="live-total">
+            Thực thu: <strong id="incLiveTotal">400.000đ</strong>
+          </div>
+          <button type="submit" class="btn btn-primary">Lưu giao dịch Thu</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Danh sách Thu</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Khách hàng</th>
+                <th>Mã đồ</th>
+                <th>Nhóm</th>
+                <th>Niêm yết</th>
+                <th>Giảm</th>
+                <th>Thực thu</th>
+                <th>Cọc</th>
+                <th>Trạng thái cọc</th>
+                <th>Ghi chú</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="incomeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: NHẬT KÝ CHI -->
+    <section id="tab-expense" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Nhật ký Chi</h1>
+          <p class="muted">Theo dõi giặt ủi, sửa đồ, vật tư &amp; người ứng tiền</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnExportExpense">Xuất CSV Chi</button>
+      </div>
+
+      <form id="expenseForm" class="card form-card">
+        <div class="card-header">
+          <h2>Thêm khoản Chi mới</h2>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Ngày</span>
+            <input type="date" id="expDate" required />
+          </label>
+          <label class="field field-wide">
+            <span>Nội dung chi</span>
+            <input type="text" id="expDesc" placeholder="VD: Giặt hấp váy VC-01 + Bóp eo AD-02" required />
+          </label>
+          <label class="field">
+            <span>Nhóm chi phí</span>
+            <select id="expCategory" required>
+              <option value="Giặt ủi">Giặt ủi</option>
+              <option value="Sửa đồ">Sửa đồ</option>
+              <option value="Mỹ phẩm/Vật tư">Mỹ phẩm/Vật tư</option>
+              <option value="Điện/Nước/Net">Điện/Nước/Net</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Người ứng tiền</span>
+            <select id="expPayer" required>
+              <option value="Quỹ tiệm">Quỹ tiệm</option>
+              <option value="2T">2T</option>
+              <option value="Bạn">Bạn</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Số tiền (đ)</span>
+            <input type="number" id="expAmount" min="0" step="10000" required />
+          </label>
+          <label class="field field-wide">
+            <span>Ghi chú</span>
+            <input type="text" id="expNote" placeholder="VD: Tiệm giặt cô Ba" />
+          </label>
+        </div>
+        <div class="form-footer">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Lưu khoản Chi</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Danh sách Chi</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Nội dung</th>
+                <th>Nhóm</th>
+                <th>Người ứng</th>
+                <th>Số tiền</th>
+                <th>Ghi chú</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="expenseTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUẢN LÝ TỦ ĐỒ -->
+    <section id="tab-wardrobe" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Quản lý Tủ đồ (Khóa 3 ngày)</h1>
+          <p class="muted">Đồ Đang thuê / Đang giặt-sửa sẽ tự khóa không cho chọn ở Nhật ký Thu</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnExportWardrobe">Xuất CSV Tủ đồ</button>
+      </div>
+
+      <form id="wardrobeForm" class="card form-card">
+        <div class="card-header">
+          <h2>Thêm mẫu đồ mới vào tủ</h2>
+        </div>
+        <div class="form-grid">
+          <label class="field">
+            <span>Mã đồ</span>
+            <input type="text" id="wdCode" placeholder="VD: VC-05" required />
+          </label>
+          <label class="field">
+            <span>Tên / Mô tả</span>
+            <input type="text" id="wdName" placeholder="VD: Váy satin trắng trễ vai" required />
+          </label>
+          <label class="field">
+            <span>Phân loại</span>
+            <select id="wdCategory" required>
+              <option value="Áo dài">Áo dài</option>
+              <option value="Váy thường">Váy thường</option>
+              <option value="Váy cao cấp">Váy cao cấp</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Giá nhập (đ)</span>
+            <input type="number" id="wdCost" min="0" step="50000" required />
+          </label>
+          <label class="field">
+            <span>Giá thuê niêm yết (đ)</span>
+            <input type="number" id="wdPrice" min="0" step="50000" required />
+          </label>
+        </div>
+        <div class="form-footer">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Thêm vào tủ đồ</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Danh sách Tủ đồ</h2>
+          <div class="filter-pills" id="wardrobeFilter">
+            <button type="button" class="pill active" data-filter="ALL">Tất cả</button>
+            <button type="button" class="pill" data-filter="Sẵn sàng">Sẵn sàng</button>
+            <button type="button" class="pill" data-filter="Đang thuê">Đang thuê</button>
+            <button type="button" class="pill" data-filter="Đang giặt-sửa">Đang giặt-sửa</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Tên / Mô tả</th>
+                <th>Loại</th>
+                <th>Giá nhập</th>
+                <th>Giá thuê</th>
+                <th>Lượt thuê</th>
+                <th>Doanh thu</th>
+                <th>Thuê gần nhất</th>
+                <th>Mở lại (+3 ngày)</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="wardrobeTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DỰ KIẾN 6 THÁNG (MANAGER ONLY) -->
+    <section id="tab-forecast" class="tab-panel" data-manager-only="true">
+      <div class="panel-header">
+        <div>
+          <h1>Dự kiến Đầu tư &amp; Lợi nhuận 6 tháng</h1>
+          <p class="muted">Chỉnh sửa trực tiếp số lượng hoặc đơn giá để mô phỏng thời điểm hoàn vốn 50/50</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btnResetForecast">Khôi phục số mặc định</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Tổng vốn ban đầu</span>
+          <strong class="kpi-value" id="fcTotalCapex">0đ</strong>
+          <div class="kpi-breakdown" id="fcEachCapex">Mỗi người (50/50): 0đ</div>
+        </div>
+        <div class="kpi-card kpi-income">
+          <span class="kpi-label">Doanh thu dự kiến / tháng</span>
+          <strong class="kpi-value" id="fcMonthlyRev">0đ</strong>
+          <div class="kpi-breakdown" id="fcMonthlyCost">Chi phí tháng: 0đ</div>
+        </div>
+        <div class="kpi-card kpi-profit">
+          <span class="kpi-label">Lợi nhuận / tháng (Toàn tiệm)</span>
+          <strong class="kpi-value" id="fcMonthlyProfit">0đ</strong>
+          <div class="kpi-breakdown" id="fcEachProfit">Mỗi người (50/50): 0đ/tháng</div>
+        </div>
+        <div class="kpi-card kpi-status">
+          <span class="kpi-label">Thời gian hòa vốn</span>
+          <strong class="kpi-value" id="fcPaybackMonths">0 tháng</strong>
+          <div class="kpi-breakdown" id="fcSixMonthNet">Dư lãi sau 6 tháng: 0đ</div>
+        </div>
+      </div>
+
+      <div class="forecast-columns">
+        <div class="card">
+          <div class="card-header"><h2>I. Vốn đầu tư ban đầu</h2></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr><th>Hạng mục</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+              </thead>
+              <tbody id="fcCapexBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>II. Doanh thu dự kiến / tháng</h2></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr><th>Dịch vụ</th><th>Khách/tháng</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+              </thead>
+              <tbody id="fcRevBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>III. Chi phí vận hành dự kiến / tháng</h2></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>Khoản chi</th><th>Số lượng/lượt</th><th>Đơn giá</th><th>Thành tiền</th></tr>
+            </thead>
+            <tbody id="fcOpexBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>IV. Dòng tiền lũy kế 6 tháng đầu</h2></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tháng</th>
+                <th>Doanh thu</th>
+                <th>Chi phí</th>
+                <th>Lãi tháng</th>
+                <th>Lũy kế lãi</th>
+                <th>Vốn chưa thu hồi</th>
+                <th>Lãi ròng sau hoàn vốn</th>
+              </tr>
+            </thead>
+            <tbody id="fcTimelineBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="syncModalTitle">Kết nối đồng bộ Google Sheets</h2>
+        <button type="button" class="btn-icon-del" id="btnCloseSync">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom: 12px;">
+        Dán URL Web App từ Google Apps Script để Bạn (TP.HCM) và 2T (Long An) dùng chung dữ liệu qua mạng. Để trống nếu chỉ dùng offline trên máy này.
+      </p>
+      <label class="field">
+        <span>URL Google Apps Script Web App</span>
+        <input type="url" id="syncApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </label>
+      <div class="form-footer">
+        <button type="button" class="btn btn-secondary" id="btnSyncRefresh">Tải lại từ Sheets</button>
+        <button type="button" class="btn btn-primary" id="btnSaveSync">Lưu kết nối</button>
+      </div>
+      <div id="shareLinkWrap" class="share-link-box hidden">
+        <span class="muted">Link gửi cho 2T (tự động kết nối sẵn):</span>
+        <input type="text" id="shareLinkOutput" readonly />
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

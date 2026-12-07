@@ -1,0 +1,1150 @@
+const STORAGE_KEY = "studio_makeup_rental_v1";
+const API_URL_KEY = "studio_sheets_api_url";
+
+const DEFAULT_STATE = {
+  role: "manager",
+  selectedMonth: "2026-12",
+  apiUrl: "",
+  settings: {
+    shareYou: 50,
+    capitalRecovery: 0,
+    wardrobeFundPct: 10
+  },
+  appointments: [
+    { id: "a1", date: "2026-12-08", startTime: "09:00", endTime: "10:30", customer: "Chị Ngọc - 0908111222", type: "Makeup", dressCode: "", note: "Makeup đi tiệc sáng" },
+    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", note: "Thử váy cao cấp cho tiệc cuối tuần" }
+  ],
+  wardrobe: [
+    { code: "AD-01", name: "Áo dài mẫu 1", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
+    { code: "AD-02", name: "Áo dài mẫu 2", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
+    { code: "AD-03", name: "Áo dài mẫu 3", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
+    { code: "AD-04", name: "Áo dài mẫu 4", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
+    { code: "AD-05", name: "Áo dài mẫu 5", category: "Áo dài", cost: 500000, price: 200000, status: "Đang thuê" },
+    { code: "VT-01", name: "Váy thường mẫu 1", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
+    { code: "VT-02", name: "Váy thường mẫu 2", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
+    { code: "VT-03", name: "Váy thường mẫu 3", category: "Váy thường", cost: 800000, price: 250000, status: "Đang thuê" },
+    { code: "VT-04", name: "Váy thường mẫu 4", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
+    { code: "VT-05", name: "Váy thường mẫu 5", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
+    { code: "VT-06", name: "Váy thường mẫu 6", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
+    { code: "VC-01", name: "Váy cao cấp mẫu 1", category: "Váy cao cấp", cost: 1500000, price: 450000, status: "Đang thuê" },
+    { code: "VC-02", name: "Váy cao cấp mẫu 2", category: "Váy cao cấp", cost: 1500000, price: 450000, status: "Sẵn sàng" },
+    { code: "VC-03", name: "Váy cao cấp mẫu 3", category: "Váy cao cấp", cost: 2000000, price: 550000, status: "Sẵn sàng" },
+    { code: "VC-04", name: "Váy cao cấp mẫu 4", category: "Váy cao cấp", cost: 2000000, price: 550000, status: "Sẵn sàng" }
+  ],
+  incomes: [
+    { id: "i1", date: "2026-12-05", customer: "Chị Lan - 0909123456", dressCode: "", category: "Makeup", listPrice: 500000, discount: 50000, deposit: 0, depositStatus: "Không có", note: "CK - Combo đi tiệc (dòng Makeup)" },
+    { id: "i2", date: "2026-12-05", customer: "Chị Lan - 0909123456", dressCode: "VC-01", category: "Thuê đồ", listPrice: 450000, discount: 50000, deposit: 500000, depositStatus: "Đang giữ cọc", note: "CK - Combo đi tiệc (dòng Thuê váy)" },
+    { id: "i3", date: "2026-12-06", customer: "Bạn Mai - 0912345678", dressCode: "", category: "Dạy học", listPrice: 1500000, discount: 0, deposit: 0, depositStatus: "Không có", note: "CK - Khóa makeup cá nhân" },
+    { id: "i4", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "VT-03", category: "Thuê đồ", listPrice: 250000, discount: 0, deposit: 400000, depositStatus: "Đang giữ cọc", note: "Thuê váy thường" },
+    { id: "i5", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "AD-05", category: "Thuê đồ", listPrice: 200000, discount: 0, deposit: 300000, depositStatus: "Đang giữ cọc", note: "Thuê áo dài" }
+  ],
+  expenses: [
+    { id: "e1", date: "2026-12-06", desc: "Giặt hấp váy VC-01", category: "Giặt ủi", payer: "2T", amount: 100000, note: "Tiệm giặt cô Ba (2T ứng trước)" },
+    { id: "e2", date: "2026-12-06", desc: "Bóp eo áo dài AD-02 cho khách", category: "Sửa đồ", payer: "Quỹ tiệm", amount: 50000, note: "Cô Tư sửa đồ" },
+    { id: "e3", date: "2026-12-07", desc: "Bông tẩy trang + mút dùng 1 lần", category: "Mỹ phẩm/Vật tư", payer: "Bạn", amount: 250000, note: "Mua sỉ đầu tháng" }
+  ],
+  forecast: {
+    capex: [
+      { id: "c1", name: "Váy thường", qty: 6, unitPrice: 800000 },
+      { id: "c2", name: "Áo dài", qty: 5, unitPrice: 500000 },
+      { id: "c3", name: "Váy cao cấp", qty: 4, unitPrice: 1500000 },
+      { id: "c4", name: "Trang sức & Phụ kiện", qty: 1, unitPrice: 2000000 },
+      { id: "c5", name: "Đầu tư công cụ dụng cụ", qty: 1, unitPrice: 15000000 },
+      { id: "c6", name: "Chi phí phát sinh ban đầu", qty: 1, unitPrice: 5000000 }
+    ],
+    revenue: [
+      { id: "r1", name: "Thuê Váy thường (lẻ)", qty: 2, unitPrice: 250000, isRental: true },
+      { id: "r2", name: "Thuê Áo dài (lẻ)", qty: 2, unitPrice: 200000, isRental: true },
+      { id: "r3", name: "Thuê Váy cao cấp (lẻ)", qty: 0, unitPrice: 450000, isRental: true },
+      { id: "r4", name: "Dạy makeup cá nhân (6 buổi)", qty: 2, unitPrice: 2000000, isRental: false },
+      { id: "r5", name: "Makeup dâu", qty: 1, unitPrice: 2000000, isRental: false },
+      { id: "r6", name: "Makeup thường", qty: 3, unitPrice: 400000, isRental: false },
+      { id: "r7", name: "Makeup event", qty: 3, unitPrice: 700000, isRental: false },
+      { id: "r8", name: "Combo Makeup thường + Váy thường (-50k)", qty: 2, unitPrice: 600000, isRental: true }
+    ],
+    laundryUnitPrice: 50000,
+    opex: [
+      { id: "o2", name: "Sửa đồ", qty: 1, unitPrice: 200000 },
+      { id: "o3", name: "Mỹ phẩm & Vật tư tiêu hao", qty: 1, unitPrice: 500000 },
+      { id: "o4", name: "Điện, nước, internet", qty: 1, unitPrice: 800000 },
+      { id: "o5", name: "Chi phí phát sinh hằng tháng", qty: 1, unitPrice: 2000000 }
+    ]
+  }
+};
+
+let state = loadState();
+let wardrobeFilter = "ALL";
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+      forecast: { ...DEFAULT_STATE.forecast, ...(parsed.forecast || {}) }
+    };
+  } catch {
+    return structuredClone(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function formatVND(num) {
+  return `${Math.round(Number(num) || 0).toLocaleString("vi-VN")}đ`;
+}
+
+function formatDateVN(isoDate) {
+  if (!isoDate) return "";
+  const [y, m, d] = isoDate.split("-");
+  if (!y || !m || !d) return isoDate;
+  return `${d}/${m}/${y}`;
+}
+
+function addDaysISO(isoDate, days) {
+  if (!isoDate) return "";
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
+
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2600);
+}
+
+function suggestedDeposit(category) {
+  if (category === "Áo dài") return 300000;
+  if (category === "Váy thường") return 400000;
+  return 800000;
+}
+
+/* ---------------- ROLE & NAVIGATION ---------------- */
+function applyRoleUI() {
+  const isManager = state.role === "manager";
+  document.querySelectorAll(".role-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.role === state.role);
+  });
+  document.querySelectorAll('[data-manager-only="true"]').forEach((el) => {
+    el.classList.toggle("hidden", !isManager);
+  });
+
+  const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
+  if (!isManager && (activeTab === "overview" || activeTab === "forecast")) {
+    switchTab("income");
+  }
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tabId);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${tabId}`);
+  });
+}
+
+/* ---------------- OVERVIEW TAB ---------------- */
+function renderOverview() {
+  const month = state.selectedMonth;
+  const monthIncomes = state.incomes.filter((i) => !month || i.date.startsWith(month));
+  const monthExpenses = state.expenses.filter((e) => !month || e.date.startsWith(month));
+
+  const sumCat = (cat) =>
+    monthIncomes
+      .filter((i) => i.category === cat)
+      .reduce((s, i) => s + Math.max(0, (i.listPrice || 0) - (i.discount || 0)), 0);
+
+  const revMakeup = sumCat("Makeup");
+  const revTeach = sumCat("Dạy học");
+  const revRent = sumCat("Thuê đồ");
+  const revOther = sumCat("Phụ kiện/Khác");
+  const totalRev = revMakeup + revTeach + revRent + revOther;
+
+  const depositHeld = state.incomes
+    .filter((i) => i.depositStatus === "Đang giữ cọc")
+    .reduce((s, i) => s + (Number(i.deposit) || 0), 0);
+
+  const sumExp = (cat) =>
+    monthExpenses.filter((e) => e.category === cat).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+  const expLaundry = sumExp("Giặt ủi");
+  const expRepair = sumExp("Sửa đồ");
+  const expCosmetic = sumExp("Mỹ phẩm/Vật tư");
+  const expUtil = sumExp("Điện/Nước/Net");
+  const expMkt = sumExp("Marketing");
+  const expOther = sumExp("Khác");
+  const totalExp = expLaundry + expRepair + expCosmetic + expUtil + expMkt + expOther;
+
+  const grossProfit = totalRev - totalExp;
+  const shareYouPct = Number(state.settings.shareYou) / 100;
+  const share2TPct = 1 - shareYouPct;
+  const capRec = Math.min(Math.max(0, grossProfit), Number(state.settings.capitalRecovery) || 0);
+  const wardrobeFund = Math.round(revRent * ((Number(state.settings.wardrobeFundPct) || 0) / 100));
+  const netToSplit = Math.max(0, grossProfit - capRec - wardrobeFund);
+  const youReceive = Math.round(netToSplit * shareYouPct + capRec);
+  const twoTReceive = Math.round(netToSplit * share2TPct);
+
+  const reimburse2T = monthExpenses
+    .filter((e) => e.payer === "2T")
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const reimburseYou = monthExpenses
+    .filter((e) => e.payer === "Bạn")
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+  const lockedItems = state.wardrobe.filter((w) => w.status !== "Sẵn sàng");
+
+  document.getElementById("kpiTotalIncome").textContent = formatVND(totalRev);
+  document.getElementById("kpiIncomeBreakdown").innerHTML =
+    `Makeup: ${formatVND(revMakeup)} • Dạy: ${formatVND(revTeach)}<br>Thuê đồ: ${formatVND(revRent)} • Khác: ${formatVND(revOther)}`;
+
+  document.getElementById("kpiTotalExpense").textContent = formatVND(totalExp);
+  document.getElementById("kpiExpenseBreakdown").innerHTML =
+    `Giặt/Sửa: ${formatVND(expLaundry + expRepair)} • Vật tư: ${formatVND(expCosmetic)}<br>Điện/Net/Mkt/Khác: ${formatVND(expUtil + expMkt + expOther)}`;
+
+  document.getElementById("kpiEachProfit").textContent = formatVND(twoTReceive);
+  document.getElementById("kpiReimburseBreakdown").innerHTML =
+    `Bạn nhận: ${formatVND(youReceive)} • 2T nhận: ${formatVND(twoTReceive)}<br>Hoàn ứng 2T: ${formatVND(reimburse2T)} • Hoàn ứng Bạn: ${formatVND(reimburseYou)}`;
+
+  document.getElementById("kpiDepositHeld").textContent = formatVND(depositHeld);
+  document.getElementById("kpiLockedCount").innerHTML =
+    `Đang khóa: <strong>${lockedItems.length}/${state.wardrobe.length}</strong> bộ<br>(${lockedItems.map((w) => w.code).join(", ") || "Tất cả sẵn sàng"})`;
+
+  document.getElementById("cfgShareYou").value = state.settings.shareYou;
+  document.getElementById("cfgShare2T").value = 100 - Number(state.settings.shareYou);
+  document.getElementById("cfgCapitalRecovery").value = state.settings.capitalRecovery;
+  document.getElementById("cfgWardrobeFundPct").value = state.settings.wardrobeFundPct;
+
+  const rows = [
+    ["I. Tổng Doanh thu tháng", formatVND(totalRev), "row-total"],
+    ["Theo dõi riêng: Tiền cọc đang giữ", formatVND(depositHeld), ""],
+    ["II. Tổng Chi phí vận hành", formatVND(totalExp), "row-total"],
+    ["Lợi nhuận gộp (Doanh thu - Chi phí)", formatVND(grossProfit), ""],
+    ["Trừ trích hoàn vốn / Khấu hao cho Bạn", formatVND(capRec), ""],
+    ["Trừ Quỹ tái đầu tư tủ đồ", formatVND(wardrobeFund), ""],
+    ["LÃI RÒNG ĐỂ CHIA", formatVND(netToSplit), "row-total"],
+    [`Bạn nhận (${state.settings.shareYou}% lãi + hoàn vốn)`, formatVND(youReceive), "row-highlight"],
+    [`2T nhận (${100 - state.settings.shareYou}% lãi)`, formatVND(twoTReceive), "row-highlight"],
+    ["Hoàn lại tiền ứng cho 2T", formatVND(reimburse2T), ""],
+    ["Hoàn lại tiền ứng cho Bạn", formatVND(reimburseYou), ""]
+  ];
+
+  document.getElementById("overviewSummaryBody").innerHTML = rows
+    .map(
+      ([label, val, cls]) =>
+        `<tr class="${cls}"><td>${esc(label)}</td><td class="num">${esc(val)}</td></tr>`
+    )
+    .join("");
+}
+
+/* ---------------- INCOME TAB ---------------- */
+function updateIncomeFormUI() {
+  const type = document.getElementById("incType").value;
+  const hasMakeup = type === "Makeup" || type === "Dạy học" || type === "Phụ kiện/Khác" || type === "Combo";
+  const hasDress = type === "Thuê đồ" || type === "Combo";
+
+  document.getElementById("incMakeupPriceWrap").classList.toggle("hidden", !hasMakeup);
+  document.getElementById("incDressWrap").classList.toggle("hidden", !hasDress);
+  document.getElementById("incDressPriceWrap").classList.toggle("hidden", !hasDress);
+  document.getElementById("incDepositWrap").classList.toggle("hidden", !hasDress);
+  document.getElementById("incDepositStatusWrap").classList.toggle("hidden", !hasDress);
+
+  document.getElementById("incMakeupPriceLabel").textContent =
+    type === "Combo" ? "Giá Makeup trong Combo (đ)" : "Giá dịch vụ (đ)";
+
+  if (type === "Combo" && Number(document.getElementById("incDiscount").value) === 0) {
+    document.getElementById("incDiscount").value = 50000;
+  }
+
+  populateAvailableDressOptions();
+  updateIncomeLiveTotal();
+}
+
+function populateAvailableDressOptions() {
+  const select = document.getElementById("incDressCode");
+  const currentVal = select.value;
+  const readyItems = state.wardrobe.filter((w) => w.status === "Sẵn sàng");
+
+  select.innerHTML = `<option value="">-- Chọn mã đồ (${readyItems.length} sẵn sàng) --</option>`;
+  readyItems.forEach((w) => {
+    const opt = document.createElement("option");
+    opt.value = w.code;
+    opt.textContent = `${w.code} — ${w.name} (${formatVND(w.price)})`;
+    select.appendChild(opt);
+  });
+
+  if (readyItems.some((w) => w.code === currentVal)) {
+    select.value = currentVal;
+  } else {
+    document.getElementById("incDressPrice").value = "";
+  }
+}
+
+function updateIncomeLiveTotal() {
+  const type = document.getElementById("incType").value;
+  const makeupPrice = Number(document.getElementById("incMakeupPrice").value) || 0;
+  const dressPrice = Number(document.getElementById("incDressPrice").value) || 0;
+  const discount = Number(document.getElementById("incDiscount").value) || 0;
+
+  let gross = 0;
+  if (type === "Combo") gross = makeupPrice + dressPrice;
+  else if (type === "Thuê đồ") gross = dressPrice;
+  else gross = makeupPrice;
+
+  const net = Math.max(0, gross - discount);
+  document.getElementById("incLiveTotal").textContent = formatVND(net);
+}
+
+function renderIncomes() {
+  const tbody = document.getElementById("incomeTableBody");
+  const sorted = [...state.incomes].sort((a, b) => b.date.localeCompare(a.date));
+
+  tbody.innerHTML = sorted
+    .map((item) => {
+      const net = Math.max(0, (Number(item.listPrice) || 0) - (Number(item.discount) || 0));
+      const depCell = item.deposit > 0
+        ? `<select class="status-select" data-deposit-id="${esc(item.id)}">
+            ${["Đang giữ cọc", "Đã hoàn cọc", "Trừ cọc hỏng đồ", "Không có"]
+              .map((st) => `<option value="${st}" ${item.depositStatus === st ? "selected" : ""}>${st}</option>`)
+              .join("")}
+          </select>`
+        : `<span class="muted">Không có</span>`;
+
+      return `<tr>
+        <td>${esc(formatDateVN(item.date))}</td>
+        <td>${esc(item.customer)}</td>
+        <td>${item.dressCode ? `<span class="badge">${esc(item.dressCode)}</span>` : "—"}</td>
+        <td>${esc(item.category)}</td>
+        <td class="num">${formatVND(item.listPrice)}</td>
+        <td class="num">${formatVND(item.discount)}</td>
+        <td class="num"><strong>${formatVND(net)}</strong></td>
+        <td class="num">${formatVND(item.deposit)}</td>
+        <td>${depCell}</td>
+        <td>${esc(item.note)}</td>
+        <td><button type="button" class="btn-icon-del" data-del-income="${esc(item.id)}" title="Xóa">✕</button></td>
+      </tr>`;
+    })
+    .join("");
+}
+
+/* ---------------- EXPENSE TAB ---------------- */
+function renderExpenses() {
+  const tbody = document.getElementById("expenseTableBody");
+  const sorted = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date));
+
+  tbody.innerHTML = sorted
+    .map(
+      (item) => `<tr>
+        <td>${esc(formatDateVN(item.date))}</td>
+        <td>${esc(item.desc)}</td>
+        <td><span class="badge">${esc(item.category)}</span></td>
+        <td>${esc(item.payer)}</td>
+        <td class="num"><strong>${formatVND(item.amount)}</strong></td>
+        <td>${esc(item.note)}</td>
+        <td><button type="button" class="btn-icon-del" data-del-expense="${esc(item.id)}" title="Xóa">✕</button></td>
+      </tr>`
+    )
+    .join("");
+}
+
+/* ---------------- WARDROBE TAB ---------------- */
+function renderWardrobe() {
+  const tbody = document.getElementById("wardrobeTableBody");
+  const items = state.wardrobe.filter(
+    (w) => wardrobeFilter === "ALL" || w.status === wardrobeFilter
+  );
+
+  tbody.innerHTML = items
+    .map((w) => {
+      const rentals = state.incomes.filter((i) => i.dressCode === w.code);
+      const rentCount = rentals.length;
+      const totalRev = rentals.reduce(
+        (s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)),
+        0
+      );
+      const lastDate = rentals.reduce((max, i) => (i.date > max ? i.date : max), "");
+      const readyDate = lastDate ? addDaysISO(lastDate, 3) : "";
+
+      const statusCls =
+        w.status === "Sẵn sàng"
+          ? "status-ready"
+          : w.status === "Đang thuê"
+          ? "status-rented"
+          : "status-cleaning";
+
+      return `<tr>
+        <td><strong>${esc(w.code)}</strong></td>
+        <td>${esc(w.name)}</td>
+        <td>${esc(w.category)}</td>
+        <td class="num">${formatVND(w.cost)}</td>
+        <td class="num">${formatVND(w.price)}</td>
+        <td class="num">${rentCount}</td>
+        <td class="num">${formatVND(totalRev)}</td>
+        <td>${lastDate ? esc(formatDateVN(lastDate)) : "—"}</td>
+        <td>${readyDate ? esc(formatDateVN(readyDate)) : "—"}</td>
+        <td>
+          <select class="status-select ${statusCls}" data-wardrobe-status="${esc(w.code)}">
+            ${["Sẵn sàng", "Đang thuê", "Đang giặt-sửa"]
+              .map((st) => `<option value="${st}" ${w.status === st ? "selected" : ""}>${st}</option>`)
+              .join("")}
+          </select>
+        </td>
+      </tr>`;
+    })
+    .join("");
+}
+
+/* ---------------- FORECAST TAB ---------------- */
+function renderForecast() {
+  const fc = state.forecast;
+
+  const totalCapex = fc.capex.reduce((s, r) => s + r.qty * r.unitPrice, 0);
+  document.getElementById("fcCapexBody").innerHTML =
+    fc.capex
+      .map(
+        (r) => `<tr>
+        <td>${esc(r.name)}</td>
+        <td class="num"><input type="number" class="inline-input inline-input-sm" min="0" value="${r.qty}" data-fc-group="capex" data-fc-id="${r.id}" data-fc-field="qty" /></td>
+        <td class="num"><input type="number" class="inline-input" min="0" step="50000" value="${r.unitPrice}" data-fc-group="capex" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
+        <td class="num"><strong>${formatVND(r.qty * r.unitPrice)}</strong></td>
+      </tr>`
+      )
+      .join("") +
+    `<tr class="row-total"><td colspan="3">TỔNG VỐN ĐẦU TƯ BAN ĐẦU</td><td class="num">${formatVND(totalCapex)}</td></tr>`;
+
+  const totalRev = fc.revenue.reduce((s, r) => s + r.qty * r.unitPrice, 0);
+  const totalRentalUnits = fc.revenue
+    .filter((r) => r.isRental)
+    .reduce((s, r) => s + Number(r.qty || 0), 0);
+
+  document.getElementById("fcRevBody").innerHTML =
+    fc.revenue
+      .map(
+        (r) => `<tr>
+        <td>${esc(r.name)}</td>
+        <td class="num"><input type="number" class="inline-input inline-input-sm" min="0" value="${r.qty}" data-fc-group="revenue" data-fc-id="${r.id}" data-fc-field="qty" /></td>
+        <td class="num"><input type="number" class="inline-input" min="0" step="50000" value="${r.unitPrice}" data-fc-group="revenue" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
+        <td class="num"><strong>${formatVND(r.qty * r.unitPrice)}</strong></td>
+      </tr>`
+      )
+      .join("") +
+    `<tr class="row-total"><td colspan="3">TỔNG DOANH THU / THÁNG</td><td class="num">${formatVND(totalRev)}</td></tr>`;
+
+  const laundryCost = totalRentalUnits * (Number(fc.laundryUnitPrice) || 0);
+  const otherOpex = fc.opex.reduce((s, r) => s + r.qty * r.unitPrice, 0);
+  const totalOpex = laundryCost + otherOpex;
+
+  document.getElementById("fcOpexBody").innerHTML =
+    `<tr>
+      <td>Giặt ủi / Hấp đồ (tự nhân tổng lượt thuê)</td>
+      <td class="num">${totalRentalUnits} lượt</td>
+      <td class="num"><input type="number" class="inline-input" min="0" step="10000" value="${fc.laundryUnitPrice}" id="fcLaundryPrice" /></td>
+      <td class="num"><strong>${formatVND(laundryCost)}</strong></td>
+    </tr>` +
+    fc.opex
+      .map(
+        (r) => `<tr>
+        <td>${esc(r.name)}</td>
+        <td class="num"><input type="number" class="inline-input inline-input-sm" min="0" value="${r.qty}" data-fc-group="opex" data-fc-id="${r.id}" data-fc-field="qty" /></td>
+        <td class="num"><input type="number" class="inline-input" min="0" step="50000" value="${r.unitPrice}" data-fc-group="opex" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
+        <td class="num"><strong>${formatVND(r.qty * r.unitPrice)}</strong></td>
+      </tr>`
+      )
+      .join("") +
+    `<tr class="row-total"><td colspan="3">TỔNG CHI PHÍ VẬN HÀNH / THÁNG</td><td class="num">${formatVND(totalOpex)}</td></tr>`;
+
+  const monthlyProfit = totalRev - totalOpex;
+  const paybackMonths = monthlyProfit > 0 ? (totalCapex / monthlyProfit).toFixed(2) : "∞";
+
+  let cumProfit = 0;
+  const timelineRows = [];
+  for (let m = 1; m <= 6; m++) {
+    cumProfit += monthlyProfit;
+    const remainingCap = Math.max(0, totalCapex - cumProfit);
+    const netAfterCap = Math.max(0, cumProfit - totalCapex);
+    timelineRows.push(
+      `<tr>
+        <td>Tháng ${m}</td>
+        <td class="num">${formatVND(totalRev)}</td>
+        <td class="num">${formatVND(totalOpex)}</td>
+        <td class="num">${formatVND(monthlyProfit)}</td>
+        <td class="num"><strong>${formatVND(cumProfit)}</strong></td>
+        <td class="num">${formatVND(remainingCap)}</td>
+        <td class="num"><strong>${formatVND(netAfterCap)}</strong></td>
+      </tr>`
+    );
+  }
+  const sixMonthNet = Math.max(0, cumProfit - totalCapex);
+  timelineRows.push(
+    `<tr class="row-total">
+      <td>TỔNG 6 THÁNG</td>
+      <td class="num">${formatVND(totalRev * 6)}</td>
+      <td class="num">${formatVND(totalOpex * 6)}</td>
+      <td class="num">${formatVND(cumProfit)}</td>
+      <td class="num">${formatVND(cumProfit)}</td>
+      <td class="num">${formatVND(Math.max(0, totalCapex - cumProfit))}</td>
+      <td class="num">${formatVND(sixMonthNet)}</td>
+    </tr>`
+  );
+  document.getElementById("fcTimelineBody").innerHTML = timelineRows.join("");
+
+  document.getElementById("fcTotalCapex").textContent = formatVND(totalCapex);
+  document.getElementById("fcEachCapex").textContent = `Mỗi người (50/50): ${formatVND(totalCapex / 2)}`;
+  document.getElementById("fcMonthlyRev").textContent = formatVND(totalRev);
+  document.getElementById("fcMonthlyCost").textContent = `Chi phí tháng: ${formatVND(totalOpex)}`;
+  document.getElementById("fcMonthlyProfit").textContent = formatVND(monthlyProfit);
+  document.getElementById("fcEachProfit").textContent = `Mỗi người (50/50): ${formatVND(monthlyProfit / 2)}/tháng`;
+  document.getElementById("fcPaybackMonths").textContent = `${paybackMonths} tháng`;
+  document.getElementById("fcSixMonthNet").textContent = `Dư lãi sau 6 tháng (toàn tiệm): ${formatVND(sixMonthNet)}`;
+}
+
+/* ---------------- CSV EXPORT ---------------- */
+function downloadCSV(filename, headers, rows) {
+  const escapeCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+  const csv = [headers.map(escapeCell).join(","), ...rows.map((r) => r.map(escapeCell).join(","))].join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- CALENDAR (APPLE CALENDAR STYLE) & .ICS ---------------- */
+let calViewYear = 2026;
+let calViewMonth = 11; // 0-indexed (11 = Dec)
+let calSelectedDate = "2026-12-08";
+
+function dotClassForType(type) {
+  if (type === "Makeup") return "dot-makeup";
+  if (type === "Thử đồ") return "dot-fitting";
+  if (type === "Dạy học") return "dot-teach";
+  return "dot-return";
+}
+
+function renderCalendar() {
+  document.getElementById("calMonthTitle").textContent = `Tháng ${calViewMonth + 1}, ${calViewYear}`;
+  const grid = document.getElementById("calDaysGrid");
+  const firstDay = new Date(calViewYear, calViewMonth, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+  const todayISO = new Date().toISOString().slice(0, 10);
+
+  const cells = [];
+  for (let i = startOffset - 1; i >= 0; i--) {
+    const d = prevMonthDays - i;
+    const m = calViewMonth === 0 ? 12 : calViewMonth;
+    const y = calViewMonth === 0 ? calViewYear - 1 : calViewYear;
+    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    cells.push({ day: d, iso, other: true });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${calViewYear}-${String(calViewMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    cells.push({ day: d, iso, other: false });
+  }
+  const remainder = (7 - (cells.length % 7)) % 7;
+  for (let d = 1; d <= remainder; d++) {
+    const m = calViewMonth === 11 ? 1 : calViewMonth + 2;
+    const y = calViewMonth === 11 ? calViewYear + 1 : calViewYear;
+    const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    cells.push({ day: d, iso, other: true });
+  }
+
+  grid.innerHTML = cells
+    .map((c) => {
+      const dayEvents = state.appointments.filter((a) => a.date === c.iso);
+      const dots = dayEvents
+        .slice(0, 4)
+        .map((a) => `<i class="dot ${dotClassForType(a.type)}"></i>`)
+        .join("");
+      const cls = [
+        "cal-day",
+        c.other ? "other-month" : "",
+        c.iso === todayISO ? "is-today" : "",
+        c.iso === calSelectedDate ? "is-selected" : ""
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return `<button type="button" class="${cls}" data-cal-date="${c.iso}">
+        <span class="cal-day-num">${c.day}</span>
+        <span class="cal-dots">${dots}</span>
+      </button>`;
+    })
+    .join("");
+
+  document.getElementById("calSelectedDateTitle").textContent = `Lịch ngày ${formatDateVN(calSelectedDate)}`;
+  document.getElementById("calDate").value = calSelectedDate;
+
+  const dayList = state.appointments
+    .filter((a) => a.date === calSelectedDate)
+    .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+
+  const listEl = document.getElementById("calDayEvents");
+  if (dayList.length === 0) {
+    listEl.innerHTML = `<p class="muted">Chưa có lịch hẹn nào trong ngày này.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = dayList
+    .map((a) => {
+      const typeCls = `type-${String(a.type).replace(/[\s/]+/g, "-")}`;
+      return `<div class="cal-event-card ${typeCls}">
+        <div class="cal-event-top">
+          <span class="cal-event-time">${esc(a.startTime)} – ${esc(a.endTime)}</span>
+          <span class="badge">${esc(a.type)}${a.dressCode ? ` • ${esc(a.dressCode)}` : ""}</span>
+        </div>
+        <div><strong>${esc(a.customer)}</strong></div>
+        ${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}
+        <div class="cal-event-actions">
+          <button type="button" class="btn-ics" data-ics-id="${esc(a.id)}">+ Apple Calendar (.ics)</button>
+          <button type="button" class="btn-icon-del" data-del-appt="${esc(a.id)}">Xóa</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+function downloadICS(appt) {
+  const dt = appt.date.replace(/-/g, "");
+  const start = (appt.startTime || "09:00").replace(":", "") + "00";
+  const end = (appt.endTime || "10:00").replace(":", "") + "00";
+  const summary = `[${appt.type}] ${appt.customer}${appt.dressCode ? ` (${appt.dressCode})` : ""}`;
+  const desc = appt.note || "Lịch hẹn tại Studio Makeup & Cho thuê đồ";
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Studio Makeup Rental//VN",
+    "BEGIN:VEVENT",
+    `UID:${appt.id}@studio-makeup`,
+    `DTSTART;TZID=Asia/Ho_Chi_Minh:${dt}T${start}`,
+    `DTEND;TZID=Asia/Ho_Chi_Minh:${dt}T${end}`,
+    `SUMMARY:${summary}`,
+    `DESCRIPTION:${desc}`,
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `lich-hen-${dt}.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- GOOGLE SHEETS SYNC ---------------- */
+function getApiUrl() {
+  return state.apiUrl || localStorage.getItem(API_URL_KEY) || "";
+}
+
+function updateSyncUI(syncing = false) {
+  const btn = document.getElementById("btnOpenSync");
+  const label = document.getElementById("syncLabel");
+  const url = getApiUrl();
+  btn.classList.toggle("connected", Boolean(url) && !syncing);
+  btn.classList.toggle("syncing", syncing);
+  if (syncing) label.textContent = "Đang đồng bộ...";
+  else label.textContent = url ? "Đã nối Sheets" : "Offline";
+}
+
+async function syncFromSheets() {
+  const url = getApiUrl();
+  if (!url) return;
+  updateSyncUI(true);
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data.ok) {
+      if (data.settings) state.settings = data.settings;
+      if (Array.isArray(data.wardrobe) && data.wardrobe.length) state.wardrobe = data.wardrobe;
+      if (Array.isArray(data.incomes)) state.incomes = data.incomes;
+      if (Array.isArray(data.expenses)) state.expenses = data.expenses;
+      if (Array.isArray(data.appointments)) state.appointments = data.appointments;
+      saveState();
+      renderAll();
+      showToast("Đã đồng bộ dữ liệu từ Google Sheets");
+    }
+  } catch {
+    showToast("Không tải được từ Sheets — đang dùng dữ liệu tạm");
+  } finally {
+    updateSyncUI(false);
+  }
+}
+
+async function postToSheets(payload) {
+  const url = getApiUrl();
+  if (!url) return;
+  updateSyncUI(true);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data && data.ok) {
+      if (data.wardrobe) state.wardrobe = data.wardrobe;
+      if (data.incomes) state.incomes = data.incomes;
+      if (data.expenses) state.expenses = data.expenses;
+      if (data.appointments) state.appointments = data.appointments;
+      saveState();
+      renderAll();
+    }
+  } catch {
+    showToast("Lỗi đồng bộ lên Sheets (đã lưu tạm trên máy)");
+  } finally {
+    updateSyncUI(false);
+  }
+}
+
+/* ---------------- RENDER ALL & EVENTS ---------------- */
+function renderAll() {
+  applyRoleUI();
+  updateSyncUI();
+  renderOverview();
+  renderCalendar();
+  renderIncomes();
+  renderExpenses();
+  renderWardrobe();
+  populateAvailableDressOptions();
+  renderForecast();
+}
+
+function initEvents() {
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById("incDate").value = today;
+  document.getElementById("expDate").value = today;
+  document.getElementById("overviewMonth").value = state.selectedMonth;
+
+  document.querySelectorAll(".role-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.role = btn.dataset.role;
+      saveState();
+      applyRoleUI();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("overviewMonth").addEventListener("change", (e) => {
+    state.selectedMonth = e.target.value;
+    saveState();
+    renderOverview();
+  });
+
+  ["cfgShareYou", "cfgCapitalRecovery", "cfgWardrobeFundPct"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", () => {
+      state.settings.shareYou = Math.min(100, Math.max(0, Number(document.getElementById("cfgShareYou").value) || 0));
+      state.settings.capitalRecovery = Math.max(0, Number(document.getElementById("cfgCapitalRecovery").value) || 0);
+      state.settings.wardrobeFundPct = Math.min(100, Math.max(0, Number(document.getElementById("cfgWardrobeFundPct").value) || 0));
+      saveState();
+      renderOverview();
+    });
+    document.getElementById(id).addEventListener("change", () => {
+      postToSheets({ action: "updateSettings", settings: state.settings });
+    });
+  });
+
+  // Calendar events (Apple Calendar style)
+  document.getElementById("btnCalPrev").addEventListener("click", () => {
+    if (calViewMonth === 0) { calViewMonth = 11; calViewYear--; }
+    else calViewMonth--;
+    renderCalendar();
+  });
+  document.getElementById("btnCalNext").addEventListener("click", () => {
+    if (calViewMonth === 11) { calViewMonth = 0; calViewYear++; }
+    else calViewMonth++;
+    renderCalendar();
+  });
+  document.getElementById("btnCalToday").addEventListener("click", () => {
+    const now = new Date();
+    calViewYear = now.getFullYear();
+    calViewMonth = now.getMonth();
+    calSelectedDate = now.toISOString().slice(0, 10);
+    renderCalendar();
+  });
+  document.getElementById("calDaysGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cal-date]");
+    if (!btn) return;
+    calSelectedDate = btn.dataset.calDate;
+    renderCalendar();
+  });
+  document.getElementById("calendarForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const appt = {
+      id: `a-${Date.now()}`,
+      date: document.getElementById("calDate").value,
+      startTime: document.getElementById("calStart").value,
+      endTime: document.getElementById("calEnd").value,
+      customer: document.getElementById("calCustomer").value.trim(),
+      type: document.getElementById("calType").value,
+      dressCode: document.getElementById("calDressCode").value.trim().toUpperCase(),
+      note: document.getElementById("calNote").value.trim()
+    };
+    state.appointments.push(appt);
+    calSelectedDate = appt.date;
+    saveState();
+    e.target.reset();
+    document.getElementById("calDate").value = calSelectedDate;
+    document.getElementById("calStart").value = "09:00";
+    document.getElementById("calEnd").value = "10:30";
+    renderCalendar();
+    postToSheets({ action: "addAppointment", item: appt });
+    showToast("Đã lưu lịch hẹn");
+  });
+  document.getElementById("calDayEvents").addEventListener("click", (e) => {
+    const icsId = e.target.dataset.icsId;
+    if (icsId) {
+      const appt = state.appointments.find((a) => a.id === icsId);
+      if (appt) downloadICS(appt);
+      return;
+    }
+    const delId = e.target.dataset.delAppt;
+    if (delId) {
+      state.appointments = state.appointments.filter((a) => a.id !== delId);
+      saveState();
+      renderCalendar();
+      postToSheets({ action: "deleteAppointment", id: delId });
+      showToast("Đã xóa lịch hẹn");
+    }
+  });
+
+  // Sync Modal events
+  const openSyncModal = () => {
+    const url = getApiUrl();
+    document.getElementById("syncApiUrlInput").value = url;
+    const shareWrap = document.getElementById("shareLinkWrap");
+    if (url) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      document.getElementById("shareLinkOutput").value = `${base}?api=${encodeURIComponent(url)}`;
+      shareWrap.classList.remove("hidden");
+    } else {
+      shareWrap.classList.add("hidden");
+    }
+    document.getElementById("syncModal").classList.remove("hidden");
+  };
+  document.getElementById("btnOpenSync").addEventListener("click", openSyncModal);
+  document.getElementById("btnCloseSync").addEventListener("click", () => {
+    document.getElementById("syncModal").classList.add("hidden");
+  });
+  document.getElementById("btnSaveSync").addEventListener("click", () => {
+    const url = document.getElementById("syncApiUrlInput").value.trim();
+    state.apiUrl = url;
+    localStorage.setItem(API_URL_KEY, url);
+    saveState();
+    document.getElementById("syncModal").classList.add("hidden");
+    updateSyncUI();
+    if (url) syncFromSheets();
+    else showToast("Đã chuyển sang chế độ Offline");
+  });
+  document.getElementById("btnSyncRefresh").addEventListener("click", () => {
+    document.getElementById("syncModal").classList.add("hidden");
+    syncFromSheets();
+  });
+
+  // Income form interactions
+  document.getElementById("incType").addEventListener("change", updateIncomeFormUI);
+  ["incMakeupPrice", "incDressPrice", "incDiscount"].forEach((id) => {
+    document.getElementById(id).addEventListener("input", updateIncomeLiveTotal);
+  });
+
+  document.getElementById("incDressCode").addEventListener("change", (e) => {
+    const item = state.wardrobe.find((w) => w.code === e.target.value);
+    if (item) {
+      document.getElementById("incDressPrice").value = item.price;
+      document.getElementById("incDeposit").value = suggestedDeposit(item.category);
+      document.getElementById("incDepositStatus").value = "Đang giữ cọc";
+    } else {
+      document.getElementById("incDressPrice").value = "";
+      document.getElementById("incDeposit").value = 0;
+    }
+    updateIncomeLiveTotal();
+  });
+
+  document.getElementById("incomeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const date = document.getElementById("incDate").value;
+    const customer = document.getElementById("incCustomer").value.trim();
+    const type = document.getElementById("incType").value;
+    const makeupPrice = Number(document.getElementById("incMakeupPrice").value) || 0;
+    const dressCode = document.getElementById("incDressCode").value;
+    const dressPrice = Number(document.getElementById("incDressPrice").value) || 0;
+    const discount = Number(document.getElementById("incDiscount").value) || 0;
+    const deposit = Number(document.getElementById("incDeposit").value) || 0;
+    const depositStatus = document.getElementById("incDepositStatus").value;
+    const note = document.getElementById("incNote").value.trim();
+
+    if ((type === "Thuê đồ" || type === "Combo") && !dressCode) {
+      showToast("Vui lòng chọn mã đồ đang Sẵn sàng!");
+      return;
+    }
+
+    const dressItem = dressCode ? state.wardrobe.find((w) => w.code === dressCode) : null;
+    if (dressItem && dressItem.status !== "Sẵn sàng") {
+      showToast(`Mã ${dressCode} đang bị khóa (${dressItem.status})!`);
+      return;
+    }
+
+    const nowId = Date.now();
+    if (type === "Combo") {
+      state.incomes.push(
+        {
+          id: `i-${nowId}-1`,
+          date,
+          customer,
+          dressCode: "",
+          category: "Makeup",
+          listPrice: makeupPrice,
+          discount: 0,
+          deposit: 0,
+          depositStatus: "Không có",
+          note: note ? `${note} (Combo - Makeup)` : "Combo - Makeup"
+        },
+        {
+          id: `i-${nowId}-2`,
+          date,
+          customer,
+          dressCode,
+          category: "Thuê đồ",
+          listPrice: dressPrice,
+          discount,
+          deposit,
+          depositStatus,
+          note: note ? `${note} (Combo - Thuê đồ)` : "Combo - Thuê đồ"
+        }
+      );
+    } else {
+      state.incomes.push({
+        id: `i-${nowId}`,
+        date,
+        customer,
+        dressCode: type === "Thuê đồ" ? dressCode : "",
+        category: type,
+        listPrice: type === "Thuê đồ" ? dressPrice : makeupPrice,
+        discount,
+        deposit: type === "Thuê đồ" ? deposit : 0,
+        depositStatus: type === "Thuê đồ" ? depositStatus : "Không có",
+        note
+      });
+    }
+
+    if (dressItem) {
+      dressItem.status = "Đang thuê";
+    }
+
+    const newEntries = state.incomes.slice(type === "Combo" ? -2 : -1);
+    saveState();
+    e.target.reset();
+    document.getElementById("incDate").value = date;
+    document.getElementById("incMakeupPrice").value = 400000;
+    updateIncomeFormUI();
+    renderAll();
+    postToSheets({ action: "addIncome", items: newEntries });
+    showToast(dressItem ? `Đã lưu & tự khóa mã ${dressItem.code} (Đang thuê)` : "Đã lưu giao dịch Thu");
+  });
+
+  // Income table deposit status & delete
+  document.getElementById("incomeTableBody").addEventListener("change", (e) => {
+    const id = e.target.dataset.depositId;
+    if (!id) return;
+    const row = state.incomes.find((i) => i.id === id);
+    if (row) {
+      row.depositStatus = e.target.value;
+      saveState();
+      renderOverview();
+      postToSheets({ action: "updateDepositStatus", rowIndex: row.rowIndex, depositStatus: row.depositStatus });
+      showToast("Đã cập nhật trạng thái cọc");
+    }
+  });
+
+  document.getElementById("incomeTableBody").addEventListener("click", (e) => {
+    const id = e.target.dataset.delIncome;
+    if (!id) return;
+    const row = state.incomes.find((i) => i.id === id);
+    state.incomes = state.incomes.filter((i) => i.id !== id);
+    saveState();
+    renderAll();
+    if (row && row.rowIndex) postToSheets({ action: "deleteIncome", rowIndex: row.rowIndex });
+    showToast("Đã xóa dòng Thu");
+  });
+
+  // Expense form
+  document.getElementById("expenseForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const date = document.getElementById("expDate").value;
+    const newExp = {
+      id: `e-${Date.now()}`,
+      date,
+      desc: document.getElementById("expDesc").value.trim(),
+      category: document.getElementById("expCategory").value,
+      payer: document.getElementById("expPayer").value,
+      amount: Number(document.getElementById("expAmount").value) || 0,
+      note: document.getElementById("expNote").value.trim()
+    };
+    state.expenses.push(newExp);
+    saveState();
+    e.target.reset();
+    document.getElementById("expDate").value = date;
+    renderAll();
+    postToSheets({ action: "addExpense", item: newExp });
+    showToast("Đã lưu khoản Chi");
+  });
+
+  document.getElementById("expenseTableBody").addEventListener("click", (e) => {
+    const id = e.target.dataset.delExpense;
+    if (!id) return;
+    const row = state.expenses.find((ex) => ex.id === id);
+    state.expenses = state.expenses.filter((ex) => ex.id !== id);
+    saveState();
+    renderAll();
+    if (row && row.rowIndex) postToSheets({ action: "deleteExpense", rowIndex: row.rowIndex });
+    showToast("Đã xóa khoản Chi");
+  });
+
+  // Wardrobe form & status changes
+  document.getElementById("wardrobeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = document.getElementById("wdCode").value.trim().toUpperCase();
+    if (state.wardrobe.some((w) => w.code === code)) {
+      showToast(`Mã ${code} đã tồn tại!`);
+      return;
+    }
+    const newItem = {
+      code,
+      name: document.getElementById("wdName").value.trim(),
+      category: document.getElementById("wdCategory").value,
+      cost: Number(document.getElementById("wdCost").value) || 0,
+      price: Number(document.getElementById("wdPrice").value) || 0,
+      status: "Sẵn sàng"
+    };
+    state.wardrobe.push(newItem);
+    saveState();
+    e.target.reset();
+    renderAll();
+    postToSheets({ action: "addWardrobe", item: newItem });
+    showToast(`Đã thêm ${code} vào tủ đồ`);
+  });
+
+  document.getElementById("wardrobeTableBody").addEventListener("change", (e) => {
+    const code = e.target.dataset.wardrobeStatus;
+    if (!code) return;
+    const item = state.wardrobe.find((w) => w.code === code);
+    if (item) {
+      item.status = e.target.value;
+      saveState();
+      renderAll();
+      postToSheets({ action: "updateWardrobeStatus", code: item.code, status: item.status });
+      showToast(
+        item.status === "Sẵn sàng"
+          ? `${code} đã mở khóa (Sẵn sàng cho thuê)`
+          : `${code} đã chuyển sang ${item.status}`
+      );
+    }
+  });
+
+  document.getElementById("wardrobeFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill");
+    if (!btn) return;
+    wardrobeFilter = btn.dataset.filter;
+    document.querySelectorAll("#wardrobeFilter .pill").forEach((p) => {
+      p.classList.toggle("active", p.dataset.filter === wardrobeFilter);
+    });
+    renderWardrobe();
+  });
+
+  // Forecast inline editing
+  document.getElementById("tab-forecast").addEventListener("input", (e) => {
+    if (e.target.id === "fcLaundryPrice") {
+      state.forecast.laundryUnitPrice = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      renderForecast();
+      return;
+    }
+    const { fcGroup, fcId, fcField } = e.target.dataset;
+    if (!fcGroup || !fcId || !fcField) return;
+    const row = state.forecast[fcGroup]?.find((r) => r.id === fcId);
+    if (row) {
+      row[fcField] = Math.max(0, Number(e.target.value) || 0);
+      saveState();
+      renderForecast();
+    }
+  });
+
+  document.getElementById("btnResetForecast").addEventListener("click", () => {
+    state.forecast = structuredClone(DEFAULT_STATE.forecast);
+    saveState();
+    renderForecast();
+    showToast("Đã khôi phục số dự kiến mặc định");
+  });
+
+  // CSV Exports
+  document.getElementById("btnExportIncome").addEventListener("click", () => {
+    downloadCSV(
+      "nhat_ky_thu.csv",
+      ["Ngày", "Khách hàng", "Mã đồ", "Nhóm", "Giá niêm yết", "Giảm giá", "Thực thu", "Tiền cọc", "Trạng thái cọc", "Ghi chú"],
+      state.incomes.map((i) => [
+        formatDateVN(i.date),
+        i.customer,
+        i.dressCode,
+        i.category,
+        i.listPrice,
+        i.discount,
+        Math.max(0, (i.listPrice || 0) - (i.discount || 0)),
+        i.deposit,
+        i.depositStatus,
+        i.note
+      ])
+    );
+  });
+
+  document.getElementById("btnExportExpense").addEventListener("click", () => {
+    downloadCSV(
+      "nhat_ky_chi.csv",
+      ["Ngày", "Nội dung", "Nhóm chi phí", "Người ứng", "Số tiền", "Ghi chú"],
+      state.expenses.map((e) => [formatDateVN(e.date), e.desc, e.category, e.payer, e.amount, e.note])
+    );
+  });
+
+  document.getElementById("btnExportWardrobe").addEventListener("click", () => {
+    downloadCSV(
+      "quan_ly_tu_do.csv",
+      ["Mã đồ", "Tên", "Phân loại", "Giá nhập", "Giá thuê", "Trạng thái"],
+      state.wardrobe.map((w) => [w.code, w.name, w.category, w.cost, w.price, w.status])
+    );
+  });
+}
+
+const urlApiParam = new URLSearchParams(window.location.search).get("api");
+if (urlApiParam) {
+  state.apiUrl = urlApiParam.trim();
+  localStorage.setItem(API_URL_KEY, state.apiUrl);
+  saveState();
+}
+
+initEvents();
+updateIncomeFormUI();
+renderAll();
+if (getApiUrl()) {
+  syncFromSheets();
+}
