@@ -1,25 +1,25 @@
 :root {
-  --bg: #f3e8e4;
-  --surface: rgba(255, 255, 255, 0.56);
+  --bg: #f4eef2;
+  --surface: rgba(255, 255, 255, 0.72);
   --surface-solid: #ffffff;
-  --surface-alt: rgba(255, 255, 255, 0.4);
-  --border: rgba(255, 255, 255, 0.68);
-  --glass-border: rgba(255, 255, 255, 0.82);
-  --text: #241b1a;
-  --muted: #675856;
+  --surface-alt: rgba(255, 255, 255, 0.52);
+  --border: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --text: #1e1b1e;
+  --muted: #6b646b;
   --primary: #7c1d26;
   --primary-hover: #62151d;
-  --primary-soft: rgba(124, 29, 38, 0.12);
-  --green: #166534;
+  --primary-soft: rgba(124, 29, 38, 0.1);
+  --green: #16a34a;
   --green-bg: #dcfce7;
-  --amber: #92400e;
+  --amber: #b45309;
   --amber-bg: #fef3c7;
-  --blue: #1e40af;
+  --blue: #2563eb;
   --blue-bg: #dbeafe;
-  --red: #991b1b;
+  --red: #dc2626;
   --red-bg: #fee2e2;
-  --radius: 16px;
-  --shadow: 0 10px 32px rgba(92, 22, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --radius: 18px;
+  --shadow: 0 8px 30px rgba(31, 24, 38, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 * {
@@ -29,15 +29,15 @@
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 16px 18px 48px;
-  font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 18px 20px 36px;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-weight: 400;
   background:
-    radial-gradient(circle at 8% 12%, rgba(124, 29, 38, 0.24), transparent 38%),
-    radial-gradient(circle at 88% 15%, rgba(201, 134, 141, 0.36), transparent 42%),
-    radial-gradient(circle at 75% 85%, rgba(124, 29, 38, 0.18), transparent 45%),
-    radial-gradient(circle at 22% 88%, rgba(242, 212, 200, 0.65), transparent 45%),
-    linear-gradient(135deg, #f8f1ed 0%, #ead8d4 50%, #f5ece8 100%);
+    radial-gradient(circle at 12% 15%, rgba(214, 224, 255, 0.65), transparent 42%),
+    radial-gradient(circle at 86% 12%, rgba(247, 219, 224, 0.75), transparent 45%),
+    radial-gradient(circle at 82% 88%, rgba(235, 198, 226, 0.75), transparent 46%),
+    radial-gradient(circle at 18% 85%, rgba(212, 232, 255, 0.65), transparent 45%),
+    linear-gradient(135deg, #f3f5fc 0%, #f9f1f4 52%, #f4edf8 100%);
   background-attachment: fixed;
   color: var(--text);
   line-height: 1.45;
@@ -48,45 +48,56 @@ body {
   display: none !important;
 }
 
-/* Floating Glass Header */
-.app-header {
+/* App Shell & Left Full-Height Glass Sidebar */
+.app-shell {
   max-width: 1280px;
-  margin: 0 auto 16px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 248px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.sidebar {
   position: sticky;
-  top: 12px;
-  z-index: 30;
-  background: rgba(255, 255, 255, 0.52);
+  top: 18px;
+  min-height: calc(100vh - 36px);
+  background: rgba(255, 255, 255, 0.66);
   backdrop-filter: blur(24px) saturate(160%);
   -webkit-backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid var(--glass-border);
-  border-radius: 18px;
+  border-radius: 22px;
+  padding: 18px 14px;
   box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.header-top {
-  padding: 12px 20px;
+.sidebar-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .brand-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  padding: 2px 4px;
 }
 
 .brand-icon {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #8e242e, #66151d);
   color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   box-shadow: 0 6px 16px rgba(124, 29, 38, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
@@ -96,88 +107,92 @@ body {
 }
 
 .brand-title {
-  font-weight: 800;
-  font-size: 1.08rem;
+  font-weight: 700;
+  font-size: 0.98rem;
   color: var(--text);
   letter-spacing: -0.01em;
 }
 
 .brand-sub {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--muted);
 }
 
-.role-toggle {
-  display: inline-flex;
-  background: rgba(255, 255, 255, 0.45);
-  padding: 3px;
-  border-radius: 999px;
-  border: 1px solid var(--glass-border);
-}
-
-.role-btn {
-  border: none;
-  background: transparent;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--muted);
+/* Profile / Sync Card in Sidebar */
+.profile-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 14px rgba(31, 24, 38, 0.04);
   cursor: pointer;
+  text-align: left;
+  font-family: inherit;
   transition: all 0.15s ease;
 }
 
-.role-btn.active {
+.profile-card:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.profile-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: linear-gradient(135deg, #8e242e, #66151d);
   color: #fff;
-  box-shadow: 0 3px 10px rgba(124, 29, 38, 0.25);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-/* App Shell & Left Floating Glass Sidebar */
-.app-shell {
-  max-width: 1280px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 228px 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.sidebar {
-  position: sticky;
-  top: 88px;
-  background: rgba(255, 255, 255, 0.46);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  padding: 14px 12px;
-  box-shadow: var(--shadow);
+.profile-info {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  min-width: 0;
+}
+
+.profile-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
 }
 
 .sidebar-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--muted);
-  padding: 2px 8px 0;
+  padding: 4px 6px 0;
 }
 
 .tab-nav {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .tab-btn {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.42);
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 0.88rem;
@@ -186,54 +201,71 @@ body {
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(92, 22, 30, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-  transition: all 0.16s ease;
+  font-family: inherit;
+  transition: all 0.15s ease;
 }
 
 .nav-ico {
   width: 17px;
   height: 17px;
   flex-shrink: 0;
-  opacity: 0.78;
+  opacity: 0.75;
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.62);
-  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.78);
 }
 
 .tab-btn.active {
   background: linear-gradient(135deg, #8e242e, #66151d);
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.32);
-  box-shadow: 0 8px 20px rgba(124, 29, 38, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(124, 29, 38, 0.28);
 }
 
 .tab-btn.active .nav-ico {
   opacity: 1;
 }
 
-.sidebar-footer {
-  margin-top: 6px;
-  padding: 8px 8px 2px;
-  border-top: 1px solid rgba(255, 255, 255, 0.5);
-  font-size: 0.74rem;
-  color: var(--muted);
+.sidebar-bottom {
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.65);
 }
 
-/* Main Glass Panel */
+.role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+}
+
+.role-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 8px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.role-btn.active {
+  background: linear-gradient(135deg, #8e242e, #66151d);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(124, 29, 38, 0.22);
+}
+
+/* Main Content Area (Individual Floating Cards, no heavy outer box) */
 .app-main {
   min-width: 0;
-  background: rgba(255, 255, 255, 0.42);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  border: 1px solid var(--glass-border);
-  border-radius: 22px;
-  padding: 22px;
-  box-shadow: var(--shadow);
 }
 
-@media (max-width: 820px) {
+@media (max-width: 860px) {
   body {
     padding: 10px 10px 48px;
   }
@@ -245,11 +277,12 @@ body {
 
   .sidebar {
     position: static;
-    padding: 10px;
+    min-height: auto;
+    padding: 12px;
+    gap: 10px;
   }
 
-  .sidebar-label,
-  .sidebar-footer {
+  .sidebar-label {
     display: none;
   }
 
@@ -266,11 +299,6 @@ body {
   .tab-btn {
     padding: 8px 12px;
   }
-
-  .app-main {
-    padding: 14px;
-    border-radius: 18px;
-  }
 }
 
 .tab-panel {
@@ -281,19 +309,28 @@ body {
   display: block;
 }
 
+/* Top Banner Card inside each tab (matches reference Overview header card) */
 .panel-header {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .panel-header h1 {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 800;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .muted {
@@ -676,11 +713,11 @@ body {
   background: var(--muted);
 }
 
-.sync-btn.connected .sync-dot {
+.profile-card.connected .sync-dot {
   background: #16a34a;
 }
 
-.sync-btn.syncing .sync-dot {
+.profile-card.syncing .sync-dot {
   background: #d97706;
 }
 
