@@ -217,10 +217,10 @@ body {
 }
 
 .tab-btn.active {
-  background: linear-gradient(135deg, #fef3c7, #fde68a);
-  color: #3b2a14;
-  border-color: rgba(245, 158, 11, 0.35);
-  box-shadow: 0 6px 18px rgba(217, 119, 6, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: linear-gradient(135deg, #8e242e, #66151d);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(124, 29, 38, 0.28);
 }
 
 .tab-btn.active .nav-ico {
@@ -255,9 +255,9 @@ body {
 }
 
 .role-btn.active {
-  background: linear-gradient(135deg, #fef3c7, #fde68a);
-  color: #3b2a14;
-  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.15);
+  background: linear-gradient(135deg, #8e242e, #66151d);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(124, 29, 38, 0.22);
 }
 
 /* Main Content Area (Individual Floating Cards, no heavy outer box) */
