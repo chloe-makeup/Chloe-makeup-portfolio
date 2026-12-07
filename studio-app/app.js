@@ -176,7 +176,7 @@ function applyRoleUI() {
   });
 
   const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
-  if (!isManager && (activeTab === "overview" || activeTab === "forecast")) {
+  if (!isManager && (activeTab === "overview" || activeTab === "chart" || activeTab === "forecast")) {
     switchTab("income");
   }
 }
@@ -762,6 +762,101 @@ async function postToSheets(payload) {
   }
 }
 
+/* ---------------- CHART TAB (REVENUE VS EXPENSE) ---------------- */
+function formatCompactVND(num) {
+  if (num >= 1000000) return `${(num / 1000000).toFixed(1).replace(/\.0$/, "")}tr`;
+  if (num >= 1000) return `${Math.round(num / 1000)}k`;
+  return String(num);
+}
+
+function renderChart() {
+  const yearSelect = document.getElementById("chartYear");
+  const yearsSet = new Set(["2026"]);
+  state.incomes.forEach((i) => { if (i.date && i.date.length >= 4) yearsSet.add(i.date.slice(0, 4)); });
+  state.expenses.forEach((e) => { if (e.date && e.date.length >= 4) yearsSet.add(e.date.slice(0, 4)); });
+  const years = [...yearsSet].sort();
+
+  const currentYear = yearSelect.value && yearsSet.has(yearSelect.value)
+    ? yearSelect.value
+    : (state.selectedMonth?.slice(0, 4) || "2026");
+
+  yearSelect.innerHTML = years.map((y) => `<option value="${y}" ${y === currentYear ? "selected" : ""}>${y}</option>`).join("");
+
+  const months = Array.from({ length: 12 }, (_, idx) => {
+    const mm = String(idx + 1).padStart(2, "0");
+    const ym = `${currentYear}-${mm}`;
+    const rev = state.incomes
+      .filter((i) => i.date.startsWith(ym))
+      .reduce((s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)), 0);
+    const exp = state.expenses
+      .filter((e) => e.date.startsWith(ym))
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    return { label: `T${idx + 1}`, ym, rev, exp, profit: rev - exp };
+  });
+
+  const maxVal = Math.max(1000000, ...months.map((m) => Math.max(m.rev, m.exp)));
+  const W = 760;
+  const H = 290;
+  const padL = 56;
+  const padR = 20;
+  const padT = 20;
+  const padB = 34;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const groupW = plotW / 12;
+  const barW = Math.min(18, (groupW - 12) / 2);
+
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+    const y = padT + plotH * (1 - t);
+    const val = Math.round(maxVal * t);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(110,101,95,0.16)" stroke-dasharray="3,3" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6e655f">${formatCompactVND(val)}</text>`;
+  }).join("");
+
+  const bars = months.map((m, idx) => {
+    const cx = padL + idx * groupW + groupW / 2;
+    const revH = (m.rev / maxVal) * plotH;
+    const expH = (m.exp / maxVal) * plotH;
+    const revY = padT + plotH - revH;
+    const expY = padT + plotH - expH;
+    return `
+      <rect x="${cx - barW - 2}" y="${revY}" width="${barW}" height="${Math.max(0, revH)}" rx="4" fill="#16a34a" opacity="0.88">
+        <title>${m.label}/${currentYear} - Doanh thu: ${formatVND(m.rev)}</title>
+      </rect>
+      <rect x="${cx + 2}" y="${expY}" width="${barW}" height="${Math.max(0, expH)}" rx="4" fill="#dc2626" opacity="0.85">
+        <title>${m.label}/${currentYear} - Chi phí: ${formatVND(m.exp)}</title>
+      </rect>
+      <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#6e655f">${m.label}</text>
+    `;
+  }).join("");
+
+  document.getElementById("chartSvgWrap").innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ so sánh doanh thu và chi phí từng tháng">
+      ${gridLines}
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(110,101,95,0.35)" />
+      ${bars}
+    </svg>
+  `;
+
+  const totalRev = months.reduce((s, m) => s + m.rev, 0);
+  const totalExp = months.reduce((s, m) => s + m.exp, 0);
+  const rowsHtml = months
+    .map((m) => `<tr>
+      <td>Tháng ${m.ym.slice(5)}/${currentYear}</td>
+      <td class="num" style="color:var(--green)">${formatVND(m.rev)}</td>
+      <td class="num" style="color:var(--red)">${formatVND(m.exp)}</td>
+      <td class="num"><strong>${formatVND(m.profit)}</strong></td>
+    </tr>`)
+    .join("") +
+    `<tr class="row-total">
+      <td>TỔNG NĂM ${currentYear}</td>
+      <td class="num">${formatVND(totalRev)}</td>
+      <td class="num">${formatVND(totalExp)}</td>
+      <td class="num">${formatVND(totalRev - totalExp)}</td>
+    </tr>`;
+  document.getElementById("chartTableBody").innerHTML = rowsHtml;
+}
+
 /* ---------------- RENDER ALL & EVENTS ---------------- */
 function renderAll() {
   applyRoleUI();
@@ -772,6 +867,7 @@ function renderAll() {
   renderExpenses();
   renderWardrobe();
   populateAvailableDressOptions();
+  renderChart();
   renderForecast();
 }
 
@@ -798,6 +894,8 @@ function initEvents() {
     saveState();
     renderOverview();
   });
+
+  document.getElementById("chartYear").addEventListener("change", renderChart);
 
   ["cfgShareYou", "cfgCapitalRecovery", "cfgWardrobeFundPct"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {

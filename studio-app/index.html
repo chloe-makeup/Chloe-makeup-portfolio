@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quản Lý Tiệm Makeup &amp; Cho Thuê Đồ</title>
+  <title>Chloe Makeup / Studio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="app-header">
     <div class="header-top">
       <div class="brand">
-        <span class="brand-title">Studio Thu Chi &amp; Tủ Đồ</span>
+        <span class="brand-title">Chloe Makeup / Studio</span>
         <span class="brand-sub">Makeup • Dạy học • Váy &amp; Áo dài</span>
       </div>
       <div class="header-actions">
@@ -24,18 +24,22 @@
         </div>
       </div>
     </div>
-
-    <nav class="tab-nav" id="tabNav" aria-label="Điều hướng chính">
-      <button type="button" class="tab-btn active" data-tab="overview" data-manager-only="true">Tổng quan</button>
-      <button type="button" class="tab-btn" data-tab="calendar">Lịch hẹn</button>
-      <button type="button" class="tab-btn" data-tab="income">Nhật ký Thu</button>
-      <button type="button" class="tab-btn" data-tab="expense">Nhật ký Chi</button>
-      <button type="button" class="tab-btn" data-tab="wardrobe">Tủ đồ</button>
-      <button type="button" class="tab-btn" data-tab="forecast" data-manager-only="true">Dự kiến 6 tháng</button>
-    </nav>
   </header>
 
-  <main class="app-main">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <nav class="tab-nav" id="tabNav" aria-label="Điều hướng chính">
+        <button type="button" class="tab-btn active" data-tab="overview" data-manager-only="true">Tổng quan</button>
+        <button type="button" class="tab-btn" data-tab="calendar">Lịch hẹn</button>
+        <button type="button" class="tab-btn" data-tab="income">Nhật ký Thu</button>
+        <button type="button" class="tab-btn" data-tab="expense">Nhật ký Chi</button>
+        <button type="button" class="tab-btn" data-tab="wardrobe">Tủ đồ</button>
+        <button type="button" class="tab-btn" data-tab="chart" data-manager-only="true">Biểu đồ</button>
+        <button type="button" class="tab-btn" data-tab="forecast" data-manager-only="true">Dự kiến 6 tháng</button>
+      </nav>
+    </aside>
+
+    <main class="app-main">
     <!-- TAB 1: TỔNG QUAN (MANAGER ONLY) -->
     <section id="tab-overview" class="tab-panel active" data-manager-only="true">
       <div class="panel-header">
@@ -464,6 +468,48 @@
       </div>
     </section>
 
+    <!-- TAB: BIỂU ĐỒ SO SÁNH DOANH THU & CHI PHÍ -->
+    <section id="tab-chart" class="tab-panel" data-manager-only="true">
+      <div class="panel-header">
+        <div>
+          <h1>Biểu đồ Doanh thu &amp; Chi phí</h1>
+          <p class="muted">So sánh doanh thu, chi phí và lợi nhuận thực tế từng tháng trong năm</p>
+        </div>
+        <div class="month-filter">
+          <label for="chartYear">Năm:</label>
+          <select id="chartYear"></select>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>So sánh theo tháng</h2>
+          <div class="cal-legend">
+            <span class="legend-item"><i class="dot" style="background:#16a34a"></i>Doanh thu</span>
+            <span class="legend-item"><i class="dot" style="background:#dc2626"></i>Chi phí</span>
+          </div>
+        </div>
+        <div id="chartSvgWrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Bảng đối chiếu từng tháng</h2></div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tháng</th>
+                <th class="num">Doanh thu</th>
+                <th class="num">Chi phí</th>
+                <th class="num">Lợi nhuận gộp</th>
+              </tr>
+            </thead>
+            <tbody id="chartTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 5: DỰ KIẾN 6 THÁNG (MANAGER ONLY) -->
     <section id="tab-forecast" class="tab-panel" data-manager-only="true">
       <div class="panel-header">
@@ -556,6 +602,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
     <div class="modal-card">
