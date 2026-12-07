@@ -9,9 +9,14 @@
 <body>
   <header class="app-header">
     <div class="header-top">
-      <div class="brand">
-        <span class="brand-title">Chloe Makeup / Studio</span>
-        <span class="brand-sub">Makeup • Dạy học • Váy &amp; Áo dài</span>
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/></svg>
+        </div>
+        <div class="brand">
+          <span class="brand-title">Chloe Makeup / Studio</span>
+          <span class="brand-sub">Makeup • Dạy học • Váy &amp; Áo dài</span>
+        </div>
       </div>
       <div class="header-actions">
         <button type="button" class="sync-btn" id="btnOpenSync" title="Kết nối đồng bộ Google Sheets">
@@ -28,15 +33,38 @@
 
   <div class="app-shell">
     <aside class="sidebar">
+      <div class="sidebar-label">MENU</div>
       <nav class="tab-nav" id="tabNav" aria-label="Điều hướng chính">
-        <button type="button" class="tab-btn active" data-tab="overview" data-manager-only="true">Tổng quan</button>
-        <button type="button" class="tab-btn" data-tab="calendar">Lịch hẹn</button>
-        <button type="button" class="tab-btn" data-tab="income">Nhật ký Thu</button>
-        <button type="button" class="tab-btn" data-tab="expense">Nhật ký Chi</button>
-        <button type="button" class="tab-btn" data-tab="wardrobe">Tủ đồ</button>
-        <button type="button" class="tab-btn" data-tab="chart" data-manager-only="true">Biểu đồ</button>
-        <button type="button" class="tab-btn" data-tab="forecast" data-manager-only="true">Dự kiến 6 tháng</button>
+        <button type="button" class="tab-btn active" data-tab="overview" data-manager-only="true">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="calendar">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>Lịch hẹn</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="income">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <span>Nhật ký Thu</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="expense">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>Nhật ký Chi</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="wardrobe">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          <span>Tủ đồ</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="chart" data-manager-only="true">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
+          <span>Biểu đồ</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="forecast" data-manager-only="true">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          <span>Dự kiến 6 tháng</span>
+        </button>
       </nav>
+      <div class="sidebar-footer">Chloe Studio • v2.0</div>
     </aside>
 
     <main class="app-main">
