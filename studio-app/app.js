@@ -99,18 +99,48 @@ function formatVND(num) {
   return `${Math.round(Number(num) || 0).toLocaleString("vi-VN")}đ`;
 }
 
+function normalizeDate(val) {
+  if (!val) return "";
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const vn = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (vn) return `${vn[3]}-${vn[2].padStart(2, "0")}-${vn[1].padStart(2, "0")}`;
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    const y = parsed.getFullYear();
+    const m = String(parsed.getMonth() + 1).padStart(2, "0");
+    const d = String(parsed.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+  return "";
+}
+
+function normalizeTime(val) {
+  if (!val) return "09:00";
+  const s = String(val).trim();
+  if (/^\d{1,2}:\d{2}$/.test(s)) return s.padStart(5, "0");
+  const parsed = new Date(s);
+  if (!Number.isNaN(parsed.getTime())) {
+    const hh = String(parsed.getHours()).padStart(2, "0");
+    const mm = String(parsed.getMinutes()).padStart(2, "0");
+    return `${hh}:${mm}`;
+  }
+  return "09:00";
+}
+
 function formatDateVN(isoDate) {
-  if (!isoDate) return "";
-  const [y, m, d] = isoDate.split("-");
-  if (!y || !m || !d) return isoDate;
+  const norm = normalizeDate(isoDate);
+  if (!norm) return "";
+  const [y, m, d] = norm.split("-");
   return `${d}/${m}/${y}`;
 }
 
 function addDaysISO(isoDate, days) {
-  if (!isoDate) return "";
-  const [y, m, d] = isoDate.split("-").map(Number);
+  const norm = normalizeDate(isoDate);
+  if (!norm) return "";
+  const [y, m, d] = norm.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + days));
-  return dt.toISOString().slice(0, 10);
+  return Number.isNaN(dt.getTime()) ? "" : dt.toISOString().slice(0, 10);
 }
 
 function esc(str) {
@@ -666,6 +696,25 @@ function updateSyncUI(syncing = false) {
   else label.textContent = url ? "Đã nối Sheets" : "Offline";
 }
 
+function applyRemoteData(data) {
+  if (data.settings) state.settings = data.settings;
+  if (Array.isArray(data.wardrobe) && data.wardrobe.length) state.wardrobe = data.wardrobe;
+  if (Array.isArray(data.incomes)) {
+    state.incomes = data.incomes.map((i) => ({ ...i, date: normalizeDate(i.date) }));
+  }
+  if (Array.isArray(data.expenses)) {
+    state.expenses = data.expenses.map((e) => ({ ...e, date: normalizeDate(e.date) }));
+  }
+  if (Array.isArray(data.appointments)) {
+    state.appointments = data.appointments.map((a) => ({
+      ...a,
+      date: normalizeDate(a.date),
+      startTime: normalizeTime(a.startTime),
+      endTime: normalizeTime(a.endTime)
+    }));
+  }
+}
+
 async function syncFromSheets() {
   const url = getApiUrl();
   if (!url) return;
@@ -674,16 +723,15 @@ async function syncFromSheets() {
     const res = await fetch(url);
     const data = await res.json();
     if (data && data.ok) {
-      if (data.settings) state.settings = data.settings;
-      if (Array.isArray(data.wardrobe) && data.wardrobe.length) state.wardrobe = data.wardrobe;
-      if (Array.isArray(data.incomes)) state.incomes = data.incomes;
-      if (Array.isArray(data.expenses)) state.expenses = data.expenses;
-      if (Array.isArray(data.appointments)) state.appointments = data.appointments;
+      applyRemoteData(data);
       saveState();
       renderAll();
       showToast("Đã đồng bộ dữ liệu từ Google Sheets");
+    } else {
+      showToast("Sheets trả về lỗi — đang dùng dữ liệu tạm");
     }
-  } catch {
+  } catch (err) {
+    console.error("Sync error:", err);
     showToast("Không tải được từ Sheets — đang dùng dữ liệu tạm");
   } finally {
     updateSyncUI(false);
@@ -702,14 +750,12 @@ async function postToSheets(payload) {
     });
     const data = await res.json();
     if (data && data.ok) {
-      if (data.wardrobe) state.wardrobe = data.wardrobe;
-      if (data.incomes) state.incomes = data.incomes;
-      if (data.expenses) state.expenses = data.expenses;
-      if (data.appointments) state.appointments = data.appointments;
+      applyRemoteData(data);
       saveState();
       renderAll();
     }
-  } catch {
+  } catch (err) {
+    console.error("Post sync error:", err);
     showToast("Lỗi đồng bộ lên Sheets (đã lưu tạm trên máy)");
   } finally {
     updateSyncUI(false);
