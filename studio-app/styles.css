@@ -1066,3 +1066,32 @@ body {
   height: auto;
   display: block;
 }
+
+/* Mobile fit overrides (ensure zero horizontal clipping next to left sidebar) */
+@media (max-width: 860px) {
+  .kpi-grid,
+  .form-grid,
+  .settings-grid,
+  .forecast-columns {
+    grid-template-columns: 1fr !important;
+  }
+
+  .kpi-card,
+  .card,
+  .panel-header {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .month-filter {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .month-filter input,
+  .month-filter select {
+    max-width: 100%;
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+}
