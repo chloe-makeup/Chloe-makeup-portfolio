@@ -1095,3 +1095,57 @@ body {
     flex: 1 1 120px;
   }
 }
+
+/* Report Sub-tabs & Account Cards */
+.sub-nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.report-subpanel {
+  display: none;
+}
+
+.report-subpanel.active {
+  display: block;
+}
+
+.acc-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.acc-edit-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-solid);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.acc-edit-btn:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.appt-status-pending {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.appt-status-progress {
+  background: var(--blue-bg);
+  color: var(--blue);
+}
+
+.appt-status-done {
+  background: var(--green-bg);
+  color: var(--green);
+}

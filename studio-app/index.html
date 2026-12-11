@@ -36,25 +36,37 @@
 
         <div class="sidebar-label">MENU</div>
         <nav class="tab-nav" id="tabNav" aria-label="Điều hướng chính">
-          <button type="button" class="tab-btn active" data-tab="overview" data-manager-only="true">
+          <button type="button" class="tab-btn active" data-tab="dashboard">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
             <span>Tổng quan</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="overview" data-manager-only="true">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Ngân sách</span>
           </button>
           <button type="button" class="tab-btn" data-tab="calendar">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
             <span>Lịch hẹn</span>
           </button>
           <button type="button" class="tab-btn" data-tab="income">
-            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 11l3-3 3 3"/></svg>
             <span>Nhật ký Thu</span>
           </button>
           <button type="button" class="tab-btn" data-tab="expense">
-            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M9 13l3 3 3-3"/></svg>
             <span>Nhật ký Chi</span>
           </button>
           <button type="button" class="tab-btn" data-tab="wardrobe">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
             <span>Tủ đồ</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="accounts" data-manager-only="true">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <span>Quản lý tài khoản</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="reports" data-manager-only="true">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            <span>Báo cáo</span>
           </button>
           <button type="button" class="tab-btn" data-tab="chart" data-manager-only="true">
             <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="1"/><rect x="12" y="6" width="3" height="11" rx="1"/><rect x="17" y="13" width="3" height="4" rx="1"/></svg>
@@ -76,11 +88,79 @@
     </aside>
 
     <main class="app-main">
-    <!-- TAB 1: TỔNG QUAN (MANAGER ONLY) -->
-    <section id="tab-overview" class="tab-panel active" data-manager-only="true">
+    <!-- TAB 0: TỔNG QUAN (TRUNG TÂM ĐIỀU HÀNH NHANH) -->
+    <section id="tab-dashboard" class="tab-panel active">
       <div class="panel-header">
         <div>
-          <h1>Tổng quan tháng</h1>
+          <h1>Tổng quan điều hành</h1>
+          <p class="muted">Trung tâm theo dõi doanh thu dịch vụ &amp; lịch hẹn trong ngày</p>
+        </div>
+        <div class="filter-pills" id="dashPeriodFilter">
+          <button type="button" class="pill" data-period="today">Hôm nay</button>
+          <button type="button" class="pill" data-period="week">Tuần này</button>
+          <button type="button" class="pill active" data-period="month">Tháng này</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Tổng doanh thu (Niêm yết)</span>
+          <strong class="kpi-value" id="dashGrossRev">0đ</strong>
+          <div class="kpi-breakdown" id="dashGrossSub"></div>
+        </div>
+        <div class="kpi-card kpi-income">
+          <span class="kpi-label">Tổng thu thực tế</span>
+          <strong class="kpi-value" id="dashNetRev">0đ</strong>
+          <div class="kpi-breakdown" id="dashNetSub"></div>
+        </div>
+        <div class="kpi-card kpi-expense">
+          <span class="kpi-label">Tổng chi</span>
+          <strong class="kpi-value" id="dashTotalExp">0đ</strong>
+          <div class="kpi-breakdown" id="dashExpSub"></div>
+        </div>
+        <div class="kpi-card kpi-profit">
+          <span class="kpi-label">Lợi nhuận ròng</span>
+          <strong class="kpi-value" id="dashNetProfit">0đ</strong>
+          <div class="kpi-breakdown" id="dashProfitSub"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Cơ cấu &amp; Tổng doanh thu theo nhóm dịch vụ</h2>
+        </div>
+        <div id="dashServiceChart" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Lịch hẹn trong ngày (<span id="dashTodayLabel"></span>)</h2>
+          </div>
+          <span class="badge" id="dashTodayCount">0 lịch hẹn</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Giờ hẹn</th>
+                <th>Tên khách hàng</th>
+                <th>Dịch vụ sử dụng</th>
+                <th>Nhân viên</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="dashTodayTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: NGÂN SÁCH (ĐỔI TÊN TỪ TỔNG QUAN CŨ, MANAGER ONLY) -->
+    <section id="tab-overview" class="tab-panel" data-manager-only="true">
+      <div class="panel-header">
+        <div>
+          <h1>Ngân sách &amp; Chia lãi tháng</h1>
           <p class="muted">Số liệu tự động tổng hợp từ Nhật ký Thu, Chi &amp; Tủ đồ</p>
         </div>
         <div class="month-filter">
@@ -218,6 +298,22 @@
                 <span>Mã đồ liên quan (nếu có)</span>
                 <input type="text" id="calDressCode" placeholder="VD: VC-02" />
               </label>
+              <label class="field">
+                <span>Nhân viên phụ trách</span>
+                <select id="calStaff">
+                  <option value="2T">2T</option>
+                  <option value="Bạn">Bạn</option>
+                  <option value="Người nhà">Người nhà</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Trạng thái</span>
+                <select id="calStatus">
+                  <option value="Chờ xác nhận">Chờ xác nhận</option>
+                  <option value="Đang thực hiện">Đang thực hiện</option>
+                  <option value="Hoàn thành">Hoàn thành</option>
+                </select>
+              </label>
               <label class="field field-wide">
                 <span>Ghi chú</span>
                 <input type="text" id="calNote" placeholder="VD: Thử 2 mẫu váy tiệc tối" />
@@ -305,6 +401,11 @@
             </select>
           </label>
 
+          <label class="field">
+            <span>Tài khoản thanh toán</span>
+            <select id="incAccount" required></select>
+          </label>
+
           <label class="field field-wide">
             <span>Thanh toán &amp; Ghi chú</span>
             <input type="text" id="incNote" placeholder="VD: CK - Đã chụp ảnh tình trạng váy" />
@@ -334,6 +435,7 @@
                 <th>Niêm yết</th>
                 <th>Giảm</th>
                 <th>Thực thu</th>
+                <th>Tài khoản</th>
                 <th>Cọc</th>
                 <th>Trạng thái cọc</th>
                 <th>Ghi chú</th>
@@ -389,6 +491,10 @@
             </select>
           </label>
           <label class="field">
+            <span>Tài khoản chi</span>
+            <select id="expAccount" required></select>
+          </label>
+          <label class="field">
             <span>Số tiền (đ)</span>
             <input type="number" id="expAmount" min="0" step="10000" required />
           </label>
@@ -415,6 +521,7 @@
                 <th>Nội dung</th>
                 <th>Nhóm</th>
                 <th>Người ứng</th>
+                <th>Tài khoản</th>
                 <th>Số tiền</th>
                 <th>Ghi chú</th>
                 <th></th>
@@ -500,6 +607,129 @@
             </thead>
             <tbody id="wardrobeTableBody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: QUẢN LÝ TÀI KHOẢN (MANAGER ONLY) -->
+    <section id="tab-accounts" class="tab-panel" data-manager-only="true">
+      <div class="panel-header">
+        <div>
+          <h1>Quản lý tài khoản</h1>
+          <p class="muted">Theo dõi số dư, tiền vào và tiền ra theo từng ví / ngân hàng</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btnOpenAddAccount">+ Thêm tài khoản</button>
+      </div>
+
+      <div class="kpi-grid" id="accountsCardGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Bảng tổng hợp tài khoản</h2>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tài khoản</th>
+                <th class="num">Số dư ban đầu</th>
+                <th class="num">Tổng tiền vào</th>
+                <th class="num">Tổng tiền ra</th>
+                <th class="num">Số dư hiện tại</th>
+                <th>Ghi chú</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="accountsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: BÁO CÁO (EXTENSIBLE SUB-TABS, MANAGER ONLY) -->
+    <section id="tab-reports" class="tab-panel" data-manager-only="true">
+      <div class="panel-header">
+        <div>
+          <h1>Báo cáo tài chính</h1>
+          <p class="muted">Phân tích dòng tiền và hiệu quả vận hành theo thời gian</p>
+        </div>
+        <div class="sub-nav" id="reportSubNav" role="tablist">
+          <button type="button" class="pill active" data-report-tab="cashflow">Dòng tiền tài khoản</button>
+        </div>
+      </div>
+
+      <div id="report-cashflow" class="report-subpanel active">
+        <div class="card">
+          <div class="card-header">
+            <h2>Bộ lọc kỳ báo cáo</h2>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Chế độ kỳ</span>
+              <select id="cfPeriodType">
+                <option value="month">Theo Tháng</option>
+                <option value="quarter">Theo Quý</option>
+                <option value="custom">Khoảng ngày tùy chọn</option>
+              </select>
+            </label>
+            <label class="field" id="cfMonthWrap">
+              <span>Chọn tháng</span>
+              <input type="month" id="cfMonth" />
+            </label>
+            <label class="field hidden" id="cfQuarterWrap">
+              <span>Chọn quý</span>
+              <select id="cfQuarter">
+                <option value="2026-Q1">Quý 1 / 2026</option>
+                <option value="2026-Q2">Quý 2 / 2026</option>
+                <option value="2026-Q3">Quý 3 / 2026</option>
+                <option value="2026-Q4" selected>Quý 4 / 2026</option>
+              </select>
+            </label>
+            <label class="field hidden" id="cfStartWrap">
+              <span>Từ ngày</span>
+              <input type="date" id="cfStartDate" />
+            </label>
+            <label class="field hidden" id="cfEndWrap">
+              <span>Đến ngày</span>
+              <input type="date" id="cfEndDate" />
+            </label>
+            <label class="field">
+              <span>Tài khoản</span>
+              <select id="cfAccountFilter"></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Bảng dòng tiền tài khoản (<span id="cfPeriodLabel"></span>)</h2>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tài khoản</th>
+                  <th class="num">Số dư đầu kỳ</th>
+                  <th class="num">Tiền vào</th>
+                  <th class="num">Tiền ra</th>
+                  <th class="num">Số dư cuối kỳ</th>
+                </tr>
+              </thead>
+              <tbody id="cfTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Biểu đồ Tiền vào – Tiền ra – Số dư cuối kỳ</h2>
+            <div class="cal-legend">
+              <span class="legend-item"><i class="dot" style="background:#16a34a"></i>Tiền vào</span>
+              <span class="legend-item"><i class="dot" style="background:#dc2626"></i>Tiền ra</span>
+              <span class="legend-item"><i class="dot" style="background:#7c1d26"></i>Số dư cuối kỳ</span>
+            </div>
+          </div>
+          <div id="cfChartWrap" class="chart-wrap"></div>
         </div>
       </div>
     </section>
@@ -661,6 +891,36 @@
         <span class="muted">Link gửi cho 2T (tự động kết nối sẵn):</span>
         <input type="text" id="shareLinkOutput" readonly />
       </div>
+    </div>
+  </div>
+
+  <div id="accountModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="accountModalTitle">Thêm tài khoản mới</h2>
+        <button type="button" class="btn-icon-del" id="btnCloseAccountModal">✕</button>
+      </div>
+      <form id="accountForm">
+        <input type="hidden" id="accEditId" />
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <label class="field">
+            <span>Tên tài khoản / Ngân hàng</span>
+            <input type="text" id="accName" placeholder="VD: Techcombank, Vietcombank..." required />
+          </label>
+          <label class="field">
+            <span>Số dư ban đầu (đ)</span>
+            <input type="number" id="accInitialBalance" step="10000" value="0" required />
+          </label>
+          <label class="field">
+            <span>Ghi chú</span>
+            <input type="text" id="accNote" placeholder="VD: Tài khoản nhận tiền cọc váy" />
+          </label>
+        </div>
+        <div class="form-footer">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Lưu tài khoản</button>
+        </div>
+      </form>
     </div>
   </div>
 

@@ -10,9 +10,14 @@ const DEFAULT_STATE = {
     capitalRecovery: 0,
     wardrobeFundPct: 10
   },
+  accounts: [
+    { id: "acc-cash", name: "Tiền mặt", initialBalance: 0, note: "Tiền mặt tại quầy" },
+    { id: "acc-mb", name: "MB Bank", initialBalance: 0, note: "Tài khoản ngân hàng chính" },
+    { id: "acc-momo", name: "Ví Momo", initialBalance: 0, note: "Ví điện tử thanh toán nhanh" }
+  ],
   appointments: [
-    { id: "a1", date: "2026-12-08", startTime: "09:00", endTime: "10:30", customer: "Chị Ngọc - 0908111222", type: "Makeup", dressCode: "", note: "Makeup đi tiệc sáng" },
-    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", note: "Thử váy cao cấp cho tiệc cuối tuần" }
+    { id: "a1", date: "2026-12-08", startTime: "09:00", endTime: "10:30", customer: "Chị Ngọc - 0908111222", type: "Makeup", dressCode: "", staff: "2T", status: "Chờ xác nhận", note: "Makeup đi tiệc sáng" },
+    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", staff: "2T", status: "Đang thực hiện", note: "Thử váy cao cấp cho tiệc cuối tuần" }
   ],
   wardrobe: [
     { code: "AD-01", name: "Áo dài mẫu 1", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
@@ -32,16 +37,16 @@ const DEFAULT_STATE = {
     { code: "VC-04", name: "Váy cao cấp mẫu 4", category: "Váy cao cấp", cost: 2000000, price: 550000, status: "Sẵn sàng" }
   ],
   incomes: [
-    { id: "i1", date: "2026-12-05", customer: "Chị Lan - 0909123456", dressCode: "", category: "Makeup", listPrice: 500000, discount: 50000, deposit: 0, depositStatus: "Không có", note: "CK - Combo đi tiệc (dòng Makeup)" },
-    { id: "i2", date: "2026-12-05", customer: "Chị Lan - 0909123456", dressCode: "VC-01", category: "Thuê đồ", listPrice: 450000, discount: 50000, deposit: 500000, depositStatus: "Đang giữ cọc", note: "CK - Combo đi tiệc (dòng Thuê váy)" },
-    { id: "i3", date: "2026-12-06", customer: "Bạn Mai - 0912345678", dressCode: "", category: "Dạy học", listPrice: 1500000, discount: 0, deposit: 0, depositStatus: "Không có", note: "CK - Khóa makeup cá nhân" },
-    { id: "i4", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "VT-03", category: "Thuê đồ", listPrice: 250000, discount: 0, deposit: 400000, depositStatus: "Đang giữ cọc", note: "Thuê váy thường" },
-    { id: "i5", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "AD-05", category: "Thuê đồ", listPrice: 200000, discount: 0, deposit: 300000, depositStatus: "Đang giữ cọc", note: "Thuê áo dài" }
+    { id: "i1", date: "2026-12-05", customer: "Chị Lan - 0909123456", dressCode: "", category: "Makeup", listPrice: 500000, discount: 50000, deposit: 0, depositStatus: "Không có", accountId: "acc-mb", note: "CK - Combo đi tiệc (dòng Makeup)" },
+    { id: "i2", date: "2026-12-05", customer: "Chị Lan - 0909123456", dressCode: "VC-01", category: "Thuê đồ", listPrice: 450000, discount: 50000, deposit: 500000, depositStatus: "Đang giữ cọc", accountId: "acc-mb", note: "CK - Combo đi tiệc (dòng Thuê váy)" },
+    { id: "i3", date: "2026-12-06", customer: "Bạn Mai - 0912345678", dressCode: "", category: "Dạy học", listPrice: 1500000, discount: 0, deposit: 0, depositStatus: "Không có", accountId: "acc-mb", note: "CK - Khóa makeup cá nhân" },
+    { id: "i4", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "VT-03", category: "Thuê đồ", listPrice: 250000, discount: 0, deposit: 400000, depositStatus: "Đang giữ cọc", accountId: "acc-cash", note: "Thuê váy thường" },
+    { id: "i5", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "AD-05", category: "Thuê đồ", listPrice: 200000, discount: 0, deposit: 300000, depositStatus: "Đang giữ cọc", accountId: "acc-momo", note: "Thuê áo dài" }
   ],
   expenses: [
-    { id: "e1", date: "2026-12-06", desc: "Giặt hấp váy VC-01", category: "Giặt ủi", payer: "2T", amount: 100000, note: "Tiệm giặt cô Ba (2T ứng trước)" },
-    { id: "e2", date: "2026-12-06", desc: "Bóp eo áo dài AD-02 cho khách", category: "Sửa đồ", payer: "Quỹ tiệm", amount: 50000, note: "Cô Tư sửa đồ" },
-    { id: "e3", date: "2026-12-07", desc: "Bông tẩy trang + mút dùng 1 lần", category: "Mỹ phẩm/Vật tư", payer: "Bạn", amount: 250000, note: "Mua sỉ đầu tháng" }
+    { id: "e1", date: "2026-12-06", desc: "Giặt hấp váy VC-01", category: "Giặt ủi", payer: "2T", accountId: "acc-cash", amount: 100000, note: "Tiệm giặt cô Ba (2T ứng trước)" },
+    { id: "e2", date: "2026-12-06", desc: "Bóp eo áo dài AD-02 cho khách", category: "Sửa đồ", payer: "Quỹ tiệm", accountId: "acc-cash", amount: 50000, note: "Cô Tư sửa đồ" },
+    { id: "e3", date: "2026-12-07", desc: "Bông tẩy trang + mút dùng 1 lần", category: "Mỹ phẩm/Vật tư", payer: "Bạn", accountId: "acc-mb", amount: 250000, note: "Mua sỉ đầu tháng" }
   ],
   forecast: {
     capex: [
@@ -176,8 +181,9 @@ function applyRoleUI() {
   });
 
   const activeTab = document.querySelector(".tab-btn.active")?.dataset.tab;
-  if (!isManager && (activeTab === "overview" || activeTab === "chart" || activeTab === "forecast")) {
-    switchTab("income");
+  const managerOnlyTabs = ["overview", "accounts", "reports", "chart", "forecast"];
+  if (!isManager && managerOnlyTabs.includes(activeTab)) {
+    switchTab("dashboard");
   }
 }
 
@@ -190,7 +196,154 @@ function switchTab(tabId) {
   });
 }
 
-/* ---------------- OVERVIEW TAB ---------------- */
+function inferAccountId(item) {
+  if (item.accountId && state.accounts.some((a) => a.id === item.accountId)) return item.accountId;
+  const note = String(item.note || "").toLowerCase();
+  if (note.includes("momo")) return "acc-momo";
+  if (note.includes("ck") || note.includes("chuyển khoản") || note.includes("mb")) return "acc-mb";
+  return state.accounts[0]?.id || "acc-cash";
+}
+
+function getAccountName(accountId) {
+  const acc = state.accounts.find((a) => a.id === accountId);
+  return acc ? acc.name : "Tiền mặt";
+}
+
+function populateAccountDropdowns() {
+  const incSel = document.getElementById("incAccount");
+  const expSel = document.getElementById("expAccount");
+  const cfSel = document.getElementById("cfAccountFilter");
+  const opts = state.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
+
+  if (incSel) {
+    const prev = incSel.value;
+    incSel.innerHTML = opts;
+    if (prev && state.accounts.some((a) => a.id === prev)) incSel.value = prev;
+  }
+  if (expSel) {
+    const prev = expSel.value;
+    expSel.innerHTML = opts;
+    if (prev && state.accounts.some((a) => a.id === prev)) expSel.value = prev;
+  }
+  if (cfSel) {
+    const prev = cfSel.value || "ALL";
+    cfSel.innerHTML = `<option value="ALL">Tất cả tài khoản</option>${opts}`;
+    cfSel.value = prev === "ALL" || state.accounts.some((a) => a.id === prev) ? prev : "ALL";
+  }
+}
+
+/* ---------------- DASHBOARD TAB (NEW TỔNG QUAN) ---------------- */
+let dashPeriod = "month";
+
+function getDashDateRange(period) {
+  const now = new Date();
+  const todayISO = now.toISOString().slice(0, 10);
+  if (period === "today") return { start: todayISO, end: todayISO, label: "Hôm nay" };
+  if (period === "week") {
+    const day = (now.getDay() + 6) % 7; // Monday = 0
+    const startDt = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - day));
+    const endDt = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() - day + 6));
+    return { start: startDt.toISOString().slice(0, 10), end: endDt.toISOString().slice(0, 10), label: "Tuần này" };
+  }
+  const ym = state.selectedMonth || todayISO.slice(0, 7);
+  const [y, m] = ym.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  return {
+    start: `${ym}-01`,
+    end: `${ym}-${String(lastDay).padStart(2, "0")}`,
+    label: `Tháng ${String(m).padStart(2, "0")}/${y}`
+  };
+}
+
+function renderDashboard() {
+  const range = getDashDateRange(dashPeriod);
+  const filteredInc = state.incomes.filter((i) => i.date >= range.start && i.date <= range.end);
+  const filteredExp = state.expenses.filter((e) => e.date >= range.start && e.date <= range.end);
+
+  const grossRev = filteredInc.reduce((s, i) => s + (Number(i.listPrice) || 0), 0);
+  const netRev = filteredInc.reduce((s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)), 0);
+  const totalExp = filteredExp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const netProfit = netRev - totalExp;
+
+  document.getElementById("dashGrossRev").textContent = formatVND(grossRev);
+  document.getElementById("dashGrossSub").textContent = `${filteredInc.length} giao dịch (${range.label})`;
+  document.getElementById("dashNetRev").textContent = formatVND(netRev);
+  document.getElementById("dashNetSub").textContent = `Giảm giá/Combo: ${formatVND(grossRev - netRev)}`;
+  document.getElementById("dashTotalExp").textContent = formatVND(totalExp);
+  document.getElementById("dashExpSub").textContent = `${filteredExp.length} khoản chi (${range.label})`;
+  document.getElementById("dashNetProfit").textContent = formatVND(netProfit);
+  document.getElementById("dashProfitSub").textContent = netProfit >= 0 ? "Lãi dương trong kỳ" : "Chi vượt thu trong kỳ";
+
+  // Service Breakdown Chart
+  const cats = [
+    { key: "Makeup", color: "#7c1d26" },
+    { key: "Dạy học", color: "#2563eb" },
+    { key: "Thuê đồ", color: "#16a34a" },
+    { key: "Phụ kiện/Khác", color: "#d97706" }
+  ];
+  const catTotals = cats.map((c) => {
+    const val = filteredInc
+      .filter((i) => i.category === c.key)
+      .reduce((s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)), 0);
+    return { ...c, val };
+  });
+  const maxCat = Math.max(100000, ...catTotals.map((c) => c.val));
+  const totalForPct = Math.max(1, netRev);
+
+  const svgRows = catTotals.map((c, idx) => {
+    const y = 16 + idx * 46;
+    const barMaxW = 420;
+    const barW = Math.max(4, (c.val / maxCat) * barMaxW);
+    const pct = Math.round((c.val / totalForPct) * 100);
+    return `
+      <text x="8" y="${y + 18}" font-size="12" font-weight="600" fill="#1e1b1e">${esc(c.key)}</text>
+      <rect x="130" y="${y + 3}" width="${barMaxW}" height="22" rx="6" fill="rgba(110,101,95,0.1)" />
+      <rect x="130" y="${y + 3}" width="${barW}" height="22" rx="6" fill="${c.color}" opacity="0.88" />
+      <text x="562" y="${y + 18}" font-size="12" font-weight="700" fill="#1e1b1e">${formatVND(c.val)} (${pct}%)</text>
+    `;
+  }).join("");
+
+  document.getElementById("dashServiceChart").innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 700 204" role="img" aria-label="Biểu đồ doanh thu theo nhóm dịch vụ">
+      ${svgRows}
+    </svg>
+  `;
+
+  // Today's Appointments
+  const todayISO = new Date().toISOString().slice(0, 10);
+  document.getElementById("dashTodayLabel").textContent = formatDateVN(todayISO);
+  const todayAppts = state.appointments
+    .filter((a) => a.date === todayISO)
+    .sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+
+  document.getElementById("dashTodayCount").textContent = `${todayAppts.length} lịch hẹn`;
+  const tbody = document.getElementById("dashTodayTableBody");
+  if (todayAppts.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">Hôm nay chưa có lịch hẹn nào.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = todayAppts.map((a) => {
+    const st = a.status || "Chờ xác nhận";
+    const stCls = st === "Hoàn thành" ? "appt-status-done" : st === "Đang thực hiện" ? "appt-status-progress" : "appt-status-pending";
+    const serviceLabel = `${a.type}${a.dressCode ? ` (${a.dressCode})` : ""}`;
+    return `<tr>
+      <td><strong>${esc(a.startTime)} – ${esc(a.endTime)}</strong></td>
+      <td>${esc(a.customer)}</td>
+      <td><span class="badge">${esc(serviceLabel)}</span></td>
+      <td>${esc(a.staff || "2T")}</td>
+      <td>
+        <select class="status-select ${stCls}" data-appt-status-id="${esc(a.id)}">
+          ${["Chờ xác nhận", "Đang thực hiện", "Hoàn thành"]
+            .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
+            .join("")}
+        </select>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+/* ---------------- OVERVIEW TAB (NGÂN SÁCH) ---------------- */
 function renderOverview() {
   const month = state.selectedMonth;
   const monthIncomes = state.incomes.filter((i) => !month || i.date.startsWith(month));
@@ -364,6 +517,7 @@ function renderIncomes() {
         <td class="num">${formatVND(item.listPrice)}</td>
         <td class="num">${formatVND(item.discount)}</td>
         <td class="num"><strong>${formatVND(net)}</strong></td>
+        <td><span class="badge">${esc(getAccountName(inferAccountId(item)))}</span></td>
         <td class="num">${formatVND(item.deposit)}</td>
         <td>${depCell}</td>
         <td>${esc(item.note)}</td>
@@ -385,6 +539,7 @@ function renderExpenses() {
         <td>${esc(item.desc)}</td>
         <td><span class="badge">${esc(item.category)}</span></td>
         <td>${esc(item.payer)}</td>
+        <td><span class="badge">${esc(getAccountName(inferAccountId(item)))}</span></td>
         <td class="num"><strong>${formatVND(item.amount)}</strong></td>
         <td>${esc(item.note)}</td>
         <td><button type="button" class="btn-icon-del" data-del-expense="${esc(item.id)}" title="Xóa">✕</button></td>
@@ -857,16 +1012,224 @@ function renderChart() {
   document.getElementById("chartTableBody").innerHTML = rowsHtml;
 }
 
+/* ---------------- ACCOUNTS TAB (QUẢN LÝ TÀI KHOẢN) ---------------- */
+function computeAccountStats(acc) {
+  const totalIn = state.incomes
+    .filter((i) => inferAccountId(i) === acc.id)
+    .reduce((s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)), 0);
+  const totalOut = state.expenses
+    .filter((e) => inferAccountId(e) === acc.id)
+    .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const initial = Number(acc.initialBalance) || 0;
+  return {
+    initial,
+    totalIn,
+    totalOut,
+    balance: initial + totalIn - totalOut
+  };
+}
+
+function renderAccounts() {
+  const grid = document.getElementById("accountsCardGrid");
+  const tbody = document.getElementById("accountsTableBody");
+
+  grid.innerHTML = state.accounts.map((acc) => {
+    const st = computeAccountStats(acc);
+    return `<div class="kpi-card">
+      <div class="acc-card-head">
+        <span class="kpi-label">${esc(acc.name)}</span>
+        <button type="button" class="acc-edit-btn" data-edit-acc="${esc(acc.id)}">Sửa</button>
+      </div>
+      <strong class="kpi-value" style="color:var(--primary)">${formatVND(st.balance)}</strong>
+      <div class="kpi-breakdown">
+        Tiền vào: <span style="color:var(--green)">+${formatVND(st.totalIn)}</span><br>
+        Tiền ra: <span style="color:var(--red)">-${formatVND(st.totalOut)}</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  let sumInit = 0, sumIn = 0, sumOut = 0, sumBal = 0;
+  const rows = state.accounts.map((acc) => {
+    const st = computeAccountStats(acc);
+    sumInit += st.initial;
+    sumIn += st.totalIn;
+    sumOut += st.totalOut;
+    sumBal += st.balance;
+    const canDel = !["acc-cash", "acc-mb", "acc-momo"].includes(acc.id);
+    return `<tr>
+      <td><strong>${esc(acc.name)}</strong></td>
+      <td class="num">${formatVND(st.initial)}</td>
+      <td class="num" style="color:var(--green)">${formatVND(st.totalIn)}</td>
+      <td class="num" style="color:var(--red)">${formatVND(st.totalOut)}</td>
+      <td class="num"><strong>${formatVND(st.balance)}</strong></td>
+      <td>${esc(acc.note || "")}</td>
+      <td>
+        <button type="button" class="acc-edit-btn" data-edit-acc="${esc(acc.id)}">Sửa</button>
+        ${canDel ? `<button type="button" class="btn-icon-del" data-del-acc="${esc(acc.id)}" title="Xóa">✕</button>` : ""}
+      </td>
+    </tr>`;
+  }).join("");
+
+  tbody.innerHTML = rows + `<tr class="row-total">
+    <td>TỔNG CỘNG</td>
+    <td class="num">${formatVND(sumInit)}</td>
+    <td class="num">${formatVND(sumIn)}</td>
+    <td class="num">${formatVND(sumOut)}</td>
+    <td class="num">${formatVND(sumBal)}</td>
+    <td colspan="2"></td>
+  </tr>`;
+}
+
+/* ---------------- REPORTS -> CASHFLOW (DÒNG TIỀN TÀI KHOẢN) ---------------- */
+function getCashflowPeriodRange() {
+  const type = document.getElementById("cfPeriodType").value;
+  if (type === "month") {
+    const ym = document.getElementById("cfMonth").value || state.selectedMonth || "2026-12";
+    const [y, m] = ym.split("-").map(Number);
+    const lastDay = new Date(y, m, 0).getDate();
+    return { start: `${ym}-01`, end: `${ym}-${String(lastDay).padStart(2, "0")}`, label: `Tháng ${String(m).padStart(2, "0")}/${y}` };
+  }
+  if (type === "quarter") {
+    const qVal = document.getElementById("cfQuarter").value || "2026-Q4";
+    const [y, qStr] = qVal.split("-Q");
+    const q = Number(qStr);
+    const startM = (q - 1) * 3 + 1;
+    const endM = q * 3;
+    const lastDay = new Date(Number(y), endM, 0).getDate();
+    return {
+      start: `${y}-${String(startM).padStart(2, "0")}-01`,
+      end: `${y}-${String(endM).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
+      label: `Quý ${q}/${y}`
+    };
+  }
+  const start = document.getElementById("cfStartDate").value || "2026-12-01";
+  const end = document.getElementById("cfEndDate").value || "2026-12-31";
+  return { start, end, label: `${formatDateVN(start)} – ${formatDateVN(end)}` };
+}
+
+function renderReportsCashflow() {
+  const range = getCashflowPeriodRange();
+  const accFilter = document.getElementById("cfAccountFilter").value || "ALL";
+  document.getElementById("cfPeriodLabel").textContent = range.label;
+
+  const targetAccounts = accFilter === "ALL"
+    ? state.accounts
+    : state.accounts.filter((a) => a.id === accFilter);
+
+  const accountRows = targetAccounts.map((acc) => {
+    const preIn = state.incomes
+      .filter((i) => inferAccountId(i) === acc.id && i.date < range.start)
+      .reduce((s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)), 0);
+    const preOut = state.expenses
+      .filter((e) => inferAccountId(e) === acc.id && e.date < range.start)
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const opening = (Number(acc.initialBalance) || 0) + preIn - preOut;
+
+    const periodIn = state.incomes
+      .filter((i) => inferAccountId(i) === acc.id && i.date >= range.start && i.date <= range.end)
+      .reduce((s, i) => s + Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0)), 0);
+    const periodOut = state.expenses
+      .filter((e) => inferAccountId(e) === acc.id && e.date >= range.start && e.date <= range.end)
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const closing = opening + periodIn - periodOut;
+
+    return { name: acc.name, opening, periodIn, periodOut, closing };
+  });
+
+  const totOpen = accountRows.reduce((s, r) => s + r.opening, 0);
+  const totIn = accountRows.reduce((s, r) => s + r.periodIn, 0);
+  const totOut = accountRows.reduce((s, r) => s + r.periodOut, 0);
+  const totClose = accountRows.reduce((s, r) => s + r.closing, 0);
+
+  document.getElementById("cfTableBody").innerHTML =
+    accountRows.map((r) => `<tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td class="num">${formatVND(r.opening)}</td>
+      <td class="num" style="color:var(--green)">${formatVND(r.periodIn)}</td>
+      <td class="num" style="color:var(--red)">${formatVND(r.periodOut)}</td>
+      <td class="num"><strong>${formatVND(r.closing)}</strong></td>
+    </tr>`).join("") +
+    `<tr class="row-total">
+      <td>TỔNG CỘNG</td>
+      <td class="num">${formatVND(totOpen)}</td>
+      <td class="num">${formatVND(totIn)}</td>
+      <td class="num">${formatVND(totOut)}</td>
+      <td class="num">${formatVND(totClose)}</td>
+    </tr>`;
+
+  // Grouped Bar + Line Chart (Tiền vào - Tiền ra - Số dư cuối kỳ)
+  const W = 720, H = 280, padL = 62, padR = 24, padT = 24, padB = 38;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const n = Math.max(1, accountRows.length);
+  const groupW = plotW / n;
+  const barW = Math.min(28, (groupW - 24) / 2);
+
+  const maxVal = Math.max(
+    100000,
+    ...accountRows.map((r) => Math.max(r.periodIn, r.periodOut, Math.abs(r.closing)))
+  );
+
+  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+    const y = padT + plotH * (1 - t);
+    const val = Math.round(maxVal * t);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(110,101,95,0.16)" stroke-dasharray="3,3" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b646b">${formatCompactVND(val)}</text>`;
+  }).join("");
+
+  const linePts = [];
+  const barsHtml = accountRows.map((r, idx) => {
+    const cx = padL + idx * groupW + groupW / 2;
+    const inH = (r.periodIn / maxVal) * plotH;
+    const outH = (r.periodOut / maxVal) * plotH;
+    const closeY = padT + plotH - (Math.max(0, r.closing) / maxVal) * plotH;
+    linePts.push({ x: cx, y: closeY, val: r.closing, name: r.name });
+
+    return `
+      <rect x="${cx - barW - 3}" y="${padT + plotH - inH}" width="${barW}" height="${Math.max(0, inH)}" rx="5" fill="#16a34a" opacity="0.88">
+        <title>${r.name} - Tiền vào: ${formatVND(r.periodIn)}</title>
+      </rect>
+      <rect x="${cx + 3}" y="${padT + plotH - outH}" width="${barW}" height="${Math.max(0, outH)}" rx="5" fill="#dc2626" opacity="0.85">
+        <title>${r.name} - Tiền ra: ${formatVND(r.periodOut)}</title>
+      </rect>
+      <text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e1b1e">${esc(r.name)}</text>
+    `;
+  }).join("");
+
+  const polyline = linePts.length > 1
+    ? `<polyline fill="none" stroke="#7c1d26" stroke-width="2.5" points="${linePts.map((p) => `${p.x},${p.y}`).join(" ")}" />`
+    : "";
+  const dots = linePts.map((p) =>
+    `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#7c1d26" stroke="#fff" stroke-width="2">
+      <title>${p.name} - Số dư cuối kỳ: ${formatVND(p.val)}</title>
+    </circle>`
+  ).join("");
+
+  document.getElementById("cfChartWrap").innerHTML = `
+    <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ dòng tiền tài khoản">
+      ${gridLines}
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(110,101,95,0.35)" />
+      ${barsHtml}
+      ${polyline}
+      ${dots}
+    </svg>
+  `;
+}
+
 /* ---------------- RENDER ALL & EVENTS ---------------- */
 function renderAll() {
   applyRoleUI();
   updateSyncUI();
+  populateAccountDropdowns();
+  renderDashboard();
   renderOverview();
   renderCalendar();
   renderIncomes();
   renderExpenses();
   renderWardrobe();
   populateAvailableDressOptions();
+  renderAccounts();
+  renderReportsCashflow();
   renderChart();
   renderForecast();
 }
@@ -876,6 +1239,104 @@ function initEvents() {
   document.getElementById("incDate").value = today;
   document.getElementById("expDate").value = today;
   document.getElementById("overviewMonth").value = state.selectedMonth;
+  document.getElementById("cfMonth").value = state.selectedMonth;
+  document.getElementById("cfStartDate").value = `${state.selectedMonth}-01`;
+  document.getElementById("cfEndDate").value = today;
+
+  // Dashboard period filter & Today appointment status
+  document.getElementById("dashPeriodFilter").addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill");
+    if (!btn) return;
+    dashPeriod = btn.dataset.period;
+    document.querySelectorAll("#dashPeriodFilter .pill").forEach((p) => {
+      p.classList.toggle("active", p.dataset.period === dashPeriod);
+    });
+    renderDashboard();
+  });
+
+  document.getElementById("dashTodayTableBody").addEventListener("change", (e) => {
+    const apptId = e.target.dataset.apptStatusId;
+    if (!apptId) return;
+    const appt = state.appointments.find((a) => a.id === apptId);
+    if (appt) {
+      appt.status = e.target.value;
+      saveState();
+      renderDashboard();
+      showToast(`Đã cập nhật trạng thái: ${appt.status}`);
+    }
+  });
+
+  // Accounts Modal & CRUD
+  const openAccountModal = (acc = null) => {
+    document.getElementById("accountModalTitle").textContent = acc ? "Chỉnh sửa tài khoản" : "Thêm tài khoản mới";
+    document.getElementById("accEditId").value = acc ? acc.id : "";
+    document.getElementById("accName").value = acc ? acc.name : "";
+    document.getElementById("accInitialBalance").value = acc ? acc.initialBalance : 0;
+    document.getElementById("accNote").value = acc ? (acc.note || "") : "";
+    document.getElementById("accountModal").classList.remove("hidden");
+  };
+
+  document.getElementById("btnOpenAddAccount").addEventListener("click", () => openAccountModal(null));
+  document.getElementById("btnCloseAccountModal").addEventListener("click", () => {
+    document.getElementById("accountModal").classList.add("hidden");
+  });
+
+  document.getElementById("accountForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("accEditId").value;
+    const name = document.getElementById("accName").value.trim();
+    const initialBalance = Number(document.getElementById("accInitialBalance").value) || 0;
+    const note = document.getElementById("accNote").value.trim();
+    if (!name) return;
+
+    if (editId) {
+      const acc = state.accounts.find((a) => a.id === editId);
+      if (acc) {
+        acc.name = name;
+        acc.initialBalance = initialBalance;
+        acc.note = note;
+      }
+      showToast("Đã cập nhật tài khoản");
+    } else {
+      state.accounts.push({ id: `acc-${Date.now()}`, name, initialBalance, note });
+      showToast(`Đã thêm tài khoản ${name}`);
+    }
+    saveState();
+    document.getElementById("accountModal").classList.add("hidden");
+    renderAll();
+  });
+
+  const handleAccountClick = (e) => {
+    const editId = e.target.dataset.editAcc;
+    if (editId) {
+      const acc = state.accounts.find((a) => a.id === editId);
+      if (acc) openAccountModal(acc);
+      return;
+    }
+    const delId = e.target.dataset.delAcc;
+    if (delId) {
+      state.accounts = state.accounts.filter((a) => a.id !== delId);
+      saveState();
+      renderAll();
+      showToast("Đã xóa tài khoản");
+    }
+  };
+  document.getElementById("accountsCardGrid").addEventListener("click", handleAccountClick);
+  document.getElementById("accountsTableBody").addEventListener("click", handleAccountClick);
+
+  // Reports -> Cashflow filters
+  const updateCashflowFilterUI = () => {
+    const t = document.getElementById("cfPeriodType").value;
+    document.getElementById("cfMonthWrap").classList.toggle("hidden", t !== "month");
+    document.getElementById("cfQuarterWrap").classList.toggle("hidden", t !== "quarter");
+    document.getElementById("cfStartWrap").classList.toggle("hidden", t !== "custom");
+    document.getElementById("cfEndWrap").classList.toggle("hidden", t !== "custom");
+    renderReportsCashflow();
+  };
+  document.getElementById("cfPeriodType").addEventListener("change", updateCashflowFilterUI);
+  ["cfMonth", "cfQuarter", "cfStartDate", "cfEndDate", "cfAccountFilter"].forEach((id) => {
+    document.getElementById(id).addEventListener("change", renderReportsCashflow);
+  });
 
   document.querySelectorAll(".role-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -944,6 +1405,8 @@ function initEvents() {
       customer: document.getElementById("calCustomer").value.trim(),
       type: document.getElementById("calType").value,
       dressCode: document.getElementById("calDressCode").value.trim().toUpperCase(),
+      staff: document.getElementById("calStaff").value,
+      status: document.getElementById("calStatus").value,
       note: document.getElementById("calNote").value.trim()
     };
     state.appointments.push(appt);
@@ -1037,6 +1500,7 @@ function initEvents() {
     const discount = Number(document.getElementById("incDiscount").value) || 0;
     const deposit = Number(document.getElementById("incDeposit").value) || 0;
     const depositStatus = document.getElementById("incDepositStatus").value;
+    const accountId = document.getElementById("incAccount").value;
     const note = document.getElementById("incNote").value.trim();
 
     if ((type === "Thuê đồ" || type === "Combo") && !dressCode) {
@@ -1063,6 +1527,7 @@ function initEvents() {
           discount: 0,
           deposit: 0,
           depositStatus: "Không có",
+          accountId,
           note: note ? `${note} (Combo - Makeup)` : "Combo - Makeup"
         },
         {
@@ -1075,6 +1540,7 @@ function initEvents() {
           discount,
           deposit,
           depositStatus,
+          accountId,
           note: note ? `${note} (Combo - Thuê đồ)` : "Combo - Thuê đồ"
         }
       );
@@ -1089,6 +1555,7 @@ function initEvents() {
         discount,
         deposit: type === "Thuê đồ" ? deposit : 0,
         depositStatus: type === "Thuê đồ" ? depositStatus : "Không có",
+        accountId,
         note
       });
     }
@@ -1143,6 +1610,7 @@ function initEvents() {
       desc: document.getElementById("expDesc").value.trim(),
       category: document.getElementById("expCategory").value,
       payer: document.getElementById("expPayer").value,
+      accountId: document.getElementById("expAccount").value,
       amount: Number(document.getElementById("expAmount").value) || 0,
       note: document.getElementById("expNote").value.trim()
     };
