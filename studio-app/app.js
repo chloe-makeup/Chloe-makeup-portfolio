@@ -255,6 +255,39 @@ function getDashDateRange(period) {
   };
 }
 
+function animateCounter(elOrId, target) {
+  const el = typeof elOrId === "string" ? document.getElementById(elOrId) : elOrId;
+  if (!el) return;
+  const finalVal = Math.round(Number(target) || 0);
+  if (el.dataset.lastVal === String(finalVal)) {
+    el.textContent = formatVND(finalVal);
+    return;
+  }
+  el.dataset.lastVal = String(finalVal);
+  const startTime = performance.now();
+  const duration = 420;
+  const tick = (now) => {
+    const p = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = formatVND(finalVal * eased);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = formatVND(finalVal);
+  };
+  requestAnimationFrame(tick);
+}
+
+function buildSmoothPath(pts) {
+  if (pts.length < 2) return "";
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i];
+    const p1 = pts[i + 1];
+    const cx = (p0.x + p1.x) / 2;
+    d += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+  }
+  return d;
+}
+
 function renderDashboard() {
   const range = getDashDateRange(dashPeriod);
   const filteredInc = state.incomes.filter((i) => i.date >= range.start && i.date <= range.end);
@@ -265,21 +298,21 @@ function renderDashboard() {
   const totalExp = filteredExp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const netProfit = netRev - totalExp;
 
-  document.getElementById("dashGrossRev").textContent = formatVND(grossRev);
+  animateCounter("dashGrossRev", grossRev);
   document.getElementById("dashGrossSub").textContent = `${filteredInc.length} giao dịch (${range.label})`;
-  document.getElementById("dashNetRev").textContent = formatVND(netRev);
+  animateCounter("dashNetRev", netRev);
   document.getElementById("dashNetSub").textContent = `Giảm giá/Combo: ${formatVND(grossRev - netRev)}`;
-  document.getElementById("dashTotalExp").textContent = formatVND(totalExp);
+  animateCounter("dashTotalExp", totalExp);
   document.getElementById("dashExpSub").textContent = `${filteredExp.length} khoản chi (${range.label})`;
-  document.getElementById("dashNetProfit").textContent = formatVND(netProfit);
+  animateCounter("dashNetProfit", netProfit);
   document.getElementById("dashProfitSub").textContent = netProfit >= 0 ? "Lãi dương trong kỳ" : "Chi vượt thu trong kỳ";
 
   // Service Breakdown Chart
   const cats = [
-    { key: "Makeup", color: "#7c1d26" },
-    { key: "Dạy học", color: "#2563eb" },
-    { key: "Thuê đồ", color: "#16a34a" },
-    { key: "Phụ kiện/Khác", color: "#d97706" }
+    { key: "Makeup", color: "#5D5FEF" },
+    { key: "Dạy học", color: "#0095FF" },
+    { key: "Thuê đồ", color: "#00E096" },
+    { key: "Phụ kiện/Khác", color: "#FFA800" }
   ];
   const catTotals = cats.map((c) => {
     const val = filteredInc
@@ -293,13 +326,13 @@ function renderDashboard() {
   const svgRows = catTotals.map((c, idx) => {
     const y = 16 + idx * 46;
     const barMaxW = 420;
-    const barW = Math.max(4, (c.val / maxCat) * barMaxW);
+    const barW = Math.max(6, (c.val / maxCat) * barMaxW);
     const pct = Math.round((c.val / totalForPct) * 100);
     return `
-      <text x="8" y="${y + 18}" font-size="12" font-weight="600" fill="#1e1b1e">${esc(c.key)}</text>
-      <rect x="130" y="${y + 3}" width="${barMaxW}" height="22" rx="6" fill="rgba(110,101,95,0.1)" />
-      <rect x="130" y="${y + 3}" width="${barW}" height="22" rx="6" fill="${c.color}" opacity="0.88" />
-      <text x="562" y="${y + 18}" font-size="12" font-weight="700" fill="#1e1b1e">${formatVND(c.val)} (${pct}%)</text>
+      <text x="8" y="${y + 18}" font-size="12" font-weight="600" fill="#151D48">${esc(c.key)}</text>
+      <rect x="130" y="${y + 3}" width="${barMaxW}" height="22" rx="6" fill="#EFF1F3" />
+      <rect x="130" y="${y + 3}" width="${barW}" height="22" rx="6" fill="${c.color}" />
+      <text x="562" y="${y + 18}" font-size="12" font-weight="700" fill="#151D48">${formatVND(c.val)} (${pct}%)</text>
     `;
   }).join("");
 
@@ -393,19 +426,19 @@ function renderOverview() {
 
   const lockedItems = state.wardrobe.filter((w) => w.status !== "Sẵn sàng");
 
-  document.getElementById("kpiTotalIncome").textContent = formatVND(totalRev);
+  animateCounter("kpiTotalIncome", totalRev);
   document.getElementById("kpiIncomeBreakdown").innerHTML =
     `Makeup: ${formatVND(revMakeup)} • Dạy: ${formatVND(revTeach)}<br>Thuê đồ: ${formatVND(revRent)} • Khác: ${formatVND(revOther)}`;
 
-  document.getElementById("kpiTotalExpense").textContent = formatVND(totalExp);
+  animateCounter("kpiTotalExpense", totalExp);
   document.getElementById("kpiExpenseBreakdown").innerHTML =
     `Giặt/Sửa: ${formatVND(expLaundry + expRepair)} • Vật tư: ${formatVND(expCosmetic)}<br>Điện/Net/Mkt/Khác: ${formatVND(expUtil + expMkt + expOther)}`;
 
-  document.getElementById("kpiEachProfit").textContent = formatVND(twoTReceive);
+  animateCounter("kpiEachProfit", twoTReceive);
   document.getElementById("kpiReimburseBreakdown").innerHTML =
     `Bạn nhận: ${formatVND(youReceive)} • 2T nhận: ${formatVND(twoTReceive)}<br>Hoàn ứng 2T: ${formatVND(reimburse2T)} • Hoàn ứng Bạn: ${formatVND(reimburseYou)}`;
 
-  document.getElementById("kpiDepositHeld").textContent = formatVND(depositHeld);
+  animateCounter("kpiDepositHeld", depositHeld);
   document.getElementById("kpiLockedCount").innerHTML =
     `Đang khóa: <strong>${lockedItems.length}/${state.wardrobe.length}</strong> bộ<br>(${lockedItems.map((w) => w.code).join(", ") || "Tất cả sẵn sàng"})`;
 
@@ -964,8 +997,8 @@ function renderChart() {
   const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
     const y = padT + plotH * (1 - t);
     const val = Math.round(maxVal * t);
-    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(110,101,95,0.16)" stroke-dasharray="3,3" />
-      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6e655f">${formatCompactVND(val)}</text>`;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#EFF1F3" stroke-dasharray="4,4" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#737791">${formatCompactVND(val)}</text>`;
   }).join("");
 
   const bars = months.map((m, idx) => {
@@ -975,20 +1008,20 @@ function renderChart() {
     const revY = padT + plotH - revH;
     const expY = padT + plotH - expH;
     return `
-      <rect x="${cx - barW - 2}" y="${revY}" width="${barW}" height="${Math.max(0, revH)}" rx="4" fill="#16a34a" opacity="0.88">
+      <rect x="${cx - barW - 2}" y="${revY}" width="${barW}" height="${Math.max(0, revH)}" rx="6" fill="#00E096">
         <title>${m.label}/${currentYear} - Doanh thu: ${formatVND(m.rev)}</title>
       </rect>
-      <rect x="${cx + 2}" y="${expY}" width="${barW}" height="${Math.max(0, expH)}" rx="4" fill="#dc2626" opacity="0.85">
+      <rect x="${cx + 2}" y="${expY}" width="${barW}" height="${Math.max(0, expH)}" rx="6" fill="#FA5A7D">
         <title>${m.label}/${currentYear} - Chi phí: ${formatVND(m.exp)}</title>
       </rect>
-      <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#6e655f">${m.label}</text>
+      <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#737791">${m.label}</text>
     `;
   }).join("");
 
   document.getElementById("chartSvgWrap").innerHTML = `
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ so sánh doanh thu và chi phí từng tháng">
       ${gridLines}
-      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(110,101,95,0.35)" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#E2E8F0" />
       ${bars}
     </svg>
   `;
@@ -1037,10 +1070,13 @@ function renderAccounts() {
     const st = computeAccountStats(acc);
     return `<div class="kpi-card">
       <div class="acc-card-head">
-        <span class="kpi-label">${esc(acc.name)}</span>
+        <div class="kpi-icon-circle" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        </div>
         <button type="button" class="acc-edit-btn" data-edit-acc="${esc(acc.id)}">Sửa</button>
       </div>
-      <strong class="kpi-value" style="color:var(--primary)">${formatVND(st.balance)}</strong>
+      <strong class="kpi-value">${formatVND(st.balance)}</strong>
+      <span class="kpi-label">${esc(acc.name)}</span>
       <div class="kpi-breakdown">
         Tiền vào: <span style="color:var(--green)">+${formatVND(st.totalIn)}</span><br>
         Tiền ra: <span style="color:var(--red)">-${formatVND(st.totalOut)}</span>
@@ -1173,8 +1209,8 @@ function renderReportsCashflow() {
   const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
     const y = padT + plotH * (1 - t);
     const val = Math.round(maxVal * t);
-    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(110,101,95,0.16)" stroke-dasharray="3,3" />
-      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b646b">${formatCompactVND(val)}</text>`;
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#EFF1F3" stroke-dasharray="4,4" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#737791">${formatCompactVND(val)}</text>`;
   }).join("");
 
   const linePts = [];
@@ -1186,21 +1222,21 @@ function renderReportsCashflow() {
     linePts.push({ x: cx, y: closeY, val: r.closing, name: r.name });
 
     return `
-      <rect x="${cx - barW - 3}" y="${padT + plotH - inH}" width="${barW}" height="${Math.max(0, inH)}" rx="5" fill="#16a34a" opacity="0.88">
+      <rect x="${cx - barW - 3}" y="${padT + plotH - inH}" width="${barW}" height="${Math.max(0, inH)}" rx="6" fill="#00E096">
         <title>${r.name} - Tiền vào: ${formatVND(r.periodIn)}</title>
       </rect>
-      <rect x="${cx + 3}" y="${padT + plotH - outH}" width="${barW}" height="${Math.max(0, outH)}" rx="5" fill="#dc2626" opacity="0.85">
+      <rect x="${cx + 3}" y="${padT + plotH - outH}" width="${barW}" height="${Math.max(0, outH)}" rx="6" fill="#FA5A7D">
         <title>${r.name} - Tiền ra: ${formatVND(r.periodOut)}</title>
       </rect>
-      <text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="600" fill="#1e1b1e">${esc(r.name)}</text>
+      <text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="12" font-weight="600" fill="#151D48">${esc(r.name)}</text>
     `;
   }).join("");
 
-  const polyline = linePts.length > 1
-    ? `<polyline fill="none" stroke="#7c1d26" stroke-width="2.5" points="${linePts.map((p) => `${p.x},${p.y}`).join(" ")}" />`
+  const smoothLine = linePts.length > 1
+    ? `<path fill="none" stroke="#5D5FEF" stroke-width="3" stroke-linecap="round" d="${buildSmoothPath(linePts)}" />`
     : "";
   const dots = linePts.map((p) =>
-    `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#7c1d26" stroke="#fff" stroke-width="2">
+    `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#5D5FEF" stroke="#FFFFFF" stroke-width="2.5">
       <title>${p.name} - Số dư cuối kỳ: ${formatVND(p.val)}</title>
     </circle>`
   ).join("");
@@ -1208,9 +1244,9 @@ function renderReportsCashflow() {
   document.getElementById("cfChartWrap").innerHTML = `
     <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ dòng tiền tài khoản">
       ${gridLines}
-      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(110,101,95,0.35)" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#E2E8F0" />
       ${barsHtml}
-      ${polyline}
+      ${smoothLine}
       ${dots}
     </svg>
   `;

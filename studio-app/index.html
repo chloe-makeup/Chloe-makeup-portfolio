@@ -6,8 +6,8 @@
   <title>Chloe Makeup / Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212b" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261212d" />
 </head>
 <body>
   <div class="app-shell">
@@ -104,23 +104,35 @@
 
       <div class="kpi-grid">
         <div class="kpi-card">
-          <span class="kpi-label">Tổng doanh thu (Niêm yết)</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
           <strong class="kpi-value" id="dashGrossRev">0đ</strong>
+          <span class="kpi-label">Tổng doanh thu (Niêm yết)</span>
           <div class="kpi-breakdown" id="dashGrossSub"></div>
         </div>
         <div class="kpi-card kpi-income">
-          <span class="kpi-label">Tổng thu thực tế</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          </div>
           <strong class="kpi-value" id="dashNetRev">0đ</strong>
+          <span class="kpi-label">Tổng thu thực tế</span>
           <div class="kpi-breakdown" id="dashNetSub"></div>
         </div>
         <div class="kpi-card kpi-expense">
-          <span class="kpi-label">Tổng chi</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8"/></svg>
+          </div>
           <strong class="kpi-value" id="dashTotalExp">0đ</strong>
+          <span class="kpi-label">Tổng chi</span>
           <div class="kpi-breakdown" id="dashExpSub"></div>
         </div>
         <div class="kpi-card kpi-profit">
-          <span class="kpi-label">Lợi nhuận ròng</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+          </div>
           <strong class="kpi-value" id="dashNetProfit">0đ</strong>
+          <span class="kpi-label">Lợi nhuận ròng</span>
           <div class="kpi-breakdown" id="dashProfitSub"></div>
         </div>
       </div>
@@ -171,26 +183,38 @@
 
       <div class="kpi-grid">
         <div class="kpi-card kpi-income">
-          <span class="kpi-label">Tổng Doanh thu</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
           <strong class="kpi-value" id="kpiTotalIncome">0đ</strong>
+          <span class="kpi-label">Tổng Doanh thu</span>
           <div class="kpi-breakdown" id="kpiIncomeBreakdown"></div>
         </div>
 
         <div class="kpi-card kpi-expense">
-          <span class="kpi-label">Tổng Chi phí</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8"/></svg>
+          </div>
           <strong class="kpi-value" id="kpiTotalExpense">0đ</strong>
+          <span class="kpi-label">Tổng Chi phí</span>
           <div class="kpi-breakdown" id="kpiExpenseBreakdown"></div>
         </div>
 
         <div class="kpi-card kpi-profit">
-          <span class="kpi-label">Lãi ròng chia 50/50 (mỗi người)</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+          </div>
           <strong class="kpi-value" id="kpiEachProfit">0đ</strong>
+          <span class="kpi-label">Lãi ròng chia 50/50 (mỗi người)</span>
           <div class="kpi-breakdown" id="kpiReimburseBreakdown"></div>
         </div>
 
         <div class="kpi-card kpi-status">
-          <span class="kpi-label">Cọc đang giữ &amp; Tủ đồ khóa</span>
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
           <strong class="kpi-value" id="kpiDepositHeld">0đ</strong>
+          <span class="kpi-label">Cọc đang giữ &amp; Tủ đồ khóa</span>
           <div class="kpi-breakdown" id="kpiLockedCount"></div>
         </div>
       </div>
@@ -926,6 +950,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212"></script>
+  <script src="app.js?v=20261212d"></script>
 </body>
 </html>
