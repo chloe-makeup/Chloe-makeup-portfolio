@@ -2209,6 +2209,21 @@ function initEvents() {
   };
   setupTimePicker("calStart", "calStartList");
   setupTimePicker("calEnd", "calEndList");
+  setupTimePicker("socShootTime", "socShootTimeList");
+  setupTimePicker("socPostTime", "socPostTimeList");
+
+  const setupDatePicker = (inputId) => {
+    const el = document.getElementById(inputId);
+    if (!el) return;
+    el.addEventListener("click", () => {
+      try {
+        el.showPicker?.();
+      } catch {}
+    });
+  };
+  setupDatePicker("calDate");
+  setupDatePicker("socShootDate");
+  setupDatePicker("socPostDate");
 
   // Smart Multi-Select Dress Picker
   const dressSearch = document.getElementById("calDressSearch");

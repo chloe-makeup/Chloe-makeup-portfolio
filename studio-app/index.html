@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212j" />
+  <link rel="stylesheet" href="styles.css?v=20261212k" />
 </head>
 <body>
   <div class="app-shell">
@@ -788,19 +788,25 @@
             <span>Ngày Quay / Chụp</span>
             <input type="date" id="socShootDate" />
           </label>
-          <label class="field">
-            <span>Giờ Quay / Chụp</span>
-            <input type="time" id="socShootTime" value="10:00" />
-          </label>
+          <div class="field">
+            <span>Giờ Quay / Chụp (24h)</span>
+            <div class="time-picker-wrap">
+              <input type="text" id="socShootTime" value="10:00" placeholder="10:00" autocomplete="off" />
+              <div class="time-dropdown hidden" id="socShootTimeList"></div>
+            </div>
+          </div>
 
           <label class="field">
             <span>Ngày Đăng bài</span>
             <input type="date" id="socPostDate" />
           </label>
-          <label class="field">
-            <span>Giờ Đăng bài</span>
-            <input type="time" id="socPostTime" value="19:30" />
-          </label>
+          <div class="field">
+            <span>Giờ Đăng bài (24h)</span>
+            <div class="time-picker-wrap">
+              <input type="text" id="socPostTime" value="19:30" placeholder="19:30" autocomplete="off" />
+              <div class="time-dropdown hidden" id="socPostTimeList"></div>
+            </div>
+          </div>
 
           <label class="field">
             <span>Người phụ trách</span>
@@ -1177,6 +1183,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212j"></script>
+  <script src="app.js?v=20261212k"></script>
 </body>
 </html>
