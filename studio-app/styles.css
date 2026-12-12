@@ -246,10 +246,14 @@ body {
 }
 
 .nav-ico-img {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   border-radius: 5px;
+}
+
+.nav-ico-social {
+  transform: scale(1.4);
 }
 
 .tab-btn:hover {
@@ -1196,8 +1200,8 @@ body {
   }
 
   .nav-ico-img {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
 
   .role-toggle {
