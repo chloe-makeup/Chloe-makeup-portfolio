@@ -980,6 +980,7 @@ body {
 .cal-event-card.type-Makeup { border-left-color: #FA5A7D; }
 .cal-event-card.type-Thử-đồ { border-left-color: #0095FF; }
 .cal-event-card.type-Dạy-học { border-left-color: #00E096; }
+.cal-event-card.type-Thuê-Trả-đồ,
 .cal-event-card.type-Lấy-Trả-đồ { border-left-color: #FFA800; }
 
 .cal-event-top {

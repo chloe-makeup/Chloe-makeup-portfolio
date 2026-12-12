@@ -612,27 +612,43 @@ function dateDiffDays(isoA, isoB) {
   return Math.round((a - b) / 86400000);
 }
 
-function checkDressConflict(code, targetDate) {
+function isRentalLockingAppt(appt) {
+  return appt && appt.type !== "Thử đồ" && appt.type !== "Dạy học";
+}
+
+function checkDressConflict(code, targetDate, bookingType = "Thuê/Trả đồ") {
   if (!targetDate) return null;
   let warnHit = null;
   for (const a of state.appointments) {
     if (a.status === "Hoàn thành") continue;
+    if (!isRentalLockingAppt(a)) continue;
     if (!getApptDressCodes(a).includes(code)) continue;
+
     const diff = dateDiffDays(targetDate, a.date);
-    const shortDate = formatDateVN(a.date).slice(0, 5);
-    if (diff === 0) {
-      return {
-        level: "error",
-        msg: `Mẫu ${code} đã có lịch đặt ngày ${shortDate} (Khách: ${a.customer})`,
-        shortDate,
-        appt: a
-      };
-    }
-    if (Math.abs(diff) === 1 && !warnHit) {
+    const startShort = formatDateVN(a.date).slice(0, 5);
+    const endShort = formatDateVN(addDaysISO(a.date, 2)).slice(0, 5);
+
+    if (diff >= 0 && diff <= 2) {
+      if (bookingType === "Thử đồ") {
+        warnHit = {
+          level: "warn",
+          msg: `Lưu ý: Mẫu ${code} đang có lịch thuê 3 ngày (${startShort}–${endShort}, Khách: ${a.customer})`,
+          shortDate: `${startShort}–${endShort}`,
+          appt: a
+        };
+      } else {
+        return {
+          level: "error",
+          msg: `Mẫu ${code} đang khóa chu kỳ thuê 3 ngày (${startShort}–${endShort}, Khách: ${a.customer})`,
+          shortDate: `${startShort}–${endShort}`,
+          appt: a
+        };
+      }
+    } else if (diff >= -2 && diff < 0 && bookingType !== "Thử đồ" && !warnHit) {
       warnHit = {
         level: "warn",
-        msg: `Lưu ý: Mẫu ${code} có lịch vào ngày ${shortDate} (Khách: ${a.customer}), cần sắp xếp thời gian giặt ủi kịp tiến độ`,
-        shortDate,
+        msg: `Lưu ý: Mẫu ${code} có lịch thuê ngày ${startShort} (Khách: ${a.customer}), không đủ 3 ngày giao–mặc–giặt`,
+        shortDate: startShort,
         appt: a
       };
     }
@@ -641,6 +657,7 @@ function checkDressConflict(code, targetDate) {
 }
 
 function syncWardrobeOnApptStatus(appt, newStatus) {
+  if (!isRentalLockingAppt(appt)) return;
   const codes = getApptDressCodes(appt);
   if (!codes.length) return;
   let changed = false;
@@ -664,7 +681,7 @@ function autoSyncWardrobeForToday() {
   const todayISO = new Date().toISOString().slice(0, 10);
   let changed = false;
   state.appointments.forEach((a) => {
-    if (a.date === todayISO && a.status !== "Hoàn thành" && a.type !== "Thử đồ") {
+    if (a.date === todayISO && a.status !== "Hoàn thành" && isRentalLockingAppt(a)) {
       getApptDressCodes(a).forEach((code) => {
         const item = state.wardrobe.find((w) => w.code === code);
         if (item && item.status === "Sẵn sàng") {
@@ -700,9 +717,16 @@ function renderWardrobe() {
         .filter((a) => a.date >= todayISO && a.status !== "Hoàn thành" && getApptDressCodes(a).includes(w.code))
         .sort((a, b) => a.date.localeCompare(b.date));
 
+      const nextRental = upcoming.find((a) => isRentalLockingAppt(a));
+      const badgeLabel = nextRental
+        ? `Khóa thuê ${formatDateVN(nextRental.date).slice(0, 5)}–${formatDateVN(addDaysISO(nextRental.date, 2)).slice(0, 5)}`
+        : upcoming.length
+        ? `Hẹn thử ${formatDateVN(upcoming[0].date).slice(0, 5)}`
+        : "";
+
       const schedHtml = upcoming.length
         ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-            <span class="badge">Đã đặt ${esc(formatDateVN(upcoming[0].date).slice(0, 5))} (${esc(upcoming[0].customer.split(" - ")[0])})</span>
+            <span class="badge">${esc(badgeLabel)}</span>
             <button type="button" class="btn-view-sched" data-view-sched="${esc(w.code)}">Xem lịch (${upcoming.length})</button>
           </div>`
         : `<button type="button" class="btn-view-sched" data-view-sched="${esc(w.code)}">Trống</button>`;
@@ -967,6 +991,7 @@ function renderDressPicker() {
   if (!chipsEl || !dropdownEl) return;
 
   const targetDate = document.getElementById("calDate").value || calSelectedDate;
+  const bookingType = document.getElementById("calType").value || "Thuê/Trả đồ";
   const query = (searchEl?.value || "").trim().toLowerCase();
 
   chipsEl.innerHTML = selectedCalDresses.map((code) =>
@@ -979,16 +1004,16 @@ function renderDressPicker() {
   });
 
   dropdownEl.innerHTML = filtered.map((w) => {
-    const conflict = checkDressConflict(w.code, targetDate);
+    const conflict = checkDressConflict(w.code, targetDate, bookingType);
     const isSelected = selectedCalDresses.includes(w.code);
     const catSlug = w.category === "Áo dài" ? "cat-ao-dai" : w.category === "Váy thường" ? "cat-vay-thuong" : "cat-vay-cao-cap";
     let badgeHtml = `<span class="status-select status-ready">Sẵn sàng</span>`;
     let disabledAttr = "";
     if (conflict && conflict.level === "error") {
-      badgeHtml = `<span class="status-select status-rented">Đã có lịch ${esc(conflict.shortDate)}</span>`;
+      badgeHtml = `<span class="status-select status-rented">Khóa ${esc(conflict.shortDate)}</span>`;
       disabledAttr = "disabled";
     } else if (conflict && conflict.level === "warn") {
-      badgeHtml = `<span class="status-select status-cleaning">Sát lịch ${esc(conflict.shortDate)}</span>`;
+      badgeHtml = `<span class="status-select status-cleaning">Lịch thuê ${esc(conflict.shortDate)}</span>`;
     }
 
     return `<button type="button" class="dress-option ${isSelected ? "is-selected" : ""}" data-pick-dress="${esc(w.code)}" ${disabledAttr}>
@@ -1007,7 +1032,7 @@ function renderDressPicker() {
   const errors = [];
   const warns = [];
   selectedCalDresses.forEach((code) => {
-    const c = checkDressConflict(code, targetDate);
+    const c = checkDressConflict(code, targetDate, bookingType);
     if (c?.level === "error") errors.push(c.msg);
     else if (c?.level === "warn") warns.push(c.msg);
   });
@@ -1728,12 +1753,16 @@ function initEvents() {
   document.getElementById("calDate").addEventListener("change", () => {
     renderDressPicker();
   });
+  document.getElementById("calType").addEventListener("change", () => {
+    renderDressPicker();
+  });
 
   document.getElementById("calendarForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const targetDate = document.getElementById("calDate").value;
+    const bookingType = document.getElementById("calType").value;
     for (const code of selectedCalDresses) {
-      const conflict = checkDressConflict(code, targetDate);
+      const conflict = checkDressConflict(code, targetDate, bookingType);
       if (conflict && conflict.level === "error") {
         showToast(conflict.msg);
         return;
