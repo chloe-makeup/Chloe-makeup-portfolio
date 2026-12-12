@@ -1149,3 +1149,18 @@ body {
   background: var(--green-bg);
   color: var(--green);
 }
+
+.nav-ico-img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  opacity: 1 !important;
+  border-radius: 4px;
+}
+
+@media (max-width: 860px) {
+  .nav-ico-img {
+    width: 16px;
+    height: 16px;
+  }
+}
