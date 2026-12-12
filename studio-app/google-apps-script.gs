@@ -1,9 +1,7 @@
 /**
- * Google Apps Script — Backend đồng bộ 2 chiều cho Studio Thu Chi & Tủ Đồ
+ * Google Apps Script — Backend đồng bộ 2 chiều cho Chloe Makeup / Studio
  * Dán toàn bộ code này vào: Tiện ích mở rộng (Extensions) -> Apps Script trong file Google Sheets của bạn.
- * Sau đó chọn: Triển khai (Deploy) -> Triển khai mới (New deployment) -> Ứng dụng web (Web app)
- * - Thực thi dưới danh nghĩa (Execute as): Tôi (Me)
- * - Ai có quyền truy cập (Who has access): Bất kỳ ai (Anyone)
+ * Sau đó chọn: Triển khai (Deploy) -> Quản lý các bản triển khai (Manage deployments) -> Chỉnh sửa -> Phiên bản mới (New version) -> Triển khai!
  */
 
 const SHEETS = {
@@ -11,20 +9,15 @@ const SHEETS = {
   INCOME: "NHẬT KÝ THU",
   EXPENSE: "NHẬT KÝ CHI",
   WARDROBE: "QUẢN LÝ TỦ ĐỒ",
-  CALENDAR: "LỊCH HẸN"
+  CALENDAR: "LỊCH HẸN",
+  ACCOUNTS: "TÀI KHOẢN",
+  DAILY_TASKS: "CÔNG VIỆC NGÀY",
+  SOCIAL: "SOCIAL MEDIA"
 };
 
 function doGet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const data = {
-    ok: true,
-    settings: readSettings(ss),
-    wardrobe: readWardrobe(ss),
-    incomes: readIncomes(ss),
-    expenses: readExpenses(ss),
-    appointments: readAppointments(ss)
-  };
-  return jsonOut(data);
+  return jsonOut(readAllData(ss));
 }
 
 function doPost(e) {
@@ -49,28 +42,63 @@ function doPost(e) {
       handleUpdateWardrobeStatus(ss, payload.code, payload.status);
     } else if (action === "addAppointment") {
       handleAddAppointment(ss, payload.item);
+    } else if (action === "updateAppointmentStatus") {
+      handleUpdateAppointmentStatus(ss, payload);
     } else if (action === "deleteAppointment") {
-      handleDeleteAppointment(ss, payload.id);
+      handleDeleteByIdColA(ss, SHEETS.CALENDAR, payload.id);
     } else if (action === "updateSettings") {
       handleUpdateSettings(ss, payload.settings);
+    } else if (action === "saveAccount") {
+      handleUpsertAccount(ss, payload.item);
+    } else if (action === "deleteAccount") {
+      handleDeleteByIdColA(ss, SHEETS.ACCOUNTS, payload.id);
+    } else if (action === "saveDailyTask") {
+      handleUpsertDailyTask(ss, payload.item);
+    } else if (action === "deleteDailyTask") {
+      handleDeleteByIdColA(ss, SHEETS.DAILY_TASKS, payload.id);
+    } else if (action === "saveSocialPost") {
+      handleUpsertSocialPost(ss, payload.item);
+    } else if (action === "deleteSocialPost") {
+      handleDeleteByIdColA(ss, SHEETS.SOCIAL, payload.id);
+    } else if (action === "syncAllFromClient") {
+      handleSyncAllFromClient(ss, payload);
     }
 
-    return jsonOut({
-      ok: true,
-      settings: readSettings(ss),
-      wardrobe: readWardrobe(ss),
-      incomes: readIncomes(ss),
-      expenses: readExpenses(ss),
-      appointments: readAppointments(ss)
-    });
+    return jsonOut(readAllData(ss));
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
   }
 }
 
+function readAllData(ss) {
+  return {
+    ok: true,
+    settings: readSettings(ss),
+    wardrobe: readWardrobe(ss),
+    incomes: readIncomes(ss),
+    expenses: readExpenses(ss),
+    appointments: readAppointments(ss),
+    accounts: readAccounts(ss),
+    dailyTasks: readDailyTasks(ss),
+    socialPosts: readSocialPosts(ss)
+  };
+}
+
 function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet(ss, name, headers) {
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    if (headers && headers.length) {
+      sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sh.getRange(1, 1, 1, headers.length).setFontWeight("bold");
+    }
+  }
+  return sh;
 }
 
 function getNextRowInColA(sheet) {
@@ -91,6 +119,17 @@ function toISODate(val) {
   const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
   return s;
+}
+
+function toTimeHHMM(val, fallback) {
+  if (!val) return fallback || "";
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, "Asia/Ho_Chi_Minh", "HH:mm");
+  }
+  const s = String(val).trim();
+  const m = s.match(/^(\d{1,2}):(\d{2})/);
+  if (m) return `${m[1].padStart(2, "0")}:${m[2]}`;
+  return fallback || s;
 }
 
 function readSettings(ss) {
@@ -127,7 +166,8 @@ function readIncomes(ss) {
   if (!sh) return [];
   const lastRow = getNextRowInColA(sh) - 1;
   if (lastRow < 2) return [];
-  const rows = sh.getRange(2, 1, lastRow - 1, 10).getValues();
+  const maxCols = Math.max(10, sh.getLastColumn());
+  const rows = sh.getRange(2, 1, lastRow - 1, Math.min(maxCols, 11)).getValues();
   const out = [];
   rows.forEach((r, idx) => {
     if (String(r[0]).trim() === "" && String(r[1]).trim() === "") return;
@@ -142,7 +182,8 @@ function readIncomes(ss) {
       discount: Number(r[5]) || 0,
       deposit: Number(r[7]) || 0,
       depositStatus: String(r[8] || "Không có"),
-      note: String(r[9] || "")
+      note: String(r[9] || ""),
+      accountId: String(r[10] || "").trim()
     });
   });
   return out;
@@ -153,7 +194,8 @@ function readExpenses(ss) {
   if (!sh) return [];
   const lastRow = getNextRowInColA(sh) - 1;
   if (lastRow < 2) return [];
-  const rows = sh.getRange(2, 1, lastRow - 1, 6).getValues();
+  const maxCols = Math.max(6, sh.getLastColumn());
+  const rows = sh.getRange(2, 1, lastRow - 1, Math.min(maxCols, 7)).getValues();
   const out = [];
   rows.forEach((r, idx) => {
     if (String(r[0]).trim() === "" && String(r[1]).trim() === "") return;
@@ -165,29 +207,91 @@ function readExpenses(ss) {
       category: String(r[2] || "Khác"),
       payer: String(r[3] || "Quỹ tiệm"),
       amount: Number(r[4]) || 0,
-      note: String(r[5] || "")
+      note: String(r[5] || ""),
+      accountId: String(r[6] || "").trim()
     });
   });
   return out;
 }
 
 function readAppointments(ss) {
-  let sh = ss.getSheetByName(SHEETS.CALENDAR);
+  const sh = ss.getSheetByName(SHEETS.CALENDAR);
   if (!sh) return [];
   const lastRow = getNextRowInColA(sh) - 1;
   if (lastRow < 2) return [];
-  const rows = sh.getRange(2, 1, lastRow - 1, 8).getValues();
+  const maxCols = Math.max(8, sh.getLastColumn());
+  const rows = sh.getRange(2, 1, lastRow - 1, Math.min(maxCols, 12)).getValues();
   return rows
     .filter((r) => String(r[0]).trim() !== "")
     .map((r) => ({
       id: String(r[0]).trim(),
       date: toISODate(r[1]),
-      startTime: String(r[2] || "09:00"),
-      endTime: String(r[3] || "10:00"),
+      startTime: toTimeHHMM(r[2], "09:00"),
+      endTime: toTimeHHMM(r[3], "10:30"),
       customer: String(r[4] || ""),
       type: String(r[5] || "Makeup"),
       dressCode: String(r[6] || "").trim(),
-      note: String(r[7] || "")
+      note: String(r[7] || ""),
+      staff: String(r[8] || "Double 2T"),
+      status: String(r[9] || "Chờ xác nhận"),
+      laundryStartDate: toISODate(r[10]),
+      laundryDoneCodes: String(r[11] || "").split(",").map((s) => s.trim()).filter(Boolean)
+    }));
+}
+
+function readAccounts(ss) {
+  const sh = ss.getSheetByName(SHEETS.ACCOUNTS);
+  if (!sh) return null;
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow < 2) return [];
+  const rows = sh.getRange(2, 1, lastRow - 1, 4).getValues();
+  return rows
+    .filter((r) => String(r[0]).trim() !== "")
+    .map((r) => ({
+      id: String(r[0]).trim(),
+      name: String(r[1] || ""),
+      initialBalance: Number(r[2]) || 0,
+      note: String(r[3] || "")
+    }));
+}
+
+function readDailyTasks(ss) {
+  const sh = ss.getSheetByName(SHEETS.DAILY_TASKS);
+  if (!sh) return [];
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow < 2) return [];
+  const rows = sh.getRange(2, 1, lastRow - 1, 6).getValues();
+  return rows
+    .filter((r) => String(r[0]).trim() !== "")
+    .map((r) => ({
+      id: String(r[0]).trim(),
+      date: toISODate(r[1]),
+      title: String(r[2] || ""),
+      assignee: String(r[3] || "Double 2T"),
+      priority: String(r[4] || "Thường"),
+      done: r[5] === true || String(r[5]).toUpperCase() === "TRUE"
+    }));
+}
+
+function readSocialPosts(ss) {
+  const sh = ss.getSheetByName(SHEETS.SOCIAL);
+  if (!sh) return [];
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow < 2) return [];
+  const rows = sh.getRange(2, 1, lastRow - 1, 10).getValues();
+  return rows
+    .filter((r) => String(r[0]).trim() !== "")
+    .map((r) => ({
+      id: String(r[0]).trim(),
+      title: String(r[1] || ""),
+      platforms: String(r[2] || "").split(",").map((s) => s.trim()).filter(Boolean),
+      shootDate: toISODate(r[3]),
+      shootTime: toTimeHHMM(r[4], ""),
+      postDate: toISODate(r[5]),
+      postTime: toTimeHHMM(r[6], ""),
+      assignee: String(r[7] || "Double 2T"),
+      status: String(r[8] || "Lên ý tưởng"),
+      script: String(r[9] || "")
     }));
 }
 
@@ -196,7 +300,7 @@ function handleAddIncome(ss, payload) {
   const items = payload.items || [];
   items.forEach((item) => {
     const row = getNextRowInColA(sh);
-    sh.getRange(row, 1, 1, 10).setValues([[
+    sh.getRange(row, 1, 1, 11).setValues([[
       item.date,
       item.customer,
       item.dressCode || "",
@@ -206,10 +310,11 @@ function handleAddIncome(ss, payload) {
       `=IF(E${row}="","",E${row}-F${row})`,
       Number(item.deposit) || 0,
       item.depositStatus || "Không có",
-      item.note || ""
+      item.note || "",
+      item.accountId || ""
     ]]);
     if (item.dressCode) {
-      handleUpdateWardrobeStatus(ss, item.dressCode, "Đang thuê");
+      handleUpdateWardrobeStatus(ss, item.dressCode, "Đang cho thuê");
     }
   });
 }
@@ -229,13 +334,14 @@ function handleDeleteRowById(ss, sheetName, rowIndex) {
 function handleAddExpense(ss, item) {
   const sh = ss.getSheetByName(SHEETS.EXPENSE);
   const row = getNextRowInColA(sh);
-  sh.getRange(row, 1, 1, 6).setValues([[
+  sh.getRange(row, 1, 1, 7).setValues([[
     item.date,
     item.desc,
     item.category,
     item.payer,
     Number(item.amount) || 0,
-    item.note || ""
+    item.note || "",
+    item.accountId || ""
   ]]);
 }
 
@@ -271,13 +377,10 @@ function handleUpdateWardrobeStatus(ss, code, status) {
 }
 
 function handleAddAppointment(ss, item) {
-  let sh = ss.getSheetByName(SHEETS.CALENDAR);
-  if (!sh) {
-    sh = ss.insertSheet(SHEETS.CALENDAR);
-    sh.getRange(1, 1, 1, 8).setValues([["ID", "Ngày", "Giờ bắt đầu", "Giờ kết thúc", "Khách hàng / SĐT", "Loại hẹn", "Mã đồ", "Ghi chú"]]);
-  }
-  const row = getNextRowInColA(sh);
-  sh.getRange(row, 1, 1, 8).setValues([[
+  const sh = getOrCreateSheet(ss, SHEETS.CALENDAR, [
+    "ID", "Ngày", "Giờ bắt đầu", "Giờ kết thúc", "Khách hàng / SĐT", "Loại hẹn", "Mã đồ", "Ghi chú", "Nhân viên", "Trạng thái", "Ngày đưa giặt", "Đã giặt xong"
+  ]);
+  upsertRowById(sh, item.id, [
     item.id,
     item.date,
     item.startTime,
@@ -285,18 +388,87 @@ function handleAddAppointment(ss, item) {
     item.customer,
     item.type,
     item.dressCode || "",
-    item.note || ""
-  ]]);
+    item.note || "",
+    item.staff || "Double 2T",
+    item.status || "Chờ xác nhận",
+    item.laundryStartDate || "",
+    Array.isArray(item.laundryDoneCodes) ? item.laundryDoneCodes.join(", ") : ""
+  ]);
 }
 
-function handleDeleteAppointment(ss, id) {
+function handleUpdateAppointmentStatus(ss, payload) {
   const sh = ss.getSheetByName(SHEETS.CALENDAR);
-  if (!sh) return;
+  if (!sh || !payload.id) return;
   const lastRow = getNextRowInColA(sh) - 1;
   if (lastRow < 2) return;
   const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
   for (let i = 0; i < ids.length; i++) {
-    if (String(ids[i][0]).trim() === id) {
+    if (String(ids[i][0]).trim() === payload.id) {
+      const r = i + 2;
+      if (payload.status !== undefined) sh.getRange(r, 10).setValue(payload.status);
+      if (payload.laundryStartDate !== undefined) sh.getRange(r, 11).setValue(payload.laundryStartDate || "");
+      if (payload.laundryDoneCodes !== undefined) {
+        sh.getRange(r, 12).setValue(Array.isArray(payload.laundryDoneCodes) ? payload.laundryDoneCodes.join(", ") : "");
+      }
+      break;
+    }
+  }
+}
+
+function handleUpsertAccount(ss, item) {
+  if (!item || !item.id) return;
+  const sh = getOrCreateSheet(ss, SHEETS.ACCOUNTS, ["ID", "Tên tài khoản", "Số dư ban đầu", "Ghi chú"]);
+  upsertRowById(sh, item.id, [item.id, item.name, Number(item.initialBalance) || 0, item.note || ""]);
+}
+
+function handleUpsertDailyTask(ss, item) {
+  if (!item || !item.id) return;
+  const sh = getOrCreateSheet(ss, SHEETS.DAILY_TASKS, ["ID", "Ngày", "Nội dung", "Phụ trách", "Ưu tiên", "Hoàn thành"]);
+  upsertRowById(sh, item.id, [item.id, item.date, item.title, item.assignee || "Double 2T", item.priority || "Thường", Boolean(item.done)]);
+}
+
+function handleUpsertSocialPost(ss, item) {
+  if (!item || !item.id) return;
+  const sh = getOrCreateSheet(ss, SHEETS.SOCIAL, [
+    "ID", "Tiêu đề", "Nền tảng", "Ngày quay", "Giờ quay", "Ngày đăng", "Giờ đăng", "Phụ trách", "Trạng thái", "Kịch bản"
+  ]);
+  upsertRowById(sh, item.id, [
+    item.id,
+    item.title,
+    Array.isArray(item.platforms) ? item.platforms.join(", ") : (item.platforms || ""),
+    item.shootDate || "",
+    item.shootTime || "",
+    item.postDate || "",
+    item.postTime || "",
+    item.assignee || "Double 2T",
+    item.status || "Lên ý tưởng",
+    item.script || ""
+  ]);
+}
+
+function upsertRowById(sh, id, values) {
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow >= 2) {
+    const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < ids.length; i++) {
+      if (String(ids[i][0]).trim() === String(id).trim()) {
+        sh.getRange(i + 2, 1, 1, values.length).setValues([values]);
+        return;
+      }
+    }
+  }
+  const row = getNextRowInColA(sh);
+  sh.getRange(row, 1, 1, values.length).setValues([values]);
+}
+
+function handleDeleteByIdColA(ss, sheetName, id) {
+  const sh = ss.getSheetByName(sheetName);
+  if (!sh || !id) return;
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow < 2) return;
+  const ids = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0]).trim() === String(id).trim()) {
       sh.deleteRow(i + 2);
       break;
     }
@@ -309,4 +481,23 @@ function handleUpdateSettings(ss, settings) {
   sh.getRange("B4").setValue((Number(settings.shareYou) || 50) / 100);
   sh.getRange("B6").setValue(Number(settings.capitalRecovery) || 0);
   sh.getRange("B7").setValue((Number(settings.wardrobeFundPct) || 10) / 100);
+}
+
+function handleSyncAllFromClient(ss, payload) {
+  if (payload.settings) handleUpdateSettings(ss, payload.settings);
+  if (Array.isArray(payload.accounts)) {
+    payload.accounts.forEach((acc) => handleUpsertAccount(ss, acc));
+  }
+  if (Array.isArray(payload.dailyTasks)) {
+    payload.dailyTasks.forEach((t) => handleUpsertDailyTask(ss, t));
+  }
+  if (Array.isArray(payload.socialPosts)) {
+    payload.socialPosts.forEach((p) => handleUpsertSocialPost(ss, p));
+  }
+  if (Array.isArray(payload.appointments)) {
+    payload.appointments.forEach((a) => handleAddAppointment(ss, a));
+  }
+  if (Array.isArray(payload.wardrobe)) {
+    payload.wardrobe.forEach((w) => handleUpdateWardrobeStatus(ss, w.code, w.status));
+  }
 }

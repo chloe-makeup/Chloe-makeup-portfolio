@@ -1117,8 +1117,9 @@
         <span>URL Google Apps Script Web App</span>
         <input type="url" id="syncApiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       </label>
-      <div class="form-footer">
+      <div class="form-footer" style="flex-wrap:wrap;gap:8px;">
         <button type="button" class="btn btn-secondary" id="btnSyncRefresh">Tải lại từ Sheets</button>
+        <button type="button" class="btn btn-secondary" id="btnPushAllToSheets">Đẩy dữ liệu máy lên Sheets</button>
         <button type="button" class="btn btn-primary" id="btnSaveSync">Lưu kết nối</button>
       </div>
       <div id="shareLinkWrap" class="share-link-box hidden">
@@ -1180,6 +1181,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212k"></script>
+  <script src="app.js?v=20261212o"></script>
 </body>
 </html>

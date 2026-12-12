@@ -1608,6 +1608,25 @@ function applyRemoteData(data) {
       endTime: normalizeTime(a.endTime)
     }));
   }
+  if (Array.isArray(data.accounts) && data.accounts.length) {
+    state.accounts = data.accounts;
+  }
+  if (Array.isArray(data.dailyTasks)) {
+    state.dailyTasks = data.dailyTasks.map((t) => ({
+      ...t,
+      date: normalizeDate(t.date),
+      done: Boolean(t.done)
+    }));
+  }
+  if (Array.isArray(data.socialPosts)) {
+    state.socialPosts = data.socialPosts.map((p) => ({
+      ...p,
+      shootDate: normalizeDate(p.shootDate),
+      postDate: normalizeDate(p.postDate),
+      shootTime: p.shootTime ? normalizeTime(p.shootTime) : "",
+      postTime: p.postTime ? normalizeTime(p.postTime) : ""
+    }));
+  }
 }
 
 async function syncFromSheets() {
@@ -2040,6 +2059,13 @@ function initEvents() {
       syncWardrobeOnApptStatus(appt, appt.status);
       saveState();
       renderAll();
+      postToSheets({
+        action: "updateAppointmentStatus",
+        id: appt.id,
+        status: appt.status,
+        laundryStartDate: appt.laundryStartDate || "",
+        laundryDoneCodes: appt.laundryDoneCodes || []
+      });
       showToast(`Đã cập nhật trạng thái: ${appt.status}`);
     }
   });
@@ -2067,21 +2093,25 @@ function initEvents() {
     const note = document.getElementById("accNote").value.trim();
     if (!name) return;
 
+    let savedAcc = null;
     if (editId) {
       const acc = state.accounts.find((a) => a.id === editId);
       if (acc) {
         acc.name = name;
         acc.initialBalance = initialBalance;
         acc.note = note;
+        savedAcc = acc;
       }
       showToast("Đã cập nhật tài khoản");
     } else {
-      state.accounts.push({ id: `acc-${Date.now()}`, name, initialBalance, note });
+      savedAcc = { id: `acc-${Date.now()}`, name, initialBalance, note };
+      state.accounts.push(savedAcc);
       showToast(`Đã thêm tài khoản ${name}`);
     }
     saveState();
     document.getElementById("accountModal").classList.add("hidden");
     renderAll();
+    if (savedAcc) postToSheets({ action: "saveAccount", item: savedAcc });
   });
 
   const handleAccountClick = (e) => {
@@ -2096,6 +2126,7 @@ function initEvents() {
       state.accounts = state.accounts.filter((a) => a.id !== delId);
       saveState();
       renderAll();
+      postToSheets({ action: "deleteAccount", id: delId });
       showToast("Đã xóa tài khoản");
     }
   };
@@ -2318,6 +2349,13 @@ function initEvents() {
       syncWardrobeOnApptStatus(appt, appt.status);
       saveState();
       renderAll();
+      postToSheets({
+        action: "updateAppointmentStatus",
+        id: appt.id,
+        status: appt.status,
+        laundryStartDate: appt.laundryStartDate || "",
+        laundryDoneCodes: appt.laundryDoneCodes || []
+      });
       showToast(`Đã cập nhật lịch hẹn: ${appt.status}`);
     }
   });
@@ -2370,6 +2408,27 @@ function initEvents() {
   document.getElementById("btnSyncRefresh").addEventListener("click", () => {
     document.getElementById("syncModal").classList.add("hidden");
     syncFromSheets();
+  });
+  document.getElementById("btnPushAllToSheets")?.addEventListener("click", async () => {
+    const url = document.getElementById("syncApiUrlInput").value.trim() || getApiUrl();
+    if (!url) {
+      showToast("Vui lòng dán URL Apps Script Web App trước khi đẩy dữ liệu");
+      return;
+    }
+    state.apiUrl = url;
+    localStorage.setItem(API_URL_KEY, url);
+    saveState();
+    document.getElementById("syncModal").classList.add("hidden");
+    await postToSheets({
+      action: "syncAllFromClient",
+      settings: state.settings,
+      accounts: state.accounts,
+      dailyTasks: state.dailyTasks,
+      socialPosts: state.socialPosts,
+      appointments: state.appointments,
+      wardrobe: state.wardrobe
+    });
+    showToast("Đã đẩy toàn bộ dữ liệu từ máy lên Google Sheets");
   });
 
   // Income form interactions
@@ -2630,6 +2689,7 @@ function initEvents() {
       saveState();
       renderDashboard();
       renderCalendar();
+      postToSheets({ action: "saveDailyTask", item: task });
       showToast(task.done ? "Đã hoàn thành công việc" : "Đã mở lại công việc");
     }
   });
@@ -2643,6 +2703,7 @@ function initEvents() {
       saveState();
       renderDashboard();
       renderSocial();
+      postToSheets({ action: "saveSocialPost", item: post });
       showToast(`Đã cập nhật trạng thái Social: ${post.status}`);
     }
   });
@@ -2665,31 +2726,35 @@ function initEvents() {
     const assignee = document.getElementById("taskAssignee").value;
     const priority = document.getElementById("taskPriority").value;
 
+    let savedTask = null;
     if (editId) {
       const task = state.dailyTasks.find((t) => t.id === editId);
       if (task) {
         task.title = title;
         task.assignee = assignee;
         task.priority = priority;
+        savedTask = task;
       }
       document.getElementById("taskEditId").value = "";
       document.getElementById("btnAddDailyTask").textContent = "+ Thêm việc";
       showToast("Đã cập nhật công việc");
     } else {
-      state.dailyTasks.push({
+      savedTask = {
         id: `t-${Date.now()}`,
         date: calSelectedDate,
         title,
         assignee,
         priority,
         done: false
-      });
+      };
+      state.dailyTasks.push(savedTask);
       showToast("Đã thêm ghi chú công việc");
     }
     document.getElementById("taskTitle").value = "";
     saveState();
     renderCalendar();
     renderDashboard();
+    if (savedTask) postToSheets({ action: "saveDailyTask", item: savedTask });
   });
 
   document.getElementById("calDailyTasksList")?.addEventListener("change", (e) => {
@@ -2701,6 +2766,7 @@ function initEvents() {
       saveState();
       renderCalendar();
       renderDashboard();
+      postToSheets({ action: "saveDailyTask", item: task });
       showToast(task.done ? "Đã hoàn thành công việc" : "Đã mở lại công việc");
     }
   });
@@ -2725,6 +2791,7 @@ function initEvents() {
       saveState();
       renderCalendar();
       renderDashboard();
+      postToSheets({ action: "deleteDailyTask", id: delId });
       showToast("Đã xóa ghi chú công việc");
     }
   });
@@ -2772,14 +2839,16 @@ function initEvents() {
     const script = document.getElementById("socScript").value.trim();
     const editId = document.getElementById("socEditId").value;
 
+    let savedPost = null;
     if (editId) {
       const post = state.socialPosts.find((p) => p.id === editId);
       if (post) {
         Object.assign(post, { title, platforms, shootDate, shootTime, postDate, postTime, assignee, status, script });
+        savedPost = post;
       }
       showToast("Đã cập nhật lịch Social Media");
     } else {
-      state.socialPosts.unshift({
+      savedPost = {
         id: `soc-${Date.now()}`,
         title,
         platforms,
@@ -2790,13 +2859,15 @@ function initEvents() {
         assignee,
         status,
         script
-      });
+      };
+      state.socialPosts.unshift(savedPost);
       showToast("Đã thêm lịch Social Media mới");
     }
     saveState();
     resetSocialForm();
     renderSocial();
     renderDashboard();
+    if (savedPost) postToSheets({ action: "saveSocialPost", item: savedPost });
   });
 
   const handleSocialChange = (e) => {
@@ -2808,6 +2879,7 @@ function initEvents() {
       saveState();
       renderSocial();
       renderDashboard();
+      postToSheets({ action: "saveSocialPost", item: post });
       showToast(`Đã cập nhật trạng thái: ${post.status}`);
     }
   };
@@ -2842,6 +2914,7 @@ function initEvents() {
       saveState();
       renderSocial();
       renderDashboard();
+      postToSheets({ action: "deleteSocialPost", id: delId });
       showToast("Đã xóa lịch Social Media");
     }
   };
