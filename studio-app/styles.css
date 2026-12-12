@@ -780,7 +780,8 @@ body {
 }
 
 .status-cleaning,
-.appt-status-pending {
+.appt-status-pending,
+.appt-status-cleaning {
   background: #FFF4DE;
   color: #B45309;
 }
@@ -788,6 +789,32 @@ body {
 .appt-status-progress {
   background: #E0F2FE;
   color: #0369A1;
+}
+
+.badge-rented {
+  background: #FFE2E5 !important;
+  color: #E11D48 !important;
+}
+
+.badge-cleaning {
+  background: #FFF4DE !important;
+  color: #B45309 !important;
+}
+
+.badge-ready {
+  background: #DCFCE7 !important;
+  color: #15803D !important;
+}
+
+.laundry-meta {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #92400E;
 }
 
 .badge {

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212g" />
+  <link rel="stylesheet" href="styles.css?v=20261212h" />
 </head>
 <body>
   <div class="app-shell">
@@ -345,8 +345,9 @@
                 <span>Trạng thái</span>
                 <select id="calStatus">
                   <option value="Chờ xác nhận">Chờ xác nhận</option>
-                  <option value="Đang thực hiện">Đang thực hiện</option>
-                  <option value="Hoàn thành">Hoàn thành</option>
+                  <option value="Đã giao đồ">Đã giao đồ</option>
+                  <option value="Đã trả đồ (Chuyển giặt)">Đã trả đồ (Chuyển giặt)</option>
+                  <option value="Hoàn tất">Hoàn tất</option>
                 </select>
               </label>
               <label class="field field-wide">
@@ -573,7 +574,7 @@
       <div class="panel-header">
         <div>
           <h1>Quản lý Tủ đồ (Khóa 3 ngày)</h1>
-          <p class="muted">Đồ Đang thuê / Đang giặt-sửa sẽ tự khóa không cho chọn ở Nhật ký Thu</p>
+          <p class="muted">Đồ Đang cho thuê / Đang giặt ủi sẽ tự khóa không cho chọn ở Nhật ký Thu</p>
         </div>
         <button type="button" class="btn btn-secondary" id="btnExportWardrobe">Xuất CSV Tủ đồ</button>
       </div>
@@ -620,8 +621,8 @@
           <div class="filter-pills" id="wardrobeFilter">
             <button type="button" class="pill active" data-filter="ALL">Tất cả</button>
             <button type="button" class="pill" data-filter="Sẵn sàng">Sẵn sàng</button>
-            <button type="button" class="pill" data-filter="Đang thuê">Đang thuê</button>
-            <button type="button" class="pill" data-filter="Đang giặt-sửa">Đang giặt-sửa</button>
+            <button type="button" class="pill" data-filter="Đang cho thuê">Đang cho thuê</button>
+            <button type="button" class="pill" data-filter="Đang giặt ủi" id="filterCleaningBtn">Đang giặt ủi (0)</button>
           </div>
         </div>
         <div class="table-scroll">
@@ -973,6 +974,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212g"></script>
+  <script src="app.js?v=20261212h"></script>
 </body>
 </html>

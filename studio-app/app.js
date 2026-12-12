@@ -17,21 +17,21 @@ const DEFAULT_STATE = {
   ],
   appointments: [
     { id: "a1", date: "2026-12-08", startTime: "09:00", endTime: "10:30", customer: "Chị Ngọc - 0908111222", type: "Makeup", dressCode: "", staff: "2T", status: "Chờ xác nhận", note: "Makeup đi tiệc sáng" },
-    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", staff: "2T", status: "Đang thực hiện", note: "Thử váy cao cấp cho tiệc cuối tuần" }
+    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", staff: "2T", status: "Đã giao đồ", note: "Thử váy cao cấp cho tiệc cuối tuần" }
   ],
   wardrobe: [
     { code: "AD-01", name: "Áo dài mẫu 1", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
     { code: "AD-02", name: "Áo dài mẫu 2", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
     { code: "AD-03", name: "Áo dài mẫu 3", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
     { code: "AD-04", name: "Áo dài mẫu 4", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
-    { code: "AD-05", name: "Áo dài mẫu 5", category: "Áo dài", cost: 500000, price: 200000, status: "Đang thuê" },
+    { code: "AD-05", name: "Áo dài mẫu 5", category: "Áo dài", cost: 500000, price: 200000, status: "Đang cho thuê" },
     { code: "VT-01", name: "Váy thường mẫu 1", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
     { code: "VT-02", name: "Váy thường mẫu 2", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
-    { code: "VT-03", name: "Váy thường mẫu 3", category: "Váy thường", cost: 800000, price: 250000, status: "Đang thuê" },
+    { code: "VT-03", name: "Váy thường mẫu 3", category: "Váy thường", cost: 800000, price: 250000, status: "Đang cho thuê" },
     { code: "VT-04", name: "Váy thường mẫu 4", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
     { code: "VT-05", name: "Váy thường mẫu 5", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
     { code: "VT-06", name: "Váy thường mẫu 6", category: "Váy thường", cost: 800000, price: 250000, status: "Sẵn sàng" },
-    { code: "VC-01", name: "Váy cao cấp mẫu 1", category: "Váy cao cấp", cost: 1500000, price: 450000, status: "Đang thuê" },
+    { code: "VC-01", name: "Váy cao cấp mẫu 1", category: "Váy cao cấp", cost: 1500000, price: 450000, status: "Đang cho thuê" },
     { code: "VC-02", name: "Váy cao cấp mẫu 2", category: "Váy cao cấp", cost: 1500000, price: 450000, status: "Sẵn sàng" },
     { code: "VC-03", name: "Váy cao cấp mẫu 3", category: "Váy cao cấp", cost: 2000000, price: 550000, status: "Sẵn sàng" },
     { code: "VC-04", name: "Váy cao cấp mẫu 4", category: "Váy cao cấp", cost: 2000000, price: 550000, status: "Sẵn sàng" }
@@ -357,8 +357,8 @@ function renderDashboard() {
   }
 
   tbody.innerHTML = todayAppts.map((a) => {
-    const st = a.status || "Chờ xác nhận";
-    const stCls = st === "Hoàn thành" ? "appt-status-done" : st === "Đang thực hiện" ? "appt-status-progress" : "appt-status-pending";
+    const st = normalizeApptStatus(a.status);
+    const stCls = apptStatusClass(st);
     const codes = getApptDressCodes(a);
     const serviceLabel = `${a.type}${codes.length ? ` (${codes.join(", ")})` : ""}`;
     return `<tr>
@@ -368,7 +368,7 @@ function renderDashboard() {
       <td>${esc(a.staff || "2T")}</td>
       <td>
         <select class="status-select ${stCls}" data-appt-status-id="${esc(a.id)}">
-          ${["Chờ xác nhận", "Đang thực hiện", "Hoàn thành"]
+          ${APPT_STATUSES
             .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
             .join("")}
         </select>
@@ -612,47 +612,132 @@ function dateDiffDays(isoA, isoB) {
   return Math.round((a - b) / 86400000);
 }
 
+const APPT_STATUSES = [
+  "Chờ xác nhận",
+  "Đã giao đồ",
+  "Đã trả đồ (Chuyển giặt)",
+  "Hoàn tất"
+];
+
+function normalizeApptStatus(st) {
+  if (st === "Đang thực hiện") return "Đã giao đồ";
+  if (st === "Hoàn thành") return "Hoàn tất";
+  return APPT_STATUSES.includes(st) ? st : "Chờ xác nhận";
+}
+
+function isApptCompleted(appt) {
+  return normalizeApptStatus(appt?.status) === "Hoàn tất";
+}
+
+function apptStatusClass(st) {
+  const norm = normalizeApptStatus(st);
+  if (norm === "Hoàn tất") return "appt-status-done";
+  if (norm === "Đã giao đồ") return "appt-status-progress";
+  if (norm === "Đã trả đồ (Chuyển giặt)") return "appt-status-cleaning";
+  return "appt-status-pending";
+}
+
+function normalizeWardrobeStatus(st) {
+  if (st === "Đang thuê" || st === "Đang cho thuê") return "Đang cho thuê";
+  if (st === "Đang giặt-sửa" || st === "Đang giặt ủi") return "Đang giặt ủi";
+  return "Sẵn sàng";
+}
+
 function isRentalLockingAppt(appt) {
   return appt && appt.type !== "Thử đồ" && appt.type !== "Dạy học";
 }
 
 function checkDressConflict(code, targetDate, bookingType = "Thuê/Trả đồ") {
   if (!targetDate) return null;
+  const todayISO = new Date().toISOString().slice(0, 10);
   let warnHit = null;
+
   for (const a of state.appointments) {
-    if (a.status === "Hoàn thành") continue;
+    if (isApptCompleted(a)) continue;
     if (!isRentalLockingAppt(a)) continue;
     if (!getApptDressCodes(a).includes(code)) continue;
+    if ((a.laundryDoneCodes || []).includes(code)) continue;
 
     const diff = dateDiffDays(targetDate, a.date);
-    const startShort = formatDateVN(a.date).slice(0, 5);
-    const endShort = formatDateVN(addDaysISO(a.date, 2)).slice(0, 5);
+    const rentShort = formatDateVN(a.date).slice(0, 5);
+    const readyShort = formatDateVN(addDaysISO(a.date, 2)).slice(0, 5);
+    const st = normalizeApptStatus(a.status);
 
-    if (diff >= 0 && diff <= 2) {
+    if (diff === 0 && st !== "Đã trả đồ (Chuyển giặt)") {
       if (bookingType === "Thử đồ") {
         warnHit = {
           level: "warn",
-          msg: `Lưu ý: Mẫu ${code} đang có lịch thuê 3 ngày (${startShort}–${endShort}, Khách: ${a.customer})`,
-          shortDate: `${startShort}–${endShort}`,
+          phase: "rented",
+          rentShort,
+          readyShort,
+          msg: `Lưu ý: Mẫu ${code} đang cho thuê ngày ${rentShort} (Khách: ${a.customer})`,
           appt: a
         };
       } else {
         return {
           level: "error",
-          msg: `Mẫu ${code} đang khóa chu kỳ thuê 3 ngày (${startShort}–${endShort}, Khách: ${a.customer})`,
-          shortDate: `${startShort}–${endShort}`,
+          phase: "rented",
+          rentShort,
+          readyShort,
+          msg: `Mẫu ${code} đang cho thuê ngày ${rentShort} (Khách: ${a.customer})`,
+          appt: a
+        };
+      }
+    } else if ((diff === 0 && st === "Đã trả đồ (Chuyển giặt)") || diff === 1 || diff === 2) {
+      if (bookingType === "Thử đồ") {
+        warnHit = {
+          level: "warn",
+          phase: "cleaning",
+          rentShort,
+          readyShort,
+          msg: `Lưu ý: Mẫu ${code} đang giặt ủi (Dự kiến lên kệ ${readyShort}, Khách: ${a.customer})`,
+          appt: a
+        };
+      } else {
+        return {
+          level: "error",
+          phase: "cleaning",
+          rentShort,
+          readyShort,
+          msg: `Mẫu ${code} đang giặt ủi sau đơn ngày ${rentShort} (Dự kiến lên kệ ${readyShort})`,
           appt: a
         };
       }
     } else if (diff >= -2 && diff < 0 && bookingType !== "Thử đồ" && !warnHit) {
       warnHit = {
         level: "warn",
-        msg: `Lưu ý: Mẫu ${code} có lịch thuê ngày ${startShort} (Khách: ${a.customer}), không đủ 3 ngày giao–mặc–giặt`,
-        shortDate: startShort,
+        phase: "upcoming",
+        rentShort,
+        readyShort,
+        msg: `Lưu ý: Mẫu ${code} có lịch thuê ngày ${rentShort} (Khách: ${a.customer}), không đủ 3 ngày giao–mặc–giặt`,
         appt: a
       };
     }
   }
+
+  if (!warnHit && targetDate === todayISO && bookingType !== "Thử đồ") {
+    const item = state.wardrobe.find((w) => w.code === code);
+    const wStatus = item ? normalizeWardrobeStatus(item.status) : "Sẵn sàng";
+    if (wStatus === "Đang giặt ủi") {
+      return {
+        level: "error",
+        phase: "cleaning",
+        rentShort: formatDateVN(todayISO).slice(0, 5),
+        readyShort: formatDateVN(todayISO).slice(0, 5),
+        msg: `Mẫu ${code} đang giặt ủi, vui lòng bấm "Đã giặt xong → Lên kệ" trước khi đặt`
+      };
+    }
+    if (wStatus === "Đang cho thuê") {
+      return {
+        level: "error",
+        phase: "rented",
+        rentShort: formatDateVN(todayISO).slice(0, 5),
+        readyShort: formatDateVN(addDaysISO(todayISO, 2)).slice(0, 5),
+        msg: `Mẫu ${code} đang cho thuê hôm nay`
+      };
+    }
+  }
+
   return warnHit;
 }
 
@@ -660,50 +745,154 @@ function syncWardrobeOnApptStatus(appt, newStatus) {
   if (!isRentalLockingAppt(appt)) return;
   const codes = getApptDressCodes(appt);
   if (!codes.length) return;
+  const norm = normalizeApptStatus(newStatus);
+  const todayISO = new Date().toISOString().slice(0, 10);
   let changed = false;
+
   codes.forEach((code) => {
     const item = state.wardrobe.find((w) => w.code === code);
     if (!item) return;
-    if (newStatus === "Đang thực hiện" && item.status !== "Đang thuê") {
-      item.status = "Đang thuê";
-      changed = true;
-    } else if (newStatus === "Hoàn thành" && item.status !== "Đang giặt-sửa") {
-      item.status = "Đang giặt-sửa";
-      changed = true;
+    const curStatus = normalizeWardrobeStatus(item.status);
+
+    if (norm === "Đã giao đồ") {
+      if (curStatus !== "Đang cho thuê") {
+        item.status = "Đang cho thuê";
+        changed = true;
+      }
+      if (Array.isArray(appt.laundryDoneCodes)) {
+        appt.laundryDoneCodes = appt.laundryDoneCodes.filter((c) => c !== code);
+      }
+    } else if (norm === "Đã trả đồ (Chuyển giặt)") {
+      if (!appt.laundryStartDate) appt.laundryStartDate = todayISO;
+      if (curStatus !== "Đang giặt ủi") {
+        item.status = "Đang giặt ủi";
+        changed = true;
+      }
+      if (Array.isArray(appt.laundryDoneCodes)) {
+        appt.laundryDoneCodes = appt.laundryDoneCodes.filter((c) => c !== code);
+      }
+    } else if (norm === "Hoàn tất") {
+      appt.laundryDoneCodes = Array.from(new Set([...(appt.laundryDoneCodes || []), code]));
+      if (curStatus !== "Sẵn sàng") {
+        item.status = "Sẵn sàng";
+        changed = true;
+      }
     }
   });
-  if (changed) {
-    saveState();
-  }
+  if (changed) saveState();
 }
 
 function autoSyncWardrobeForToday() {
   const todayISO = new Date().toISOString().slice(0, 10);
   let changed = false;
+
+  state.wardrobe.forEach((w) => {
+    const normW = normalizeWardrobeStatus(w.status);
+    if (w.status !== normW) {
+      w.status = normW;
+      changed = true;
+    }
+  });
+
   state.appointments.forEach((a) => {
-    if (a.date === todayISO && a.status !== "Hoàn thành" && isRentalLockingAppt(a)) {
-      getApptDressCodes(a).forEach((code) => {
+    const normA = normalizeApptStatus(a.status);
+    if (a.status !== normA) {
+      a.status = normA;
+      changed = true;
+    }
+    if (!isRentalLockingAppt(a) || isApptCompleted(a)) return;
+
+    const diff = dateDiffDays(todayISO, a.date);
+    const codes = getApptDressCodes(a);
+
+    if (diff >= 3) {
+      // Sau hết ngày thứ 3 (N+2), tự động kết thúc khóa nếu chưa hoàn tất
+      a.status = "Hoàn tất";
+      a.laundryDoneCodes = [...codes];
+      codes.forEach((code) => {
         const item = state.wardrobe.find((w) => w.code === code);
-        if (item && item.status === "Sẵn sàng") {
-          item.status = "Đang thuê";
+        if (item && item.status !== "Sẵn sàng") {
+          item.status = "Sẵn sàng";
+        }
+      });
+      changed = true;
+    } else if (diff === 1 || diff === 2) {
+      // Ngày 2 (N+1) và Ngày 3 (N+2): tự động chuyển sang Đang giặt ủi nếu chưa đánh dấu xong
+      if (normA === "Chờ xác nhận" || normA === "Đã giao đồ") {
+        a.status = "Đã trả đồ (Chuyển giặt)";
+        if (!a.laundryStartDate) a.laundryStartDate = addDaysISO(a.date, 1);
+        changed = true;
+      }
+      codes.forEach((code) => {
+        if ((a.laundryDoneCodes || []).includes(code)) return;
+        const item = state.wardrobe.find((w) => w.code === code);
+        if (item && item.status !== "Đang giặt ủi") {
+          item.status = "Đang giặt ủi";
+          changed = true;
+        }
+      });
+    } else if (diff === 0) {
+      // Ngày 1 (N): Đang cho thuê (trừ khi đã trả sớm chuyển giặt hoặc đã xong)
+      codes.forEach((code) => {
+        if ((a.laundryDoneCodes || []).includes(code)) return;
+        const item = state.wardrobe.find((w) => w.code === code);
+        const targetSt = normA === "Đã trả đồ (Chuyển giặt)" ? "Đang giặt ủi" : "Đang cho thuê";
+        if (item && item.status !== targetSt) {
+          item.status = targetSt;
           changed = true;
         }
       });
     }
   });
+
   if (changed) saveState();
+}
+
+function markDressReadyFromLaundry(code) {
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const item = state.wardrobe.find((w) => w.code === code);
+  if (!item) return;
+
+  item.status = "Sẵn sàng";
+  state.appointments.forEach((a) => {
+    if (isApptCompleted(a) || !isRentalLockingAppt(a)) return;
+    const codes = getApptDressCodes(a);
+    if (!codes.includes(code)) return;
+    const diff = dateDiffDays(todayISO, a.date);
+    if ((diff >= 0 && diff <= 2) || normalizeApptStatus(a.status) === "Đã trả đồ (Chuyển giặt)") {
+      a.laundryDoneCodes = Array.from(new Set([...(a.laundryDoneCodes || []), code]));
+      if (codes.every((c) => a.laundryDoneCodes.includes(c))) {
+        a.status = "Hoàn tất";
+      }
+    }
+  });
+  saveState();
+  renderAll();
+  postToSheets({ action: "updateWardrobeStatus", code: item.code, status: "Sẵn sàng" });
+  showToast(`${code} đã giặt xong → Lên kệ (Sẵn sàng)`);
 }
 
 /* ---------------- WARDROBE TAB ---------------- */
 function renderWardrobe() {
   const tbody = document.getElementById("wardrobeTableBody");
   const todayISO = new Date().toISOString().slice(0, 10);
-  const items = state.wardrobe.filter(
-    (w) => wardrobeFilter === "ALL" || w.status === wardrobeFilter
-  );
+
+  const cleaningCount = state.wardrobe.filter(
+    (w) => normalizeWardrobeStatus(w.status) === "Đang giặt ủi"
+  ).length;
+  const cleaningBtn = document.getElementById("filterCleaningBtn");
+  if (cleaningBtn) {
+    cleaningBtn.textContent = `Đang giặt ủi (${cleaningCount})`;
+  }
+
+  const items = state.wardrobe.filter((w) => {
+    const wStatus = normalizeWardrobeStatus(w.status);
+    return wardrobeFilter === "ALL" || wStatus === wardrobeFilter;
+  });
 
   tbody.innerHTML = items
     .map((w) => {
+      const wStatus = normalizeWardrobeStatus(w.status);
       const rentals = state.incomes.filter((i) => i.dressCode === w.code);
       const rentCount = rentals.length;
       const totalRev = rentals.reduce(
@@ -713,30 +902,59 @@ function renderWardrobe() {
       const lastDate = rentals.reduce((max, i) => (i.date > max ? i.date : max), "");
       const readyDate = lastDate ? addDaysISO(lastDate, 3) : "";
 
+      const activeRentalToday = state.appointments.find((a) => {
+        if (isApptCompleted(a) || !isRentalLockingAppt(a)) return false;
+        if (!getApptDressCodes(a).includes(w.code)) return false;
+        if ((a.laundryDoneCodes || []).includes(w.code)) return false;
+        const diff = dateDiffDays(todayISO, a.date);
+        return (diff >= 0 && diff <= 2) || normalizeApptStatus(a.status) === "Đã trả đồ (Chuyển giặt)";
+      });
+
       const upcoming = state.appointments
-        .filter((a) => a.date >= todayISO && a.status !== "Hoàn thành" && getApptDressCodes(a).includes(w.code))
+        .filter((a) => a.date >= todayISO && !isApptCompleted(a) && getApptDressCodes(a).includes(w.code))
         .sort((a, b) => a.date.localeCompare(b.date));
 
-      const nextRental = upcoming.find((a) => isRentalLockingAppt(a));
-      const badgeLabel = nextRental
-        ? `Khóa thuê ${formatDateVN(nextRental.date).slice(0, 5)}–${formatDateVN(addDaysISO(nextRental.date, 2)).slice(0, 5)}`
-        : upcoming.length
-        ? `Hẹn thử ${formatDateVN(upcoming[0].date).slice(0, 5)}`
-        : "";
+      const nextFutureRental = upcoming.find((a) => isRentalLockingAppt(a) && a.date > todayISO);
+      let badgeHtml = "";
+      if (wStatus === "Đang cho thuê" && activeRentalToday) {
+        badgeHtml = `<span class="badge badge-rented">Đang cho thuê • ${esc(activeRentalToday.customer)}</span>`;
+      } else if (wStatus === "Đang giặt ủi") {
+        const expReady = activeRentalToday ? addDaysISO(activeRentalToday.date, 2) : addDaysISO(todayISO, 1);
+        badgeHtml = `<span class="badge badge-cleaning">Đang giặt ủi • Lên kệ ${esc(formatDateVN(expReady).slice(0, 5))}</span>`;
+      } else if (nextFutureRental) {
+        badgeHtml = `<span class="badge">Đã đặt ${esc(formatDateVN(nextFutureRental.date).slice(0, 5))} • ${esc(nextFutureRental.customer)}</span>`;
+      } else if (upcoming.length) {
+        badgeHtml = `<span class="badge">Hẹn thử ${esc(formatDateVN(upcoming[0].date).slice(0, 5))}</span>`;
+      }
 
-      const schedHtml = upcoming.length
+      const schedHtml = (badgeHtml || upcoming.length)
         ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-            <span class="badge">${esc(badgeLabel)}</span>
+            ${badgeHtml}
             <button type="button" class="btn-view-sched" data-view-sched="${esc(w.code)}">Xem lịch (${upcoming.length})</button>
           </div>`
         : `<button type="button" class="btn-view-sched" data-view-sched="${esc(w.code)}">Trống</button>`;
 
       const statusCls =
-        w.status === "Sẵn sàng"
+        wStatus === "Sẵn sàng"
           ? "status-ready"
-          : w.status === "Đang thuê"
+          : wStatus === "Đang cho thuê"
           ? "status-rented"
           : "status-cleaning";
+
+      let laundryMetaHtml = "";
+      if (wStatus === "Đang giặt ủi") {
+        const laundryStart = activeRentalToday?.laundryStartDate || (activeRentalToday ? addDaysISO(activeRentalToday.date, 1) : todayISO);
+        const expectedReady = activeRentalToday ? addDaysISO(activeRentalToday.date, 2) : addDaysISO(todayISO, 1);
+        const lastCust = activeRentalToday?.customer || rentals[rentals.length - 1]?.customer || "—";
+        laundryMetaHtml = `
+          <div class="laundry-meta">
+            <div>Ngày đưa giặt: <strong>${esc(formatDateVN(laundryStart))}</strong></div>
+            <div>Dự kiến lên kệ: <strong>${esc(formatDateVN(expectedReady))}</strong></div>
+            <div>Khách vừa thuê: <strong>${esc(lastCust)}</strong></div>
+          </div>
+          <button type="button" class="btn-quick-ready" data-quick-ready="${esc(w.code)}">Đã giặt xong → Lên kệ</button>
+        `;
+      }
 
       return `<tr>
         <td><strong>${esc(w.code)}</strong></td>
@@ -751,11 +969,11 @@ function renderWardrobe() {
         <td>${schedHtml}</td>
         <td>
           <select class="status-select ${statusCls}" data-wardrobe-status="${esc(w.code)}">
-            ${["Sẵn sàng", "Đang thuê", "Đang giặt-sửa"]
-              .map((st) => `<option value="${st}" ${w.status === st ? "selected" : ""}>${st}</option>`)
+            ${["Sẵn sàng", "Đang cho thuê", "Đang giặt ủi"]
+              .map((st) => `<option value="${st}" ${wStatus === st ? "selected" : ""}>${st}</option>`)
               .join("")}
           </select>
-          ${w.status === "Đang giặt-sửa" ? `<br><button type="button" class="btn-quick-ready" data-quick-ready="${esc(w.code)}">Đã giặt xong → Sẵn sàng</button>` : ""}
+          ${laundryMetaHtml}
         </td>
       </tr>`;
     })
@@ -952,34 +1170,33 @@ function renderCalendar() {
   const listEl = document.getElementById("calDayEvents");
   if (dayList.length === 0) {
     listEl.innerHTML = `<p class="muted">Chưa có lịch hẹn nào trong ngày này.</p>`;
-    return;
+  } else {
+    listEl.innerHTML = dayList
+      .map((a) => {
+        const typeCls = `type-${String(a.type).replace(/[\s/]+/g, "-")}`;
+        const codes = getApptDressCodes(a);
+        const st = normalizeApptStatus(a.status);
+        const stCls = apptStatusClass(st);
+        return `<div class="cal-event-card ${typeCls}">
+          <div class="cal-event-top">
+            <span class="cal-event-time">${esc(a.startTime)} – ${esc(a.endTime)}</span>
+            <span class="badge">${esc(a.type)}${codes.length ? ` • ${esc(codes.join(", "))}` : ""}</span>
+          </div>
+          <div><strong>${esc(a.customer)}</strong> <span class="muted">(${esc(a.staff || "2T")})</span></div>
+          ${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}
+          <div class="cal-event-actions">
+            <select class="status-select ${stCls}" data-cal-appt-status="${esc(a.id)}">
+              ${APPT_STATUSES
+                .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
+                .join("")}
+            </select>
+            <button type="button" class="btn-ics" data-ics-id="${esc(a.id)}">+ Apple Calendar (.ics)</button>
+            <button type="button" class="btn-icon-del" data-del-appt="${esc(a.id)}">Xóa</button>
+          </div>
+        </div>`;
+      })
+      .join("");
   }
-
-  listEl.innerHTML = dayList
-    .map((a) => {
-      const typeCls = `type-${String(a.type).replace(/[\s/]+/g, "-")}`;
-      const codes = getApptDressCodes(a);
-      const st = a.status || "Chờ xác nhận";
-      const stCls = st === "Hoàn thành" ? "appt-status-done" : st === "Đang thực hiện" ? "appt-status-progress" : "appt-status-pending";
-      return `<div class="cal-event-card ${typeCls}">
-        <div class="cal-event-top">
-          <span class="cal-event-time">${esc(a.startTime)} – ${esc(a.endTime)}</span>
-          <span class="badge">${esc(a.type)}${codes.length ? ` • ${esc(codes.join(", "))}` : ""}</span>
-        </div>
-        <div><strong>${esc(a.customer)}</strong> <span class="muted">(${esc(a.staff || "2T")})</span></div>
-        ${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}
-        <div class="cal-event-actions">
-          <select class="status-select ${stCls}" data-cal-appt-status="${esc(a.id)}">
-            ${["Chờ xác nhận", "Đang thực hiện", "Hoàn thành"]
-              .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
-              .join("")}
-          </select>
-          <button type="button" class="btn-ics" data-ics-id="${esc(a.id)}">+ Apple Calendar (.ics)</button>
-          <button type="button" class="btn-icon-del" data-del-appt="${esc(a.id)}">Xóa</button>
-        </div>
-      </div>`;
-    })
-    .join("");
   renderDressPicker();
 }
 
@@ -1009,11 +1226,17 @@ function renderDressPicker() {
     const catSlug = w.category === "Áo dài" ? "cat-ao-dai" : w.category === "Váy thường" ? "cat-vay-thuong" : "cat-vay-cao-cap";
     let badgeHtml = `<span class="status-select status-ready">Sẵn sàng</span>`;
     let disabledAttr = "";
-    if (conflict && conflict.level === "error") {
-      badgeHtml = `<span class="status-select status-rented">Khóa ${esc(conflict.shortDate)}</span>`;
-      disabledAttr = "disabled";
-    } else if (conflict && conflict.level === "warn") {
-      badgeHtml = `<span class="status-select status-cleaning">Lịch thuê ${esc(conflict.shortDate)}</span>`;
+    if (conflict) {
+      if (conflict.phase === "rented") {
+        badgeHtml = `<span class="status-select status-rented">Đang cho thuê (${esc(conflict.rentShort)})</span>`;
+      } else if (conflict.phase === "cleaning") {
+        badgeHtml = `<span class="status-select status-cleaning">Đang giặt ủi (Dự kiến lên kệ ${esc(conflict.readyShort)})</span>`;
+      } else {
+        badgeHtml = `<span class="status-select status-cleaning">Sắp có lịch thuê (${esc(conflict.rentShort)})</span>`;
+      }
+      if (conflict.level === "error") {
+        disabledAttr = "disabled";
+      }
     }
 
     return `<button type="button" class="dress-option ${isSelected ? "is-selected" : ""}" data-pick-dress="${esc(w.code)}" ${disabledAttr}>
@@ -1950,7 +2173,7 @@ function initEvents() {
     }
 
     if (dressItem) {
-      dressItem.status = "Đang thuê";
+      dressItem.status = "Đang cho thuê";
     }
 
     const newEntries = state.incomes.slice(type === "Combo" ? -2 : -1);
@@ -1961,7 +2184,7 @@ function initEvents() {
     updateIncomeFormUI();
     renderAll();
     postToSheets({ action: "addIncome", items: newEntries });
-    showToast(dressItem ? `Đã lưu & tự khóa mã ${dressItem.code} (Đang thuê)` : "Đã lưu giao dịch Thu");
+    showToast(dressItem ? `Đã lưu & tự khóa mã ${dressItem.code} (Đang cho thuê)` : "Đã lưu giao dịch Thu");
   });
 
   // Income table deposit status & delete
@@ -2067,14 +2290,7 @@ function initEvents() {
   document.getElementById("wardrobeTableBody").addEventListener("click", (e) => {
     const quickCode = e.target.dataset.quickReady;
     if (quickCode) {
-      const item = state.wardrobe.find((w) => w.code === quickCode);
-      if (item) {
-        item.status = "Sẵn sàng";
-        saveState();
-        renderAll();
-        postToSheets({ action: "updateWardrobeStatus", code: item.code, status: "Sẵn sàng" });
-        showToast(`${quickCode} đã giặt xong → Sẵn sàng`);
-      }
+      markDressReadyFromLaundry(quickCode);
       return;
     }
     const schedCode = e.target.dataset.viewSched;
@@ -2082,7 +2298,7 @@ function initEvents() {
       const todayISO = new Date().toISOString().slice(0, 10);
       const item = state.wardrobe.find((w) => w.code === schedCode);
       const upcoming = state.appointments
-        .filter((a) => a.date >= todayISO && a.status !== "Hoàn thành" && getApptDressCodes(a).includes(schedCode))
+        .filter((a) => a.date >= todayISO && !isApptCompleted(a) && getApptDressCodes(a).includes(schedCode))
         .sort((a, b) => a.date.localeCompare(b.date));
       document.getElementById("wsModalTitle").textContent = `Lịch đặt trước: ${schedCode}${item ? ` – ${item.name}` : ""}`;
       document.getElementById("wsModalBody").innerHTML = upcoming.length
