@@ -1250,6 +1250,38 @@ function renderReportsCashflow() {
       ${dots}
     </svg>
   `;
+
+  const detailHtml = accountRows.map((r) => `
+    <div class="chart-summary-row">
+      <strong>${esc(r.name)}:</strong>
+      <span>Tiền vào: <b style="color:#00B87C">${formatVND(r.periodIn)}</b></span>
+      <span>•</span>
+      <span>Tiền ra: <b style="color:#FA5A7D">${formatVND(r.periodOut)}</b></span>
+      <span>•</span>
+      <span>Số dư cuối kỳ: <b style="color:#5D5FEF">${formatVND(r.closing)}</b></span>
+    </div>
+  `).join("");
+
+  document.getElementById("cfChartSummary").innerHTML = `
+    <div class="chart-summary-totals">
+      <div class="chart-summary-pill">
+        <i class="dot" style="background:#00E096"></i>
+        <span>Tổng Tiền vào:</span>
+        <strong>${formatVND(totIn)}</strong>
+      </div>
+      <div class="chart-summary-pill">
+        <i class="dot" style="background:#FA5A7D"></i>
+        <span>Tổng Tiền ra:</span>
+        <strong>${formatVND(totOut)}</strong>
+      </div>
+      <div class="chart-summary-pill">
+        <i class="dot" style="background:#5D5FEF"></i>
+        <span>Tổng Số dư cuối kỳ:</span>
+        <strong>${formatVND(totClose)}</strong>
+      </div>
+    </div>
+    ${accountRows.length > 1 ? `<div class="chart-summary-details">${detailHtml}</div>` : ""}
+  `;
 }
 
 /* ---------------- RENDER ALL & EVENTS ---------------- */
