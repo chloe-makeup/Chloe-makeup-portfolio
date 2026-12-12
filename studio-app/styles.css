@@ -842,11 +842,14 @@ body {
 }
 
 .inline-input {
-  width: 105px;
+  width: 118px;
   padding: 6px 8px;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
   text-align: right;
   font-family: inherit;
   font-variant-numeric: tabular-nums;

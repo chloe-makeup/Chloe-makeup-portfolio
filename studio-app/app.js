@@ -160,6 +160,16 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
+function parseMoneyInput(val) {
+  return Math.max(0, Number(String(val ?? "").replace(/[^\d]/g, "")) || 0);
+}
+
+function formatMoneyInput(val) {
+  if (val === "" || val === null || val === undefined) return "";
+  const num = Math.max(0, Number(String(val).replace(/[^\d]/g, "")) || 0);
+  return num.toLocaleString("en-US");
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -526,7 +536,7 @@ function renderOverview() {
 
   document.getElementById("cfgShareYou").value = state.settings.shareYou;
   document.getElementById("cfgShare2T").value = 100 - Number(state.settings.shareYou);
-  document.getElementById("cfgCapitalRecovery").value = state.settings.capitalRecovery;
+  document.getElementById("cfgCapitalRecovery").value = formatMoneyInput(state.settings.capitalRecovery);
   document.getElementById("cfgWardrobeFundPct").value = state.settings.wardrobeFundPct;
 
   const rows = [
@@ -566,8 +576,8 @@ function updateIncomeFormUI() {
   document.getElementById("incMakeupPriceLabel").textContent =
     type === "Combo" ? "Giá Makeup trong Combo (đ)" : "Giá dịch vụ (đ)";
 
-  if (type === "Combo" && Number(document.getElementById("incDiscount").value) === 0) {
-    document.getElementById("incDiscount").value = 50000;
+  if (type === "Combo" && parseMoneyInput(document.getElementById("incDiscount").value) === 0) {
+    document.getElementById("incDiscount").value = formatMoneyInput(50000);
   }
 
   populateAvailableDressOptions();
@@ -596,9 +606,9 @@ function populateAvailableDressOptions() {
 
 function updateIncomeLiveTotal() {
   const type = document.getElementById("incType").value;
-  const makeupPrice = Number(document.getElementById("incMakeupPrice").value) || 0;
-  const dressPrice = Number(document.getElementById("incDressPrice").value) || 0;
-  const discount = Number(document.getElementById("incDiscount").value) || 0;
+  const makeupPrice = parseMoneyInput(document.getElementById("incMakeupPrice").value);
+  const dressPrice = parseMoneyInput(document.getElementById("incDressPrice").value);
+  const discount = parseMoneyInput(document.getElementById("incDiscount").value);
 
   let gross = 0;
   if (type === "Combo") gross = makeupPrice + dressPrice;
@@ -1072,7 +1082,7 @@ function renderForecast() {
         (r) => `<tr>
         <td>${esc(r.name)}</td>
         <td class="num"><input type="number" class="inline-input inline-input-sm" min="0" value="${r.qty}" data-fc-group="capex" data-fc-id="${r.id}" data-fc-field="qty" /></td>
-        <td class="num"><input type="number" class="inline-input" min="0" step="50000" value="${r.unitPrice}" data-fc-group="capex" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
+        <td class="num"><input type="text" inputmode="numeric" class="inline-input money-input" value="${formatMoneyInput(r.unitPrice)}" data-fc-group="capex" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
         <td class="num"><strong>${formatVND(r.qty * r.unitPrice)}</strong></td>
       </tr>`
       )
@@ -1090,7 +1100,7 @@ function renderForecast() {
         (r) => `<tr>
         <td>${esc(r.name)}</td>
         <td class="num"><input type="number" class="inline-input inline-input-sm" min="0" value="${r.qty}" data-fc-group="revenue" data-fc-id="${r.id}" data-fc-field="qty" /></td>
-        <td class="num"><input type="number" class="inline-input" min="0" step="50000" value="${r.unitPrice}" data-fc-group="revenue" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
+        <td class="num"><input type="text" inputmode="numeric" class="inline-input money-input" value="${formatMoneyInput(r.unitPrice)}" data-fc-group="revenue" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
         <td class="num"><strong>${formatVND(r.qty * r.unitPrice)}</strong></td>
       </tr>`
       )
@@ -1105,7 +1115,7 @@ function renderForecast() {
     `<tr>
       <td>Giặt ủi / Hấp đồ (tự nhân tổng lượt thuê)</td>
       <td class="num">${totalRentalUnits} lượt</td>
-      <td class="num"><input type="number" class="inline-input" min="0" step="10000" value="${fc.laundryUnitPrice}" id="fcLaundryPrice" /></td>
+      <td class="num"><input type="text" inputmode="numeric" class="inline-input money-input" value="${formatMoneyInput(fc.laundryUnitPrice)}" id="fcLaundryPrice" /></td>
       <td class="num"><strong>${formatVND(laundryCost)}</strong></td>
     </tr>` +
     fc.opex
@@ -1113,7 +1123,7 @@ function renderForecast() {
         (r) => `<tr>
         <td>${esc(r.name)}</td>
         <td class="num"><input type="number" class="inline-input inline-input-sm" min="0" value="${r.qty}" data-fc-group="opex" data-fc-id="${r.id}" data-fc-field="qty" /></td>
-        <td class="num"><input type="number" class="inline-input" min="0" step="50000" value="${r.unitPrice}" data-fc-group="opex" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
+        <td class="num"><input type="text" inputmode="numeric" class="inline-input money-input" value="${formatMoneyInput(r.unitPrice)}" data-fc-group="opex" data-fc-id="${r.id}" data-fc-field="unitPrice" /></td>
         <td class="num"><strong>${formatVND(r.qty * r.unitPrice)}</strong></td>
       </tr>`
       )
@@ -2075,7 +2085,7 @@ function initEvents() {
     document.getElementById("accountModalTitle").textContent = acc ? "Chỉnh sửa tài khoản" : "Thêm tài khoản mới";
     document.getElementById("accEditId").value = acc ? acc.id : "";
     document.getElementById("accName").value = acc ? acc.name : "";
-    document.getElementById("accInitialBalance").value = acc ? acc.initialBalance : 0;
+    document.getElementById("accInitialBalance").value = formatMoneyInput(acc ? acc.initialBalance : 0);
     document.getElementById("accNote").value = acc ? (acc.note || "") : "";
     document.getElementById("accountModal").classList.remove("hidden");
   };
@@ -2089,7 +2099,7 @@ function initEvents() {
     e.preventDefault();
     const editId = document.getElementById("accEditId").value;
     const name = document.getElementById("accName").value.trim();
-    const initialBalance = Number(document.getElementById("accInitialBalance").value) || 0;
+    const initialBalance = parseMoneyInput(document.getElementById("accInitialBalance").value);
     const note = document.getElementById("accNote").value.trim();
     if (!name) return;
 
@@ -2170,7 +2180,7 @@ function initEvents() {
   ["cfgShareYou", "cfgCapitalRecovery", "cfgWardrobeFundPct"].forEach((id) => {
     document.getElementById(id).addEventListener("input", () => {
       state.settings.shareYou = Math.min(100, Math.max(0, Number(document.getElementById("cfgShareYou").value) || 0));
-      state.settings.capitalRecovery = Math.max(0, Number(document.getElementById("cfgCapitalRecovery").value) || 0);
+      state.settings.capitalRecovery = parseMoneyInput(document.getElementById("cfgCapitalRecovery").value);
       state.settings.wardrobeFundPct = Math.min(100, Math.max(0, Number(document.getElementById("cfgWardrobeFundPct").value) || 0));
       saveState();
       renderOverview();
@@ -2440,12 +2450,12 @@ function initEvents() {
   document.getElementById("incDressCode").addEventListener("change", (e) => {
     const item = state.wardrobe.find((w) => w.code === e.target.value);
     if (item) {
-      document.getElementById("incDressPrice").value = item.price;
-      document.getElementById("incDeposit").value = suggestedDeposit(item.category);
+      document.getElementById("incDressPrice").value = formatMoneyInput(item.price);
+      document.getElementById("incDeposit").value = formatMoneyInput(suggestedDeposit(item.category));
       document.getElementById("incDepositStatus").value = "Đang giữ cọc";
     } else {
       document.getElementById("incDressPrice").value = "";
-      document.getElementById("incDeposit").value = 0;
+      document.getElementById("incDeposit").value = "0";
     }
     updateIncomeLiveTotal();
   });
@@ -2455,11 +2465,11 @@ function initEvents() {
     const date = document.getElementById("incDate").value;
     const customer = document.getElementById("incCustomer").value.trim();
     const type = document.getElementById("incType").value;
-    const makeupPrice = Number(document.getElementById("incMakeupPrice").value) || 0;
+    const makeupPrice = parseMoneyInput(document.getElementById("incMakeupPrice").value);
     const dressCode = document.getElementById("incDressCode").value;
-    const dressPrice = Number(document.getElementById("incDressPrice").value) || 0;
-    const discount = Number(document.getElementById("incDiscount").value) || 0;
-    const deposit = Number(document.getElementById("incDeposit").value) || 0;
+    const dressPrice = parseMoneyInput(document.getElementById("incDressPrice").value);
+    const discount = parseMoneyInput(document.getElementById("incDiscount").value);
+    const deposit = parseMoneyInput(document.getElementById("incDeposit").value);
     const depositStatus = document.getElementById("incDepositStatus").value;
     const accountId = document.getElementById("incAccount").value;
     const note = document.getElementById("incNote").value.trim();
@@ -2529,7 +2539,9 @@ function initEvents() {
     saveState();
     e.target.reset();
     document.getElementById("incDate").value = date;
-    document.getElementById("incMakeupPrice").value = 400000;
+    document.getElementById("incMakeupPrice").value = formatMoneyInput(400000);
+    document.getElementById("incDiscount").value = "0";
+    document.getElementById("incDeposit").value = "0";
     updateIncomeFormUI();
     renderAll();
     postToSheets({ action: "addIncome", items: newEntries });
@@ -2572,7 +2584,7 @@ function initEvents() {
       category: document.getElementById("expCategory").value,
       payer: document.getElementById("expPayer").value,
       accountId: document.getElementById("expAccount").value,
-      amount: Number(document.getElementById("expAmount").value) || 0,
+      amount: parseMoneyInput(document.getElementById("expAmount").value),
       note: document.getElementById("expNote").value.trim()
     };
     state.expenses.push(newExp);
@@ -2607,8 +2619,8 @@ function initEvents() {
       code,
       name: document.getElementById("wdName").value.trim(),
       category: document.getElementById("wdCategory").value,
-      cost: Number(document.getElementById("wdCost").value) || 0,
-      price: Number(document.getElementById("wdPrice").value) || 0,
+      cost: parseMoneyInput(document.getElementById("wdCost").value),
+      price: parseMoneyInput(document.getElementById("wdPrice").value),
       status: "Sẵn sàng"
     };
     state.wardrobe.push(newItem);
@@ -2945,21 +2957,49 @@ function initEvents() {
     renderSocial();
   });
 
+  // Global live comma formatting for all .money-input fields
+  document.addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el.classList || !el.classList.contains("money-input") || el.readOnly) return;
+    const raw = el.value;
+    const selStart = el.selectionStart || 0;
+    const digitsBefore = raw.slice(0, selStart).replace(/[^\d]/g, "").length;
+    const digitsOnly = raw.replace(/[^\d]/g, "");
+    const formatted = digitsOnly ? Number(digitsOnly).toLocaleString("en-US") : "";
+    if (el.value !== formatted) {
+      el.value = formatted;
+      let pos = 0;
+      let seen = 0;
+      while (pos < formatted.length && seen < digitsBefore) {
+        if (/\d/.test(formatted[pos])) seen++;
+        pos++;
+      }
+      try { el.setSelectionRange(pos, pos); } catch {}
+    }
+  });
+
   // Forecast inline editing
   document.getElementById("tab-forecast").addEventListener("input", (e) => {
     if (e.target.id === "fcLaundryPrice") {
-      state.forecast.laundryUnitPrice = Math.max(0, Number(e.target.value) || 0);
+      state.forecast.laundryUnitPrice = parseMoneyInput(e.target.value);
       saveState();
       renderForecast();
+      const ref = document.getElementById("fcLaundryPrice");
+      if (ref) { ref.focus(); ref.setSelectionRange(ref.value.length, ref.value.length); }
       return;
     }
     const { fcGroup, fcId, fcField } = e.target.dataset;
     if (!fcGroup || !fcId || !fcField) return;
     const row = state.forecast[fcGroup]?.find((r) => r.id === fcId);
     if (row) {
-      row[fcField] = Math.max(0, Number(e.target.value) || 0);
+      row[fcField] = fcField === "unitPrice" ? parseMoneyInput(e.target.value) : Math.max(0, Number(e.target.value) || 0);
       saveState();
       renderForecast();
+      const ref = document.querySelector(`[data-fc-group="${fcGroup}"][data-fc-id="${fcId}"][data-fc-field="${fcField}"]`);
+      if (ref) {
+        ref.focus();
+        try { ref.setSelectionRange(ref.value.length, ref.value.length); } catch {}
+      }
     }
   });
 

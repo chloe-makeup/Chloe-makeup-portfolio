@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212n" />
+  <link rel="stylesheet" href="styles.css?v=20261213a" />
 </head>
 <body>
   <div class="app-shell">
@@ -269,7 +269,7 @@
           </label>
           <label class="field">
             <span>Trích hoàn vốn / Khấu hao tháng (đ)</span>
-            <input type="number" id="cfgCapitalRecovery" min="0" step="100000" />
+            <input type="text" inputmode="numeric" class="money-input" id="cfgCapitalRecovery" value="0" />
           </label>
           <label class="field">
             <span>% Quỹ tái đầu tư tủ đồ</span>
@@ -465,7 +465,7 @@
 
           <label class="field" id="incMakeupPriceWrap">
             <span id="incMakeupPriceLabel">Giá dịch vụ (đ)</span>
-            <input type="number" id="incMakeupPrice" min="0" step="10000" value="400000" />
+            <input type="text" inputmode="numeric" class="money-input" id="incMakeupPrice" value="400,000" />
           </label>
 
           <label class="field hidden" id="incDressWrap">
@@ -477,17 +477,17 @@
 
           <label class="field hidden" id="incDressPriceWrap">
             <span>Giá thuê niêm yết (đ)</span>
-            <input type="number" id="incDressPrice" min="0" step="10000" readonly />
+            <input type="text" inputmode="numeric" class="money-input" id="incDressPrice" readonly />
           </label>
 
           <label class="field">
             <span>Giảm giá / Combo (đ)</span>
-            <input type="number" id="incDiscount" min="0" step="10000" value="0" />
+            <input type="text" inputmode="numeric" class="money-input" id="incDiscount" value="0" />
           </label>
 
           <label class="field hidden" id="incDepositWrap">
             <span>Tiền cọc thế chân (đ)</span>
-            <input type="number" id="incDeposit" min="0" step="50000" value="0" />
+            <input type="text" inputmode="numeric" class="money-input" id="incDeposit" value="0" />
           </label>
 
           <label class="field hidden" id="incDepositStatusWrap">
@@ -595,7 +595,7 @@
           </label>
           <label class="field">
             <span>Số tiền (đ)</span>
-            <input type="number" id="expAmount" min="0" step="10000" required />
+            <input type="text" inputmode="numeric" class="money-input" id="expAmount" placeholder="VD: 100,000" required />
           </label>
           <label class="field field-wide">
             <span>Ghi chú</span>
@@ -665,11 +665,11 @@
           </label>
           <label class="field">
             <span>Giá nhập (đ)</span>
-            <input type="number" id="wdCost" min="0" step="50000" required />
+            <input type="text" inputmode="numeric" class="money-input" id="wdCost" placeholder="VD: 800,000" required />
           </label>
           <label class="field">
             <span>Giá thuê niêm yết (đ)</span>
-            <input type="number" id="wdPrice" min="0" step="50000" required />
+            <input type="text" inputmode="numeric" class="money-input" id="wdPrice" placeholder="VD: 250,000" required />
           </label>
         </div>
         <div class="form-footer">
@@ -1145,7 +1145,7 @@
           </label>
           <label class="field">
             <span>Số dư ban đầu (đ)</span>
-            <input type="number" id="accInitialBalance" step="10000" value="0" required />
+            <input type="text" inputmode="numeric" class="money-input" id="accInitialBalance" value="0" required />
           </label>
           <label class="field">
             <span>Ghi chú</span>
@@ -1182,6 +1182,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212o"></script>
+  <script src="app.js?v=20261213a"></script>
 </body>
 </html>
