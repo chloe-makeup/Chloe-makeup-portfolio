@@ -359,7 +359,8 @@ function renderDashboard() {
   tbody.innerHTML = todayAppts.map((a) => {
     const st = a.status || "Chờ xác nhận";
     const stCls = st === "Hoàn thành" ? "appt-status-done" : st === "Đang thực hiện" ? "appt-status-progress" : "appt-status-pending";
-    const serviceLabel = `${a.type}${a.dressCode ? ` (${a.dressCode})` : ""}`;
+    const codes = getApptDressCodes(a);
+    const serviceLabel = `${a.type}${codes.length ? ` (${codes.join(", ")})` : ""}`;
     return `<tr>
       <td><strong>${esc(a.startTime)} – ${esc(a.endTime)}</strong></td>
       <td>${esc(a.customer)}</td>
@@ -581,9 +582,105 @@ function renderExpenses() {
     .join("");
 }
 
+/* ---------------- BOOKING / WARDROBE AUTO-SYNC HELPERS ---------------- */
+let selectedCalDresses = [];
+
+const TIME_SLOTS_24H = (() => {
+  const slots = [];
+  for (let h = 5; h <= 22; h++) {
+    slots.push(`${String(h).padStart(2, "0")}:00`);
+    if (h < 22) slots.push(`${String(h).padStart(2, "0")}:30`);
+  }
+  return slots;
+})();
+
+function getApptDressCodes(appt) {
+  if (Array.isArray(appt.dressCodes) && appt.dressCodes.length) return appt.dressCodes;
+  if (appt.dressCode) {
+    return String(appt.dressCode)
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function dateDiffDays(isoA, isoB) {
+  if (!isoA || !isoB) return 999;
+  const a = new Date(isoA + "T00:00:00Z");
+  const b = new Date(isoB + "T00:00:00Z");
+  return Math.round((a - b) / 86400000);
+}
+
+function checkDressConflict(code, targetDate) {
+  if (!targetDate) return null;
+  let warnHit = null;
+  for (const a of state.appointments) {
+    if (a.status === "Hoàn thành") continue;
+    if (!getApptDressCodes(a).includes(code)) continue;
+    const diff = dateDiffDays(targetDate, a.date);
+    const shortDate = formatDateVN(a.date).slice(0, 5);
+    if (diff === 0) {
+      return {
+        level: "error",
+        msg: `Mẫu ${code} đã có lịch đặt ngày ${shortDate} (Khách: ${a.customer})`,
+        shortDate,
+        appt: a
+      };
+    }
+    if (Math.abs(diff) === 1 && !warnHit) {
+      warnHit = {
+        level: "warn",
+        msg: `Lưu ý: Mẫu ${code} có lịch vào ngày ${shortDate} (Khách: ${a.customer}), cần sắp xếp thời gian giặt ủi kịp tiến độ`,
+        shortDate,
+        appt: a
+      };
+    }
+  }
+  return warnHit;
+}
+
+function syncWardrobeOnApptStatus(appt, newStatus) {
+  const codes = getApptDressCodes(appt);
+  if (!codes.length) return;
+  let changed = false;
+  codes.forEach((code) => {
+    const item = state.wardrobe.find((w) => w.code === code);
+    if (!item) return;
+    if (newStatus === "Đang thực hiện" && item.status !== "Đang thuê") {
+      item.status = "Đang thuê";
+      changed = true;
+    } else if (newStatus === "Hoàn thành" && item.status !== "Đang giặt-sửa") {
+      item.status = "Đang giặt-sửa";
+      changed = true;
+    }
+  });
+  if (changed) {
+    saveState();
+  }
+}
+
+function autoSyncWardrobeForToday() {
+  const todayISO = new Date().toISOString().slice(0, 10);
+  let changed = false;
+  state.appointments.forEach((a) => {
+    if (a.date === todayISO && a.status !== "Hoàn thành" && a.type !== "Thử đồ") {
+      getApptDressCodes(a).forEach((code) => {
+        const item = state.wardrobe.find((w) => w.code === code);
+        if (item && item.status === "Sẵn sàng") {
+          item.status = "Đang thuê";
+          changed = true;
+        }
+      });
+    }
+  });
+  if (changed) saveState();
+}
+
 /* ---------------- WARDROBE TAB ---------------- */
 function renderWardrobe() {
   const tbody = document.getElementById("wardrobeTableBody");
+  const todayISO = new Date().toISOString().slice(0, 10);
   const items = state.wardrobe.filter(
     (w) => wardrobeFilter === "ALL" || w.status === wardrobeFilter
   );
@@ -598,6 +695,17 @@ function renderWardrobe() {
       );
       const lastDate = rentals.reduce((max, i) => (i.date > max ? i.date : max), "");
       const readyDate = lastDate ? addDaysISO(lastDate, 3) : "";
+
+      const upcoming = state.appointments
+        .filter((a) => a.date >= todayISO && a.status !== "Hoàn thành" && getApptDressCodes(a).includes(w.code))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const schedHtml = upcoming.length
+        ? `<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+            <span class="badge">Đã đặt ${esc(formatDateVN(upcoming[0].date).slice(0, 5))} (${esc(upcoming[0].customer.split(" - ")[0])})</span>
+            <button type="button" class="btn-view-sched" data-view-sched="${esc(w.code)}">Xem lịch (${upcoming.length})</button>
+          </div>`
+        : `<button type="button" class="btn-view-sched" data-view-sched="${esc(w.code)}">Trống</button>`;
 
       const statusCls =
         w.status === "Sẵn sàng"
@@ -616,12 +724,14 @@ function renderWardrobe() {
         <td class="num">${formatVND(totalRev)}</td>
         <td>${lastDate ? esc(formatDateVN(lastDate)) : "—"}</td>
         <td>${readyDate ? esc(formatDateVN(readyDate)) : "—"}</td>
+        <td>${schedHtml}</td>
         <td>
           <select class="status-select ${statusCls}" data-wardrobe-status="${esc(w.code)}">
             ${["Sẵn sàng", "Đang thuê", "Đang giặt-sửa"]
               .map((st) => `<option value="${st}" ${w.status === st ? "selected" : ""}>${st}</option>`)
               .join("")}
           </select>
+          ${w.status === "Đang giặt-sửa" ? `<br><button type="button" class="btn-quick-ready" data-quick-ready="${esc(w.code)}">Đã giặt xong → Sẵn sàng</button>` : ""}
         </td>
       </tr>`;
     })
@@ -824,20 +934,95 @@ function renderCalendar() {
   listEl.innerHTML = dayList
     .map((a) => {
       const typeCls = `type-${String(a.type).replace(/[\s/]+/g, "-")}`;
+      const codes = getApptDressCodes(a);
+      const st = a.status || "Chờ xác nhận";
+      const stCls = st === "Hoàn thành" ? "appt-status-done" : st === "Đang thực hiện" ? "appt-status-progress" : "appt-status-pending";
       return `<div class="cal-event-card ${typeCls}">
         <div class="cal-event-top">
           <span class="cal-event-time">${esc(a.startTime)} – ${esc(a.endTime)}</span>
-          <span class="badge">${esc(a.type)}${a.dressCode ? ` • ${esc(a.dressCode)}` : ""}</span>
+          <span class="badge">${esc(a.type)}${codes.length ? ` • ${esc(codes.join(", "))}` : ""}</span>
         </div>
-        <div><strong>${esc(a.customer)}</strong></div>
+        <div><strong>${esc(a.customer)}</strong> <span class="muted">(${esc(a.staff || "2T")})</span></div>
         ${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}
         <div class="cal-event-actions">
+          <select class="status-select ${stCls}" data-cal-appt-status="${esc(a.id)}">
+            ${["Chờ xác nhận", "Đang thực hiện", "Hoàn thành"]
+              .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
+              .join("")}
+          </select>
           <button type="button" class="btn-ics" data-ics-id="${esc(a.id)}">+ Apple Calendar (.ics)</button>
           <button type="button" class="btn-icon-del" data-del-appt="${esc(a.id)}">Xóa</button>
         </div>
       </div>`;
     })
     .join("");
+  renderDressPicker();
+}
+
+function renderDressPicker() {
+  const chipsEl = document.getElementById("calDressChips");
+  const dropdownEl = document.getElementById("calDressDropdown");
+  const searchEl = document.getElementById("calDressSearch");
+  const alertEl = document.getElementById("calConflictAlert");
+  if (!chipsEl || !dropdownEl) return;
+
+  const targetDate = document.getElementById("calDate").value || calSelectedDate;
+  const query = (searchEl?.value || "").trim().toLowerCase();
+
+  chipsEl.innerHTML = selectedCalDresses.map((code) =>
+    `<span class="dress-chip">${esc(code)} <button type="button" data-remove-dress="${esc(code)}" title="Bỏ chọn">✕</button></span>`
+  ).join("");
+
+  const filtered = state.wardrobe.filter((w) => {
+    if (!query) return true;
+    return w.code.toLowerCase().includes(query) || w.name.toLowerCase().includes(query) || w.category.toLowerCase().includes(query);
+  });
+
+  dropdownEl.innerHTML = filtered.map((w) => {
+    const conflict = checkDressConflict(w.code, targetDate);
+    const isSelected = selectedCalDresses.includes(w.code);
+    const catSlug = w.category === "Áo dài" ? "cat-ao-dai" : w.category === "Váy thường" ? "cat-vay-thuong" : "cat-vay-cao-cap";
+    let badgeHtml = `<span class="status-select status-ready">Sẵn sàng</span>`;
+    let disabledAttr = "";
+    if (conflict && conflict.level === "error") {
+      badgeHtml = `<span class="status-select status-rented">Đã có lịch ${esc(conflict.shortDate)}</span>`;
+      disabledAttr = "disabled";
+    } else if (conflict && conflict.level === "warn") {
+      badgeHtml = `<span class="status-select status-cleaning">Sát lịch ${esc(conflict.shortDate)}</span>`;
+    }
+
+    return `<button type="button" class="dress-option ${isSelected ? "is-selected" : ""}" data-pick-dress="${esc(w.code)}" ${disabledAttr}>
+      <span class="dress-opt-left">
+        <span class="dress-thumb ${catSlug}">${esc(w.code)}</span>
+        <span>
+          <div class="dress-opt-title">${esc(w.code)} – ${esc(w.name)}</div>
+          <div class="dress-opt-sub">${esc(w.category)} • ${formatVND(w.price)}</div>
+        </span>
+      </span>
+      ${badgeHtml}
+    </button>`;
+  }).join("") || `<div class="muted" style="padding:8px;">Không tìm thấy mẫu đồ phù hợp</div>`;
+
+  // Live conflict banner for selected dresses
+  const errors = [];
+  const warns = [];
+  selectedCalDresses.forEach((code) => {
+    const c = checkDressConflict(code, targetDate);
+    if (c?.level === "error") errors.push(c.msg);
+    else if (c?.level === "warn") warns.push(c.msg);
+  });
+
+  if (errors.length) {
+    alertEl.className = "conflict-alert conflict-error";
+    alertEl.textContent = errors.join(" • ");
+    alertEl.classList.remove("hidden");
+  } else if (warns.length) {
+    alertEl.className = "conflict-alert conflict-warn";
+    alertEl.textContent = warns.join(" • ");
+    alertEl.classList.remove("hidden");
+  } else {
+    alertEl.classList.add("hidden");
+  }
 }
 
 function downloadICS(appt) {
@@ -1286,6 +1471,7 @@ function renderReportsCashflow() {
 
 /* ---------------- RENDER ALL & EVENTS ---------------- */
 function renderAll() {
+  autoSyncWardrobeForToday();
   applyRoleUI();
   updateSyncUI();
   populateAccountDropdowns();
@@ -1328,8 +1514,9 @@ function initEvents() {
     const appt = state.appointments.find((a) => a.id === apptId);
     if (appt) {
       appt.status = e.target.value;
+      syncWardrobeOnApptStatus(appt, appt.status);
       saveState();
-      renderDashboard();
+      renderAll();
       showToast(`Đã cập nhật trạng thái: ${appt.status}`);
     }
   });
@@ -1463,31 +1650,136 @@ function initEvents() {
     calSelectedDate = btn.dataset.calDate;
     renderCalendar();
   });
+  // 24h Time Picker Dropdowns
+  const setupTimePicker = (inputId, listId) => {
+    const input = document.getElementById(inputId);
+    const list = document.getElementById(listId);
+    if (!input || !list) return;
+
+    const renderList = (filter = "") => {
+      const q = filter.trim();
+      const matched = TIME_SLOTS_24H.filter((t) => !q || t.includes(q));
+      list.innerHTML = (matched.length ? matched : TIME_SLOTS_24H)
+        .map((t) => `<button type="button" class="time-opt ${input.value === t ? "active" : ""}" data-time-val="${t}">${t}</button>`)
+        .join("");
+    };
+
+    input.addEventListener("focus", () => {
+      renderList("");
+      list.classList.remove("hidden");
+    });
+    input.addEventListener("input", () => {
+      renderList(input.value);
+      list.classList.remove("hidden");
+    });
+    list.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-time-val]");
+      if (!btn) return;
+      input.value = btn.dataset.timeVal;
+      list.classList.add("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(`#${inputId}`) && !e.target.closest(`#${listId}`)) {
+        list.classList.add("hidden");
+      }
+    });
+  };
+  setupTimePicker("calStart", "calStartList");
+  setupTimePicker("calEnd", "calEndList");
+
+  // Smart Multi-Select Dress Picker
+  const dressSearch = document.getElementById("calDressSearch");
+  const dressDropdown = document.getElementById("calDressDropdown");
+  const dressPicker = document.getElementById("calDressPicker");
+
+  dressSearch.addEventListener("focus", () => {
+    renderDressPicker();
+    dressDropdown.classList.remove("hidden");
+  });
+  dressSearch.addEventListener("input", () => {
+    renderDressPicker();
+    dressDropdown.classList.remove("hidden");
+  });
+  dressPicker.addEventListener("click", (e) => {
+    const rmBtn = e.target.closest("[data-remove-dress]");
+    if (rmBtn) {
+      const code = rmBtn.dataset.removeDress;
+      selectedCalDresses = selectedCalDresses.filter((c) => c !== code);
+      renderDressPicker();
+      return;
+    }
+    const optBtn = e.target.closest("[data-pick-dress]");
+    if (optBtn && !optBtn.disabled) {
+      const code = optBtn.dataset.pickDress;
+      if (selectedCalDresses.includes(code)) {
+        selectedCalDresses = selectedCalDresses.filter((c) => c !== code);
+      } else {
+        selectedCalDresses.push(code);
+      }
+      dressSearch.value = "";
+      renderDressPicker();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#calDressPicker")) {
+      dressDropdown.classList.add("hidden");
+    }
+  });
+  document.getElementById("calDate").addEventListener("change", () => {
+    renderDressPicker();
+  });
+
   document.getElementById("calendarForm").addEventListener("submit", (e) => {
     e.preventDefault();
+    const targetDate = document.getElementById("calDate").value;
+    for (const code of selectedCalDresses) {
+      const conflict = checkDressConflict(code, targetDate);
+      if (conflict && conflict.level === "error") {
+        showToast(conflict.msg);
+        return;
+      }
+    }
+
     const appt = {
       id: `a-${Date.now()}`,
-      date: document.getElementById("calDate").value,
-      startTime: document.getElementById("calStart").value,
-      endTime: document.getElementById("calEnd").value,
+      date: targetDate,
+      startTime: document.getElementById("calStart").value.trim() || "09:00",
+      endTime: document.getElementById("calEnd").value.trim() || "10:30",
       customer: document.getElementById("calCustomer").value.trim(),
       type: document.getElementById("calType").value,
-      dressCode: document.getElementById("calDressCode").value.trim().toUpperCase(),
+      dressCode: selectedCalDresses.join(", "),
+      dressCodes: [...selectedCalDresses],
       staff: document.getElementById("calStaff").value,
       status: document.getElementById("calStatus").value,
       note: document.getElementById("calNote").value.trim()
     };
     state.appointments.push(appt);
+    syncWardrobeOnApptStatus(appt, appt.status);
     calSelectedDate = appt.date;
+    selectedCalDresses = [];
     saveState();
     e.target.reset();
     document.getElementById("calDate").value = calSelectedDate;
     document.getElementById("calStart").value = "09:00";
     document.getElementById("calEnd").value = "10:30";
-    renderCalendar();
+    renderAll();
     postToSheets({ action: "addAppointment", item: appt });
     showToast("Đã lưu lịch hẹn");
   });
+
+  document.getElementById("calDayEvents").addEventListener("change", (e) => {
+    const apptId = e.target.dataset.calApptStatus;
+    if (!apptId) return;
+    const appt = state.appointments.find((a) => a.id === apptId);
+    if (appt) {
+      appt.status = e.target.value;
+      syncWardrobeOnApptStatus(appt, appt.status);
+      saveState();
+      renderAll();
+      showToast(`Đã cập nhật lịch hẹn: ${appt.status}`);
+    }
+  });
+
   document.getElementById("calDayEvents").addEventListener("click", (e) => {
     const icsId = e.target.dataset.icsId;
     if (icsId) {
@@ -1499,7 +1791,7 @@ function initEvents() {
     if (delId) {
       state.appointments = state.appointments.filter((a) => a.id !== delId);
       saveState();
-      renderCalendar();
+      renderAll();
       postToSheets({ action: "deleteAppointment", id: delId });
       showToast("Đã xóa lịch hẹn");
     }
@@ -1741,6 +2033,46 @@ function initEvents() {
           : `${code} đã chuyển sang ${item.status}`
       );
     }
+  });
+
+  document.getElementById("wardrobeTableBody").addEventListener("click", (e) => {
+    const quickCode = e.target.dataset.quickReady;
+    if (quickCode) {
+      const item = state.wardrobe.find((w) => w.code === quickCode);
+      if (item) {
+        item.status = "Sẵn sàng";
+        saveState();
+        renderAll();
+        postToSheets({ action: "updateWardrobeStatus", code: item.code, status: "Sẵn sàng" });
+        showToast(`${quickCode} đã giặt xong → Sẵn sàng`);
+      }
+      return;
+    }
+    const schedCode = e.target.dataset.viewSched;
+    if (schedCode) {
+      const todayISO = new Date().toISOString().slice(0, 10);
+      const item = state.wardrobe.find((w) => w.code === schedCode);
+      const upcoming = state.appointments
+        .filter((a) => a.date >= todayISO && a.status !== "Hoàn thành" && getApptDressCodes(a).includes(schedCode))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById("wsModalTitle").textContent = `Lịch đặt trước: ${schedCode}${item ? ` – ${item.name}` : ""}`;
+      document.getElementById("wsModalBody").innerHTML = upcoming.length
+        ? `<div class="cal-events-list">${upcoming.map((a) => `
+            <div class="cal-event-card">
+              <div class="cal-event-top">
+                <span class="cal-event-time">${esc(formatDateVN(a.date))} • ${esc(a.startTime)}–${esc(a.endTime)}</span>
+                <span class="badge">${esc(a.status || "Chờ xác nhận")}</span>
+              </div>
+              <div><strong>${esc(a.customer)}</strong> (${esc(a.type)})</div>
+              ${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}
+            </div>`).join("")}</div>`
+        : `<p class="muted">Hiện chưa có lịch đặt trước nào sắp tới cho mẫu ${esc(schedCode)}.</p>`;
+      document.getElementById("wardrobeScheduleModal").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("btnCloseWsModal").addEventListener("click", () => {
+    document.getElementById("wardrobeScheduleModal").classList.add("hidden");
   });
 
   document.getElementById("wardrobeFilter").addEventListener("click", (e) => {

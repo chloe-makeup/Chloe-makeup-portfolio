@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212e" />
+  <link rel="stylesheet" href="styles.css?v=20261212f" />
 </head>
 <body>
   <div class="app-shell">
@@ -306,22 +306,33 @@
                   <option value="Lấy/Trả đồ">Lấy/Trả đồ</option>
                 </select>
               </label>
-              <label class="field">
-                <span>Giờ bắt đầu</span>
-                <input type="time" id="calStart" value="09:00" required />
-              </label>
-              <label class="field">
-                <span>Giờ kết thúc</span>
-                <input type="time" id="calEnd" value="10:30" required />
-              </label>
+              <div class="field">
+                <span>Giờ bắt đầu (24h)</span>
+                <div class="time-picker-wrap">
+                  <input type="text" id="calStart" value="09:00" placeholder="09:00" autocomplete="off" required />
+                  <div class="time-dropdown hidden" id="calStartList"></div>
+                </div>
+              </div>
+              <div class="field">
+                <span>Giờ kết thúc (24h)</span>
+                <div class="time-picker-wrap">
+                  <input type="text" id="calEnd" value="10:30" placeholder="10:30" autocomplete="off" required />
+                  <div class="time-dropdown hidden" id="calEndList"></div>
+                </div>
+              </div>
               <label class="field field-wide">
                 <span>Tên khách / SĐT</span>
                 <input type="text" id="calCustomer" placeholder="VD: Chị Ngọc - 0908xxx" required />
               </label>
-              <label class="field">
-                <span>Mã đồ liên quan (nếu có)</span>
-                <input type="text" id="calDressCode" placeholder="VD: VC-02" />
-              </label>
+              <div class="field field-wide">
+                <span>Mã đồ / Mẫu đồ liên quan (chọn được nhiều mẫu)</span>
+                <div class="dress-picker" id="calDressPicker">
+                  <div class="dress-chips" id="calDressChips"></div>
+                  <input type="text" id="calDressSearch" placeholder="Tìm theo mã (AD-01, VC-02) hoặc tên váy/áo dài..." autocomplete="off" />
+                  <div class="dress-dropdown hidden" id="calDressDropdown"></div>
+                </div>
+                <div id="calConflictAlert" class="conflict-alert hidden"></div>
+              </div>
               <label class="field">
                 <span>Nhân viên phụ trách</span>
                 <select id="calStaff">
@@ -626,6 +637,7 @@
                 <th>Doanh thu</th>
                 <th>Thuê gần nhất</th>
                 <th>Mở lại (+3 ngày)</th>
+                <th>Lịch đặt sắp tới</th>
                 <th>Trạng thái</th>
               </tr>
             </thead>
@@ -949,8 +961,18 @@
     </div>
   </div>
 
+  <div id="wardrobeScheduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wsModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="wsModalTitle">Lịch đặt trước mẫu đồ</h2>
+        <button type="button" class="btn-icon-del" id="btnCloseWsModal">✕</button>
+      </div>
+      <div id="wsModalBody"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212e"></script>
+  <script src="app.js?v=20261212f"></script>
 </body>
 </html>
