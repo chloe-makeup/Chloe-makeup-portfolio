@@ -16,9 +16,11 @@ const DEFAULT_STATE = {
     { id: "acc-momo", name: "Ví Momo", initialBalance: 0, note: "Ví điện tử thanh toán nhanh" }
   ],
   appointments: [
-    { id: "a1", date: "2026-12-08", startTime: "09:00", endTime: "10:30", customer: "Chị Ngọc - 0908111222", type: "Makeup", dressCode: "", staff: "2T", status: "Chờ xác nhận", note: "Makeup đi tiệc sáng" },
-    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", staff: "2T", status: "Đã giao đồ", note: "Thử váy cao cấp cho tiệc cuối tuần" }
+    { id: "a1", date: "2026-12-08", startTime: "09:00", endTime: "10:30", customer: "Chị Ngọc - 0908111222", type: "Makeup", dressCode: "", staff: "Double 2T", status: "Chờ xác nhận", note: "Makeup đi tiệc sáng" },
+    { id: "a2", date: "2026-12-08", startTime: "14:00", endTime: "15:00", customer: "Bạn Vy - 0913444555", type: "Thử đồ", dressCode: "VC-02", staff: "Double 2T", status: "Đã giao đồ", note: "Thử váy cao cấp cho tiệc cuối tuần" }
   ],
+  dailyTasks: [],
+  socialPosts: [],
   wardrobe: [
     { code: "AD-01", name: "Áo dài mẫu 1", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
     { code: "AD-02", name: "Áo dài mẫu 2", category: "Áo dài", cost: 500000, price: 200000, status: "Sẵn sàng" },
@@ -44,7 +46,7 @@ const DEFAULT_STATE = {
     { id: "i5", date: "2026-12-06", customer: "Chị Lan - 0909123456", dressCode: "AD-05", category: "Thuê đồ", listPrice: 200000, discount: 0, deposit: 300000, depositStatus: "Đang giữ cọc", accountId: "acc-momo", note: "Thuê áo dài" }
   ],
   expenses: [
-    { id: "e1", date: "2026-12-06", desc: "Giặt hấp váy VC-01", category: "Giặt ủi", payer: "2T", accountId: "acc-cash", amount: 100000, note: "Tiệm giặt cô Ba (2T ứng trước)" },
+    { id: "e1", date: "2026-12-06", desc: "Giặt hấp váy VC-01", category: "Giặt ủi", payer: "Double 2T", accountId: "acc-cash", amount: 100000, note: "Tiệm giặt cô Ba (Double 2T ứng trước)" },
     { id: "e2", date: "2026-12-06", desc: "Bóp eo áo dài AD-02 cho khách", category: "Sửa đồ", payer: "Quỹ tiệm", accountId: "acc-cash", amount: 50000, note: "Cô Tư sửa đồ" },
     { id: "e3", date: "2026-12-07", desc: "Bông tẩy trang + mút dùng 1 lần", category: "Mỹ phẩm/Vật tư", payer: "Bạn", accountId: "acc-mb", amount: 250000, note: "Mua sỉ đầu tháng" }
   ],
@@ -88,6 +90,8 @@ function loadState() {
     return {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
+      dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : [],
+      socialPosts: Array.isArray(parsed.socialPosts) ? parsed.socialPosts : [],
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
       forecast: { ...DEFAULT_STATE.forecast, ...(parsed.forecast || {}) }
     };
@@ -288,6 +292,20 @@ function buildSmoothPath(pts) {
   return d;
 }
 
+function normalizeStaffName(name) {
+  if (!name || name === "2T") return "Double 2T";
+  return name;
+}
+
+const SOCIAL_STATUSES = ["Lên ý tưởng", "Đã quay / Chụp", "Đang edit", "Đã đăng bài"];
+
+function socialStatusClass(st) {
+  if (st === "Đã đăng bài") return "soc-status-posted";
+  if (st === "Đang edit") return "soc-status-editing";
+  if (st === "Đã quay / Chụp") return "soc-status-shot";
+  return "soc-status-idea";
+}
+
 function renderDashboard() {
   const range = getDashDateRange(dashPeriod);
   const filteredInc = state.incomes.filter((i) => i.date >= range.start && i.date <= range.end);
@@ -353,28 +371,91 @@ function renderDashboard() {
   const tbody = document.getElementById("dashTodayTableBody");
   if (todayAppts.length === 0) {
     tbody.innerHTML = `<tr><td colspan="5" class="muted">Hôm nay chưa có lịch hẹn nào.</td></tr>`;
-    return;
+  } else {
+    tbody.innerHTML = todayAppts.map((a) => {
+      const st = normalizeApptStatus(a.status);
+      const stCls = apptStatusClass(st);
+      const codes = getApptDressCodes(a);
+      const serviceLabel = `${a.type}${codes.length ? ` (${codes.join(", ")})` : ""}`;
+      return `<tr>
+        <td><strong>${esc(a.startTime)} – ${esc(a.endTime)}</strong></td>
+        <td>${esc(a.customer)}</td>
+        <td><span class="badge">${esc(serviceLabel)}</span></td>
+        <td>${esc(normalizeStaffName(a.staff))}</td>
+        <td>
+          <select class="status-select ${stCls}" data-appt-status-id="${esc(a.id)}">
+            ${APPT_STATUSES
+              .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
+              .join("")}
+          </select>
+        </td>
+      </tr>`;
+    }).join("");
   }
 
-  tbody.innerHTML = todayAppts.map((a) => {
-    const st = normalizeApptStatus(a.status);
-    const stCls = apptStatusClass(st);
-    const codes = getApptDressCodes(a);
-    const serviceLabel = `${a.type}${codes.length ? ` (${codes.join(", ")})` : ""}`;
-    return `<tr>
-      <td><strong>${esc(a.startTime)} – ${esc(a.endTime)}</strong></td>
-      <td>${esc(a.customer)}</td>
-      <td><span class="badge">${esc(serviceLabel)}</span></td>
-      <td>${esc(a.staff || "2T")}</td>
-      <td>
-        <select class="status-select ${stCls}" data-appt-status-id="${esc(a.id)}">
-          ${APPT_STATUSES
-            .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
-            .join("")}
-        </select>
-      </td>
-    </tr>`;
-  }).join("");
+  // 2. Công việc vận hành hôm nay (từ Ghi chú Lịch hẹn)
+  const todayTasks = state.dailyTasks.filter((t) => t.date === todayISO);
+  const doneCount = todayTasks.filter((t) => t.done).length;
+  const taskCountEl = document.getElementById("dashTodayTaskCount");
+  if (taskCountEl) taskCountEl.textContent = `${doneCount}/${todayTasks.length} xong`;
+  const taskListEl = document.getElementById("dashTodayTasksList");
+  if (taskListEl) {
+    if (todayTasks.length === 0) {
+      taskListEl.innerHTML = `<p class="muted">Hôm nay chưa có ghi chú công việc vận hành nào.</p>`;
+    } else {
+      taskListEl.innerHTML = todayTasks.map((t) => `
+        <div class="task-item ${t.done ? "is-done" : ""}">
+          <label class="task-left">
+            <input type="checkbox" class="task-checkbox" data-dash-toggle-task="${esc(t.id)}" ${t.done ? "checked" : ""} />
+            <div>
+              <div class="task-title">${esc(t.title)}</div>
+              <div class="task-meta">
+                <span class="badge">${esc(t.assignee || "Double 2T")}</span>
+                <span class="badge ${t.priority === "Gấp" ? "badge-rented" : ""}">${esc(t.priority || "Thường")}</span>
+              </div>
+            </div>
+          </label>
+        </div>
+      `).join("");
+    }
+  }
+
+  // 3. Lịch Social Media hôm nay
+  const todaySocial = state.socialPosts.filter((p) => p.shootDate === todayISO || p.postDate === todayISO);
+  const socCountEl = document.getElementById("dashTodaySocialCount");
+  if (socCountEl) socCountEl.textContent = `${todaySocial.length} nội dung`;
+  const socListEl = document.getElementById("dashTodaySocialList");
+  if (socListEl) {
+    if (todaySocial.length === 0) {
+      socListEl.innerHTML = `<p class="muted">Hôm nay chưa có lịch Quay / Chụp hoặc Đăng bài nào.</p>`;
+    } else {
+      socListEl.innerHTML = todaySocial.map((p) => {
+        const isShoot = p.shootDate === todayISO;
+        const isPost = p.postDate === todayISO;
+        const typeBadges = [
+          isShoot ? `<span class="badge" style="background:#E0F2FE;color:#0369A1;">Quay / Chụp ${esc(p.shootTime || "")}</span>` : "",
+          isPost ? `<span class="badge" style="background:#F3E8FF;color:#7E22CE;">Đăng bài ${esc(p.postTime || "")}</span>` : ""
+        ].filter(Boolean).join(" ");
+        const platBadges = (p.platforms || []).map((pl) => `<span class="badge">${esc(pl)}</span>`).join(" ");
+        const st = p.status || "Lên ý tưởng";
+        return `
+          <div class="ops-item">
+            <div class="ops-item-top">
+              <div>${typeBadges} ${platBadges}</div>
+              <span class="badge">${esc(p.assignee || "Double 2T")}</span>
+            </div>
+            <div style="font-weight:700;color:var(--ink);">${esc(p.title)}</div>
+            <div class="ops-item-actions">
+              <button type="button" class="btn-view-sched" data-view-social-script="${esc(p.id)}">Xem kịch bản / cách quay</button>
+              <select class="status-select ${socialStatusClass(st)}" data-dash-social-status="${esc(p.id)}">
+                ${SOCIAL_STATUSES.map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  }
 }
 
 /* ---------------- OVERVIEW TAB (NGÂN SÁCH) ---------------- */
@@ -419,7 +500,7 @@ function renderOverview() {
   const twoTReceive = Math.round(netToSplit * share2TPct);
 
   const reimburse2T = monthExpenses
-    .filter((e) => e.payer === "2T")
+    .filter((e) => e.payer === "2T" || e.payer === "Double 2T")
     .reduce((s, e) => s + (Number(e.amount) || 0), 0);
   const reimburseYou = monthExpenses
     .filter((e) => e.payer === "Bạn")
@@ -437,7 +518,7 @@ function renderOverview() {
 
   animateCounter("kpiEachProfit", twoTReceive);
   document.getElementById("kpiReimburseBreakdown").innerHTML =
-    `Bạn nhận: ${formatVND(youReceive)} • 2T nhận: ${formatVND(twoTReceive)}<br>Hoàn ứng 2T: ${formatVND(reimburse2T)} • Hoàn ứng Bạn: ${formatVND(reimburseYou)}`;
+    `Bạn nhận: ${formatVND(youReceive)} • Double 2T nhận: ${formatVND(twoTReceive)}<br>Hoàn ứng Double 2T: ${formatVND(reimburse2T)} • Hoàn ứng Bạn: ${formatVND(reimburseYou)}`;
 
   animateCounter("kpiDepositHeld", depositHeld);
   document.getElementById("kpiLockedCount").innerHTML =
@@ -457,8 +538,8 @@ function renderOverview() {
     ["Trừ Quỹ tái đầu tư tủ đồ", formatVND(wardrobeFund), ""],
     ["LÃI RÒNG ĐỂ CHIA", formatVND(netToSplit), "row-total"],
     [`Bạn nhận (${state.settings.shareYou}% lãi + hoàn vốn)`, formatVND(youReceive), "row-highlight"],
-    [`2T nhận (${100 - state.settings.shareYou}% lãi)`, formatVND(twoTReceive), "row-highlight"],
-    ["Hoàn lại tiền ứng cho 2T", formatVND(reimburse2T), ""],
+    [`Double 2T nhận (${100 - state.settings.shareYou}% lãi)`, formatVND(twoTReceive), "row-highlight"],
+    ["Hoàn lại tiền ứng cho Double 2T", formatVND(reimburse2T), ""],
     ["Hoàn lại tiền ứng cho Bạn", formatVND(reimburseYou), ""]
   ];
 
@@ -1141,10 +1222,11 @@ function renderCalendar() {
   grid.innerHTML = cells
     .map((c) => {
       const dayEvents = state.appointments.filter((a) => a.date === c.iso);
+      const hasTask = state.dailyTasks.some((t) => t.date === c.iso);
       const dots = dayEvents
         .slice(0, 4)
         .map((a) => `<i class="dot ${dotClassForType(a.type)}"></i>`)
-        .join("");
+        .join("") + (hasTask ? `<i class="dot dot-task" title="Có ghi chú công việc"></i>` : "");
       const cls = [
         "cal-day",
         c.other ? "other-month" : "",
@@ -1182,7 +1264,7 @@ function renderCalendar() {
             <span class="cal-event-time">${esc(a.startTime)} – ${esc(a.endTime)}</span>
             <span class="badge">${esc(a.type)}${codes.length ? ` • ${esc(codes.join(", "))}` : ""}</span>
           </div>
-          <div><strong>${esc(a.customer)}</strong> <span class="muted">(${esc(a.staff || "2T")})</span></div>
+          <div><strong>${esc(a.customer)}</strong> <span class="muted">(${esc(normalizeStaffName(a.staff))})</span></div>
           ${a.note ? `<div class="muted">${esc(a.note)}</div>` : ""}
           <div class="cal-event-actions">
             <select class="status-select ${stCls}" data-cal-appt-status="${esc(a.id)}">
@@ -1198,6 +1280,198 @@ function renderCalendar() {
       .join("");
   }
   renderDressPicker();
+  renderDailyTasks();
+}
+
+function renderDailyTasks() {
+  const titleEl = document.getElementById("calTasksDateTitle");
+  const countEl = document.getElementById("calTasksCount");
+  const listEl = document.getElementById("calDailyTasksList");
+  if (!titleEl || !countEl || !listEl) return;
+
+  titleEl.textContent = `Ghi chú công việc ngày ${formatDateVN(calSelectedDate)}`;
+  const tasks = state.dailyTasks.filter((t) => t.date === calSelectedDate);
+  const doneCount = tasks.filter((t) => t.done).length;
+  countEl.textContent = `${doneCount}/${tasks.length} việc`;
+
+  if (tasks.length === 0) {
+    listEl.innerHTML = `<p class="muted">Chưa có ghi chú công việc nào trong ngày ${esc(formatDateVN(calSelectedDate))}.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = tasks.map((t) => `
+    <div class="task-item ${t.done ? "is-done" : ""}">
+      <label class="task-left">
+        <input type="checkbox" class="task-checkbox" data-toggle-task-id="${esc(t.id)}" ${t.done ? "checked" : ""} />
+        <div>
+          <div class="task-title">${esc(t.title)}</div>
+          <div class="task-meta">
+            <span class="badge">${esc(t.assignee || "Double 2T")}</span>
+            <span class="badge ${t.priority === "Gấp" ? "badge-rented" : ""}">${esc(t.priority || "Thường")}</span>
+          </div>
+        </div>
+      </label>
+      <div class="task-actions">
+        <button type="button" class="btn-icon-edit" data-edit-task-id="${esc(t.id)}">Sửa</button>
+        <button type="button" class="btn-icon-del" data-del-task-id="${esc(t.id)}">Xóa</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+/* ---------------- SOCIAL MEDIA SCHEDULE ---------------- */
+let socialViewMode = "list";
+let socCalYear = new Date().getFullYear();
+let socCalMonth = new Date().getMonth();
+let socCalSelectedDate = new Date().toISOString().slice(0, 10);
+
+function openSocialScriptModal(id) {
+  const post = state.socialPosts.find((p) => p.id === id);
+  if (!post) return;
+  document.getElementById("socModalTitle").textContent = post.title;
+  const platBadges = (post.platforms || []).map((pl) => `<span class="badge">${esc(pl)}</span>`).join(" ");
+  document.getElementById("socModalBody").innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="social-dates-row">
+        ${platBadges}
+        <span class="badge">${esc(post.assignee || "Double 2T")}</span>
+        <span class="badge ${socialStatusClass(post.status)}">${esc(post.status || "Lên ý tưởng")}</span>
+      </div>
+      <div class="muted" style="font-size:13px;">
+        ${post.shootDate ? `<div>Quay / Chụp: <strong>${esc(formatDateVN(post.shootDate))} ${esc(post.shootTime || "")}</strong></div>` : ""}
+        ${post.postDate ? `<div>Đăng bài: <strong>${esc(formatDateVN(post.postDate))} ${esc(post.postTime || "")}</strong></div>` : ""}
+      </div>
+      <div>
+        <div style="font-weight:700;margin-bottom:6px;font-size:13px;">Cách thức quay &amp; Kịch bản chi tiết:</div>
+        <div class="social-script-box">${esc(post.script || "Chưa có ghi chú kịch bản.")}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById("socialScriptModal").classList.remove("hidden");
+}
+
+function renderSocial() {
+  const listEl = document.getElementById("socialListView");
+  const calEl = document.getElementById("socialCalendarView");
+  if (!listEl || !calEl) return;
+
+  const platFilter = document.getElementById("socFilterPlatform")?.value || "ALL";
+  const statusFilter = document.getElementById("socFilterStatus")?.value || "ALL";
+
+  const filtered = state.socialPosts.filter((p) => {
+    const matchPlat = platFilter === "ALL" || (p.platforms || []).includes(platFilter);
+    const matchStatus = statusFilter === "ALL" || p.status === statusFilter;
+    return matchPlat && matchStatus;
+  });
+
+  listEl.classList.toggle("hidden", socialViewMode !== "list");
+  calEl.classList.toggle("hidden", socialViewMode !== "calendar");
+
+  if (socialViewMode === "list") {
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<p class="muted">Chưa có lịch nội dung Social Media nào phù hợp bộ lọc.</p>`;
+    } else {
+      listEl.innerHTML = filtered.map((p) => {
+        const st = p.status || "Lên ý tưởng";
+        const platBadges = (p.platforms || []).map((pl) => `<span class="badge">${esc(pl)}</span>`).join(" ");
+        return `
+          <div class="social-card">
+            <div class="social-card-head">
+              <div>
+                <div class="social-card-title">${esc(p.title)}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">${platBadges} <span class="badge">${esc(p.assignee || "Double 2T")}</span></div>
+              </div>
+              <select class="status-select ${socialStatusClass(st)}" data-social-status-id="${esc(p.id)}">
+                ${SOCIAL_STATUSES.map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`).join("")}
+              </select>
+            </div>
+            <div class="social-dates-row">
+              ${p.shootDate ? `<span class="badge" style="background:#E0F2FE;color:#0369A1;">Quay/Chụp: ${esc(formatDateVN(p.shootDate))} ${esc(p.shootTime || "")}</span>` : ""}
+              ${p.postDate ? `<span class="badge" style="background:#F3E8FF;color:#7E22CE;">Đăng bài: ${esc(formatDateVN(p.postDate))} ${esc(p.postTime || "")}</span>` : ""}
+            </div>
+            ${p.script ? `<div class="social-script-box">${esc(p.script)}</div>` : ""}
+            <div class="social-card-footer">
+              <span class="muted" style="font-size:12px;">Phụ trách: <strong>${esc(p.assignee || "Double 2T")}</strong></span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-icon-edit" data-edit-social="${esc(p.id)}">Sửa</button>
+                <button type="button" class="btn-icon-del" data-del-social="${esc(p.id)}">Xóa</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  } else {
+    renderSocialCalendar(filtered);
+  }
+}
+
+function renderSocialCalendar(filtered) {
+  const titleEl = document.getElementById("socCalMonthTitle");
+  const grid = document.getElementById("socCalDaysGrid");
+  const detailEl = document.getElementById("socCalDayDetail");
+  if (!titleEl || !grid || !detailEl) return;
+
+  titleEl.textContent = `Tháng ${socCalMonth + 1}, ${socCalYear}`;
+  const firstDay = new Date(socCalYear, socCalMonth, 1);
+  const startOffset = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(socCalYear, socCalMonth + 1, 0).getDate();
+  const prevMonthDays = new Date(socCalYear, socCalMonth, 0).getDate();
+  const todayISO = new Date().toISOString().slice(0, 10);
+
+  const cells = [];
+  for (let i = startOffset - 1; i >= 0; i--) {
+    const d = prevMonthDays - i;
+    const m = socCalMonth === 0 ? 12 : socCalMonth;
+    const y = socCalMonth === 0 ? socCalYear - 1 : socCalYear;
+    cells.push({ day: d, iso: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, other: true });
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells.push({ day: d, iso: `${socCalYear}-${String(socCalMonth + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, other: false });
+  }
+  const remainder = (7 - (cells.length % 7)) % 7;
+  for (let d = 1; d <= remainder; d++) {
+    const m = socCalMonth === 11 ? 1 : socCalMonth + 2;
+    const y = socCalMonth === 11 ? socCalYear + 1 : socCalYear;
+    cells.push({ day: d, iso: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`, other: true });
+  }
+
+  grid.innerHTML = cells.map((c) => {
+    const shoots = filtered.filter((p) => p.shootDate === c.iso);
+    const posts = filtered.filter((p) => p.postDate === c.iso);
+    const dots = shoots.map(() => `<i class="dot dot-shoot" title="Quay / Chụp"></i>`).join("")
+      + posts.map(() => `<i class="dot dot-post" title="Đăng bài"></i>`).join("");
+    const cls = ["cal-day", c.other ? "other-month" : "", c.iso === todayISO ? "is-today" : "", c.iso === socCalSelectedDate ? "is-selected" : ""].filter(Boolean).join(" ");
+    return `<button type="button" class="${cls}" data-soc-cal-date="${c.iso}">
+      <span class="cal-day-num">${c.day}</span>
+      <span class="cal-dots">${dots}</span>
+    </button>`;
+  }).join("");
+
+  const dayItems = filtered.filter((p) => p.shootDate === socCalSelectedDate || p.postDate === socCalSelectedDate);
+  if (dayItems.length === 0) {
+    detailEl.innerHTML = `<p class="muted">Ngày ${esc(formatDateVN(socCalSelectedDate))} chưa có lịch Quay / Chụp hoặc Đăng bài.</p>`;
+  } else {
+    detailEl.innerHTML = `<h3>Nội dung ngày ${esc(formatDateVN(socCalSelectedDate))}</h3>` + dayItems.map((p) => {
+      const st = p.status || "Lên ý tưởng";
+      return `<div class="social-card">
+        <div class="social-card-head">
+          <div>
+            <div class="social-card-title">${esc(p.title)}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+              ${p.shootDate === socCalSelectedDate ? `<span class="badge" style="background:#E0F2FE;color:#0369A1;">Quay/Chụp ${esc(p.shootTime || "")}</span>` : ""}
+              ${p.postDate === socCalSelectedDate ? `<span class="badge" style="background:#F3E8FF;color:#7E22CE;">Đăng bài ${esc(p.postTime || "")}</span>` : ""}
+              ${(p.platforms || []).map((pl) => `<span class="badge">${esc(pl)}</span>`).join("")}
+            </div>
+          </div>
+          <select class="status-select ${socialStatusClass(st)}" data-social-status-id="${esc(p.id)}">
+            ${SOCIAL_STATUSES.map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`).join("")}
+          </select>
+        </div>
+        ${p.script ? `<div class="social-script-box">${esc(p.script)}</div>` : ""}
+      </div>`;
+    }).join("");
+  }
 }
 
 function renderDressPicker() {
@@ -1731,6 +2005,7 @@ function renderAll() {
   renderWardrobe();
   populateAvailableDressOptions();
   renderAccounts();
+  renderSocial();
   renderReportsCashflow();
   renderChart();
   renderForecast();
@@ -2328,6 +2603,258 @@ function initEvents() {
       p.classList.toggle("active", p.dataset.filter === wardrobeFilter);
     });
     renderWardrobe();
+  });
+
+  // Today's Operations (Dashboard sync for Tasks & Social Media)
+  document.getElementById("dashTodayTasksList")?.addEventListener("change", (e) => {
+    const taskId = e.target.dataset.dashToggleTask;
+    if (!taskId) return;
+    const task = state.dailyTasks.find((t) => t.id === taskId);
+    if (task) {
+      task.done = Boolean(e.target.checked);
+      saveState();
+      renderDashboard();
+      renderCalendar();
+      showToast(task.done ? "Đã hoàn thành công việc" : "Đã mở lại công việc");
+    }
+  });
+
+  document.getElementById("dashTodaySocialList")?.addEventListener("change", (e) => {
+    const socId = e.target.dataset.dashSocialStatus;
+    if (!socId) return;
+    const post = state.socialPosts.find((p) => p.id === socId);
+    if (post) {
+      post.status = e.target.value;
+      saveState();
+      renderDashboard();
+      renderSocial();
+      showToast(`Đã cập nhật trạng thái Social: ${post.status}`);
+    }
+  });
+
+  document.getElementById("dashTodaySocialList")?.addEventListener("click", (e) => {
+    const socId = e.target.dataset.viewSocialScript;
+    if (socId) openSocialScriptModal(socId);
+  });
+
+  document.getElementById("btnCloseSocModal")?.addEventListener("click", () => {
+    document.getElementById("socialScriptModal").classList.add("hidden");
+  });
+
+  // Daily Tasks in Calendar
+  document.getElementById("dailyTaskForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("taskTitle").value.trim();
+    if (!title) return;
+    const editId = document.getElementById("taskEditId").value;
+    const assignee = document.getElementById("taskAssignee").value;
+    const priority = document.getElementById("taskPriority").value;
+
+    if (editId) {
+      const task = state.dailyTasks.find((t) => t.id === editId);
+      if (task) {
+        task.title = title;
+        task.assignee = assignee;
+        task.priority = priority;
+      }
+      document.getElementById("taskEditId").value = "";
+      document.getElementById("btnAddDailyTask").textContent = "+ Thêm việc";
+      showToast("Đã cập nhật công việc");
+    } else {
+      state.dailyTasks.push({
+        id: `t-${Date.now()}`,
+        date: calSelectedDate,
+        title,
+        assignee,
+        priority,
+        done: false
+      });
+      showToast("Đã thêm ghi chú công việc");
+    }
+    document.getElementById("taskTitle").value = "";
+    saveState();
+    renderCalendar();
+    renderDashboard();
+  });
+
+  document.getElementById("calDailyTasksList")?.addEventListener("change", (e) => {
+    const taskId = e.target.dataset.toggleTaskId;
+    if (!taskId) return;
+    const task = state.dailyTasks.find((t) => t.id === taskId);
+    if (task) {
+      task.done = Boolean(e.target.checked);
+      saveState();
+      renderCalendar();
+      renderDashboard();
+      showToast(task.done ? "Đã hoàn thành công việc" : "Đã mở lại công việc");
+    }
+  });
+
+  document.getElementById("calDailyTasksList")?.addEventListener("click", (e) => {
+    const editId = e.target.dataset.editTaskId;
+    if (editId) {
+      const task = state.dailyTasks.find((t) => t.id === editId);
+      if (task) {
+        document.getElementById("taskEditId").value = task.id;
+        document.getElementById("taskTitle").value = task.title;
+        document.getElementById("taskAssignee").value = task.assignee || "Double 2T";
+        document.getElementById("taskPriority").value = task.priority || "Thường";
+        document.getElementById("btnAddDailyTask").textContent = "Lưu sửa";
+        document.getElementById("taskTitle").focus();
+      }
+      return;
+    }
+    const delId = e.target.dataset.delTaskId;
+    if (delId) {
+      state.dailyTasks = state.dailyTasks.filter((t) => t.id !== delId);
+      saveState();
+      renderCalendar();
+      renderDashboard();
+      showToast("Đã xóa ghi chú công việc");
+    }
+  });
+
+  // Social Media Schedule
+  const resetSocialForm = () => {
+    document.getElementById("socialForm").reset();
+    document.getElementById("socEditId").value = "";
+    document.getElementById("socialFormTitle").textContent = "Tạo lịch nội dung Social Media mới";
+    document.getElementById("btnSaveSocial").textContent = "Lưu lịch Social Media";
+    document.getElementById("btnCancelSocialEdit").classList.add("hidden");
+    document.getElementById("socShootTime").value = "10:00";
+    document.getElementById("socPostTime").value = "19:30";
+  };
+
+  document.getElementById("socialViewToggle")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-social-view]");
+    if (!btn) return;
+    socialViewMode = btn.dataset.socialView;
+    document.querySelectorAll("#socialViewToggle .pill").forEach((p) => {
+      p.classList.toggle("active", p.dataset.socialView === socialViewMode);
+    });
+    renderSocial();
+  });
+
+  document.getElementById("socFilterPlatform")?.addEventListener("change", renderSocial);
+  document.getElementById("socFilterStatus")?.addEventListener("change", renderSocial);
+  document.getElementById("btnCancelSocialEdit")?.addEventListener("click", resetSocialForm);
+
+  document.getElementById("socialForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = document.getElementById("socTitle").value.trim();
+    if (!title) return;
+    const platforms = Array.from(document.querySelectorAll('input[name="socPlatform"]:checked')).map((el) => el.value);
+    if (!platforms.length) {
+      showToast("Vui lòng chọn ít nhất 1 nền tảng");
+      return;
+    }
+    const shootDate = document.getElementById("socShootDate").value;
+    const shootTime = document.getElementById("socShootTime").value;
+    const postDate = document.getElementById("socPostDate").value;
+    const postTime = document.getElementById("socPostTime").value;
+    const assignee = document.getElementById("socAssignee").value;
+    const status = document.getElementById("socStatus").value;
+    const script = document.getElementById("socScript").value.trim();
+    const editId = document.getElementById("socEditId").value;
+
+    if (editId) {
+      const post = state.socialPosts.find((p) => p.id === editId);
+      if (post) {
+        Object.assign(post, { title, platforms, shootDate, shootTime, postDate, postTime, assignee, status, script });
+      }
+      showToast("Đã cập nhật lịch Social Media");
+    } else {
+      state.socialPosts.unshift({
+        id: `soc-${Date.now()}`,
+        title,
+        platforms,
+        shootDate,
+        shootTime,
+        postDate,
+        postTime,
+        assignee,
+        status,
+        script
+      });
+      showToast("Đã thêm lịch Social Media mới");
+    }
+    saveState();
+    resetSocialForm();
+    renderSocial();
+    renderDashboard();
+  });
+
+  const handleSocialChange = (e) => {
+    const socId = e.target.dataset.socialStatusId;
+    if (!socId) return;
+    const post = state.socialPosts.find((p) => p.id === socId);
+    if (post) {
+      post.status = e.target.value;
+      saveState();
+      renderSocial();
+      renderDashboard();
+      showToast(`Đã cập nhật trạng thái: ${post.status}`);
+    }
+  };
+
+  const handleSocialClick = (e) => {
+    const editId = e.target.dataset.editSocial;
+    if (editId) {
+      const post = state.socialPosts.find((p) => p.id === editId);
+      if (post) {
+        document.getElementById("socEditId").value = post.id;
+        document.getElementById("socTitle").value = post.title;
+        document.querySelectorAll('input[name="socPlatform"]').forEach((cb) => {
+          cb.checked = (post.platforms || []).includes(cb.value);
+        });
+        document.getElementById("socShootDate").value = post.shootDate || "";
+        document.getElementById("socShootTime").value = post.shootTime || "10:00";
+        document.getElementById("socPostDate").value = post.postDate || "";
+        document.getElementById("socPostTime").value = post.postTime || "19:30";
+        document.getElementById("socAssignee").value = post.assignee || "Double 2T";
+        document.getElementById("socStatus").value = post.status || "Lên ý tưởng";
+        document.getElementById("socScript").value = post.script || "";
+        document.getElementById("socialFormTitle").textContent = `Chỉnh sửa: ${post.title}`;
+        document.getElementById("btnSaveSocial").textContent = "Cập nhật nội dung";
+        document.getElementById("btnCancelSocialEdit").classList.remove("hidden");
+        document.getElementById("socTitle").focus();
+      }
+      return;
+    }
+    const delId = e.target.dataset.delSocial;
+    if (delId) {
+      state.socialPosts = state.socialPosts.filter((p) => p.id !== delId);
+      saveState();
+      renderSocial();
+      renderDashboard();
+      showToast("Đã xóa lịch Social Media");
+    }
+  };
+
+  document.getElementById("socialListView")?.addEventListener("change", handleSocialChange);
+  document.getElementById("socialListView")?.addEventListener("click", handleSocialClick);
+  document.getElementById("socCalDayDetail")?.addEventListener("change", handleSocialChange);
+
+  document.getElementById("btnSocCalPrev")?.addEventListener("click", () => {
+    if (socCalMonth === 0) { socCalMonth = 11; socCalYear--; } else socCalMonth--;
+    renderSocial();
+  });
+  document.getElementById("btnSocCalNext")?.addEventListener("click", () => {
+    if (socCalMonth === 11) { socCalMonth = 0; socCalYear++; } else socCalMonth++;
+    renderSocial();
+  });
+  document.getElementById("btnSocCalToday")?.addEventListener("click", () => {
+    const now = new Date();
+    socCalYear = now.getFullYear();
+    socCalMonth = now.getMonth();
+    socCalSelectedDate = now.toISOString().slice(0, 10);
+    renderSocial();
+  });
+  document.getElementById("socCalDaysGrid")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-soc-cal-date]");
+    if (!btn) return;
+    socCalSelectedDate = btn.dataset.socCalDate;
+    renderSocial();
   });
 
   // Forecast inline editing

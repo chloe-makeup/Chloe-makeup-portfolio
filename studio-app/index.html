@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261212i" />
+  <link rel="stylesheet" href="styles.css?v=20261212j" />
 </head>
 <body>
   <div class="app-shell">
@@ -26,7 +26,7 @@
         <button type="button" class="profile-card" id="btnOpenSync" title="Bấm để cấu hình đồng bộ Google Sheets">
           <div class="profile-avatar">CM</div>
           <div class="profile-info">
-            <span class="profile-name">Double2T</span>
+            <span class="profile-name">Double 2T</span>
             <span class="profile-status">
               <span id="syncLabel">Offline</span>
               <span class="sync-dot" id="syncDot"></span>
@@ -63,6 +63,13 @@
           <button type="button" class="tab-btn" data-tab="accounts" data-manager-only="true">
             <img src="icons/icon-tai-khoan.png" class="nav-ico nav-ico-img" alt="" />
             <span>Quản lý tài khoản</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="social">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="4"/>
+              <path d="M10 9l5 3-5 3V9z"/>
+            </svg>
+            <span>Lịch Social Media</span>
           </button>
           <button type="button" class="tab-btn" data-tab="reports" data-manager-only="true">
             <img src="icons/icon-bao-cao.png" class="nav-ico nav-ico-img" alt="" />
@@ -144,10 +151,17 @@
         <div id="dashServiceChart" class="chart-wrap"></div>
       </div>
 
+      <div class="ops-section-head">
+        <div>
+          <h2>Bảng tổng hợp đầu việc Hôm nay (<span id="dashTodayLabel"></span>)</h2>
+          <p class="muted">Lịch hẹn khách hàng, công việc vận hành &amp; lịch Social Media trong ngày</p>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Lịch hẹn trong ngày (<span id="dashTodayLabel"></span>)</h2>
+            <h2>1. Lịch hẹn khách hàng hôm nay</h2>
           </div>
           <span class="badge" id="dashTodayCount">0 lịch hẹn</span>
         </div>
@@ -164,6 +178,30 @@
             </thead>
             <tbody id="dashTodayTableBody"></tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="ops-two-col">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2. Công việc vận hành hôm nay</h2>
+              <p class="muted">Đồng bộ từ Ghi chú công việc tại Lịch hẹn</p>
+            </div>
+            <span class="badge" id="dashTodayTaskCount">0 việc</span>
+          </div>
+          <div id="dashTodayTasksList" class="ops-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>3. Lịch Social Media hôm nay</h2>
+              <p class="muted">Các nội dung có lịch Quay / Chụp hoặc Đăng bài hôm nay</p>
+            </div>
+            <span class="badge" id="dashTodaySocialCount">0 nội dung</span>
+          </div>
+          <div id="dashTodaySocialList" class="ops-list"></div>
         </div>
       </div>
     </section>
@@ -229,7 +267,7 @@
             <input type="number" id="cfgShareYou" min="0" max="100" step="1" />
           </label>
           <label class="field">
-            <span>Tỷ lệ chia 2T (%)</span>
+            <span>Tỷ lệ chia Double 2T (%)</span>
             <input type="number" id="cfgShare2T" disabled />
           </label>
           <label class="field">
@@ -272,6 +310,7 @@
               <span class="legend-item"><i class="dot dot-fitting"></i>Thử đồ</span>
               <span class="legend-item"><i class="dot dot-teach"></i>Dạy học</span>
               <span class="legend-item"><i class="dot dot-return"></i>Thuê/Trả đồ</span>
+              <span class="legend-item"><i class="dot dot-task"></i>Công việc</span>
             </div>
           </div>
           <div class="cal-weekdays">
@@ -286,6 +325,33 @@
               <h2 id="calSelectedDateTitle">Lịch ngày ...</h2>
             </div>
             <div id="calDayEvents" class="cal-events-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 id="calTasksDateTitle">Ghi chú công việc ngày ...</h2>
+                <p class="muted">To-do vận hành trong ngày (tự đồng bộ lên Tổng quan)</p>
+              </div>
+              <span class="badge" id="calTasksCount">0 việc</span>
+            </div>
+            <form id="dailyTaskForm" class="daily-task-form">
+              <input type="hidden" id="taskEditId" />
+              <div class="daily-task-inputs">
+                <input type="text" id="taskTitle" placeholder="VD: Double 2T kiểm tra lại đường chỉ váy cưới trắng..." required />
+                <select id="taskAssignee" aria-label="Người phụ trách">
+                  <option value="Double 2T">Double 2T</option>
+                  <option value="Drama Queen">Drama Queen</option>
+                  <option value="Tất cả nhân sự">Tất cả nhân sự</option>
+                </select>
+                <select id="taskPriority" aria-label="Mức độ ưu tiên">
+                  <option value="Thường">Thường</option>
+                  <option value="Gấp">Gấp</option>
+                </select>
+                <button type="submit" class="btn btn-primary" id="btnAddDailyTask">+ Thêm việc</button>
+              </div>
+            </form>
+            <div id="calDailyTasksList" class="daily-tasks-list"></div>
           </div>
 
           <form id="calendarForm" class="card form-card">
@@ -336,7 +402,7 @@
               <label class="field">
                 <span>Nhân viên phụ trách</span>
                 <select id="calStaff">
-                  <option value="2T">2T</option>
+                  <option value="Double 2T">Double 2T</option>
                   <option value="Bạn">Bạn</option>
                   <option value="Người nhà">Người nhà</option>
                 </select>
@@ -522,7 +588,7 @@
             <span>Người ứng tiền</span>
             <select id="expPayer" required>
               <option value="Quỹ tiệm">Quỹ tiệm</option>
-              <option value="2T">2T</option>
+              <option value="Double 2T">Double 2T</option>
               <option value="Bạn">Bạn</option>
             </select>
           </label>
@@ -679,6 +745,133 @@
             </thead>
             <tbody id="accountsTableBody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: LỊCH SOCIAL MEDIA -->
+    <section id="tab-social" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Lịch Social Media</h1>
+          <p class="muted">Lên ý tưởng, lịch Quay / Chụp, lịch Đăng bài &amp; kịch bản chi tiết cho team</p>
+        </div>
+        <div class="filter-pills" id="socialViewToggle">
+          <button type="button" class="pill active" data-social-view="list">Danh sách</button>
+          <button type="button" class="pill" data-social-view="calendar">Lịch tháng</button>
+        </div>
+      </div>
+
+      <form id="socialForm" class="card form-card">
+        <div class="card-header">
+          <h2 id="socialFormTitle">Tạo lịch nội dung Social Media mới</h2>
+          <button type="button" class="btn btn-secondary hidden" id="btnCancelSocialEdit">Hủy sửa</button>
+        </div>
+        <input type="hidden" id="socEditId" />
+        <div class="form-grid">
+          <label class="field field-wide">
+            <span>Tiêu đề / Chủ đề nội dung</span>
+            <input type="text" id="socTitle" placeholder="VD: GRWM Makeup cô dâu tông Thái / Review áo dài lụa mới về" required />
+          </label>
+
+          <div class="field field-wide">
+            <span>Nền tảng phát hành (chọn một hoặc nhiều)</span>
+            <div class="platform-checks" id="socPlatformsWrap">
+              <label class="platform-pill"><input type="checkbox" name="socPlatform" value="TikTok" checked /> <span>TikTok</span></label>
+              <label class="platform-pill"><input type="checkbox" name="socPlatform" value="Facebook / Reels" /> <span>Facebook / Reels</span></label>
+              <label class="platform-pill"><input type="checkbox" name="socPlatform" value="Instagram" /> <span>Instagram</span></label>
+              <label class="platform-pill"><input type="checkbox" name="socPlatform" value="Threads / Khác" /> <span>Threads / Khác</span></label>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Ngày Quay / Chụp</span>
+            <input type="date" id="socShootDate" />
+          </label>
+          <label class="field">
+            <span>Giờ Quay / Chụp</span>
+            <input type="time" id="socShootTime" value="10:00" />
+          </label>
+
+          <label class="field">
+            <span>Ngày Đăng bài</span>
+            <input type="date" id="socPostDate" />
+          </label>
+          <label class="field">
+            <span>Giờ Đăng bài</span>
+            <input type="time" id="socPostTime" value="19:30" />
+          </label>
+
+          <label class="field">
+            <span>Người phụ trách</span>
+            <select id="socAssignee">
+              <option value="Double 2T">Double 2T</option>
+              <option value="Drama Queen">Drama Queen</option>
+              <option value="Cả team">Cả team</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Trạng thái tiến độ</span>
+            <select id="socStatus">
+              <option value="Lên ý tưởng">Lên ý tưởng</option>
+              <option value="Đã quay / Chụp">Đã quay / Chụp</option>
+              <option value="Đang edit">Đang edit</option>
+              <option value="Đã đăng bài">Đã đăng bài</option>
+            </select>
+          </label>
+
+          <label class="field field-wide">
+            <span>Cách thức quay &amp; Kịch bản / Ghi chú chi tiết</span>
+            <textarea id="socScript" rows="4" placeholder="Ghi rõ góc quay, thiết bị, ánh sáng, mẫu đồ/layout makeup cần chuẩn bị, âm thanh/trend sử dụng để Double 2T và nhân sự đọc là làm theo được ngay..."></textarea>
+          </label>
+        </div>
+        <div class="form-footer">
+          <span class="muted">Có thể nhập Lịch Quay / Chụp, Lịch Đăng bài hoặc cả 2 mốc trên cùng một ý tưởng</span>
+          <button type="submit" class="btn btn-primary" id="btnSaveSocial">Lưu lịch Social Media</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Danh sách &amp; Lịch trình nội dung</h2>
+          <div class="social-filters">
+            <select id="socFilterPlatform" aria-label="Lọc nền tảng">
+              <option value="ALL">Tất cả nền tảng</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Facebook / Reels">Facebook / Reels</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Threads / Khác">Threads / Khác</option>
+            </select>
+            <select id="socFilterStatus" aria-label="Lọc trạng thái">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="Lên ý tưởng">Lên ý tưởng</option>
+              <option value="Đã quay / Chụp">Đã quay / Chụp</option>
+              <option value="Đang edit">Đang edit</option>
+              <option value="Đã đăng bài">Đã đăng bài</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="socialListView" class="social-list-grid"></div>
+
+        <div id="socialCalendarView" class="hidden">
+          <div class="social-cal-bar">
+            <h3 id="socCalMonthTitle">Tháng 12, 2026</h3>
+            <div class="cal-nav-actions">
+              <button type="button" class="btn btn-secondary" id="btnSocCalPrev">‹ Tháng trước</button>
+              <button type="button" class="btn btn-secondary" id="btnSocCalToday">Hôm nay</button>
+              <button type="button" class="btn btn-secondary" id="btnSocCalNext">Tháng sau ›</button>
+            </div>
+          </div>
+          <div class="cal-legend" style="margin-bottom:10px;">
+            <span class="legend-item"><i class="dot dot-shoot"></i>Quay / Chụp</span>
+            <span class="legend-item"><i class="dot dot-post"></i>Đăng bài</span>
+          </div>
+          <div class="cal-weekdays">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+          </div>
+          <div class="cal-days" id="socCalDaysGrid"></div>
+          <div id="socCalDayDetail" class="social-cal-detail"></div>
         </div>
       </div>
     </section>
@@ -915,7 +1108,7 @@
         <button type="button" class="btn-icon-del" id="btnCloseSync">✕</button>
       </div>
       <p class="muted" style="margin-bottom: 12px;">
-        Dán URL Web App từ Google Apps Script để Bạn (TP.HCM) và 2T (Long An) dùng chung dữ liệu qua mạng. Để trống nếu chỉ dùng offline trên máy này.
+        Dán URL Web App từ Google Apps Script để Bạn (TP.HCM) và Double 2T (Long An) dùng chung dữ liệu qua mạng. Để trống nếu chỉ dùng offline trên máy này.
       </p>
       <label class="field">
         <span>URL Google Apps Script Web App</span>
@@ -926,7 +1119,7 @@
         <button type="button" class="btn btn-primary" id="btnSaveSync">Lưu kết nối</button>
       </div>
       <div id="shareLinkWrap" class="share-link-box hidden">
-        <span class="muted">Link gửi cho 2T (tự động kết nối sẵn):</span>
+        <span class="muted">Link gửi cho Double 2T (tự động kết nối sẵn):</span>
         <input type="text" id="shareLinkOutput" readonly />
       </div>
     </div>
@@ -972,8 +1165,18 @@
     </div>
   </div>
 
+  <div id="socialScriptModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="socModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="socModalTitle">Kịch bản &amp; Cách thức quay</h2>
+        <button type="button" class="btn-icon-del" id="btnCloseSocModal">✕</button>
+      </div>
+      <div id="socModalBody"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261212h"></script>
+  <script src="app.js?v=20261212j"></script>
 </body>
 </html>
