@@ -480,6 +480,21 @@
             <input type="text" inputmode="numeric" class="money-input" id="incDressPrice" readonly />
           </label>
 
+          <label class="field hidden" id="incAccQtyWrap">
+            <span>Số lượng phụ kiện đi kèm</span>
+            <input type="number" id="incAccQty" min="0" value="0" />
+          </label>
+
+          <label class="field hidden" id="incAccFeeWrap">
+            <span>Phí phụ kiện (đ)</span>
+            <input type="text" inputmode="numeric" class="money-input" id="incAccFee" value="0" />
+          </label>
+
+          <label class="field field-wide hidden" id="incAccNoteWrap">
+            <span>Chi tiết phụ kiện (Ghi rõ món gì)</span>
+            <input type="text" id="incAccNote" placeholder="VD: 1 đôi bông tai ngọc trai, 1 cài tóc đá, 1 mấn đỏ..." />
+          </label>
+
           <label class="field">
             <span>Giảm giá / Combo (đ)</span>
             <input type="text" inputmode="numeric" class="money-input" id="incDiscount" value="0" />
@@ -1182,6 +1197,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261213a"></script>
+  <script src="app.js?v=20261213b"></script>
 </body>
 </html>

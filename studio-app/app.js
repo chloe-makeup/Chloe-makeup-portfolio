@@ -570,6 +570,9 @@ function updateIncomeFormUI() {
   document.getElementById("incMakeupPriceWrap").classList.toggle("hidden", !hasMakeup);
   document.getElementById("incDressWrap").classList.toggle("hidden", !hasDress);
   document.getElementById("incDressPriceWrap").classList.toggle("hidden", !hasDress);
+  document.getElementById("incAccQtyWrap")?.classList.toggle("hidden", !hasDress);
+  document.getElementById("incAccFeeWrap")?.classList.toggle("hidden", !hasDress);
+  document.getElementById("incAccNoteWrap")?.classList.toggle("hidden", !hasDress);
   document.getElementById("incDepositWrap").classList.toggle("hidden", !hasDress);
   document.getElementById("incDepositStatusWrap").classList.toggle("hidden", !hasDress);
 
@@ -608,11 +611,12 @@ function updateIncomeLiveTotal() {
   const type = document.getElementById("incType").value;
   const makeupPrice = parseMoneyInput(document.getElementById("incMakeupPrice").value);
   const dressPrice = parseMoneyInput(document.getElementById("incDressPrice").value);
+  const accFee = parseMoneyInput(document.getElementById("incAccFee")?.value);
   const discount = parseMoneyInput(document.getElementById("incDiscount").value);
 
   let gross = 0;
-  if (type === "Combo") gross = makeupPrice + dressPrice;
-  else if (type === "Thuê đồ") gross = dressPrice;
+  if (type === "Combo") gross = makeupPrice + dressPrice + accFee;
+  else if (type === "Thuê đồ") gross = dressPrice + accFee;
   else gross = makeupPrice;
 
   const net = Math.max(0, gross - discount);
@@ -634,10 +638,14 @@ function renderIncomes() {
           </select>`
         : `<span class="muted">Không có</span>`;
 
+      const accBadge = (Number(item.accessoryQty) > 0 || item.accessoryNote)
+        ? `<div style="margin-top:4px;"><span class="badge" style="background:#FFF4DE;color:#B45309;">+${Number(item.accessoryQty) || 0} PK${item.accessoryNote ? `: ${esc(item.accessoryNote)}` : ""}</span></div>`
+        : "";
+
       return `<tr>
         <td>${esc(formatDateVN(item.date))}</td>
         <td>${esc(item.customer)}</td>
-        <td>${item.dressCode ? `<span class="badge">${esc(item.dressCode)}</span>` : "—"}</td>
+        <td>${item.dressCode ? `<span class="badge">${esc(item.dressCode)}</span>` : "—"}${accBadge}</td>
         <td>${esc(item.category)}</td>
         <td class="num">${formatVND(item.listPrice)}</td>
         <td class="num">${formatVND(item.discount)}</td>
@@ -2443,8 +2451,8 @@ function initEvents() {
 
   // Income form interactions
   document.getElementById("incType").addEventListener("change", updateIncomeFormUI);
-  ["incMakeupPrice", "incDressPrice", "incDiscount"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", updateIncomeLiveTotal);
+  ["incMakeupPrice", "incDressPrice", "incAccFee", "incDiscount"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", updateIncomeLiveTotal);
   });
 
   document.getElementById("incDressCode").addEventListener("change", (e) => {
@@ -2468,6 +2476,9 @@ function initEvents() {
     const makeupPrice = parseMoneyInput(document.getElementById("incMakeupPrice").value);
     const dressCode = document.getElementById("incDressCode").value;
     const dressPrice = parseMoneyInput(document.getElementById("incDressPrice").value);
+    const accQty = Math.max(0, Number(document.getElementById("incAccQty")?.value) || 0);
+    const accFee = parseMoneyInput(document.getElementById("incAccFee")?.value);
+    const accNote = (document.getElementById("incAccNote")?.value || "").trim();
     const discount = parseMoneyInput(document.getElementById("incDiscount").value);
     const deposit = parseMoneyInput(document.getElementById("incDeposit").value);
     const depositStatus = document.getElementById("incDepositStatus").value;
@@ -2484,6 +2495,11 @@ function initEvents() {
       showToast(`Mã ${dressCode} đang bị khóa (${dressItem.status})!`);
       return;
     }
+
+    const accSummary = (accQty > 0 || accNote)
+      ? `PK (${accQty}): ${accNote || "Đi kèm"}`
+      : "";
+    const dressRowNote = [note, accSummary].filter(Boolean).join(" • ");
 
     const nowId = Date.now();
     if (type === "Combo") {
@@ -2507,12 +2523,15 @@ function initEvents() {
           customer,
           dressCode,
           category: "Thuê đồ",
-          listPrice: dressPrice,
+          listPrice: dressPrice + accFee,
+          accessoryQty: accQty,
+          accessoryFee: accFee,
+          accessoryNote: accNote,
           discount,
           deposit,
           depositStatus,
           accountId,
-          note: note ? `${note} (Combo - Thuê đồ)` : "Combo - Thuê đồ"
+          note: dressRowNote ? `${dressRowNote} (Combo - Thuê đồ)` : "Combo - Thuê đồ"
         }
       );
     } else {
@@ -2522,12 +2541,15 @@ function initEvents() {
         customer,
         dressCode: type === "Thuê đồ" ? dressCode : "",
         category: type,
-        listPrice: type === "Thuê đồ" ? dressPrice : makeupPrice,
+        listPrice: type === "Thuê đồ" ? (dressPrice + accFee) : makeupPrice,
+        accessoryQty: type === "Thuê đồ" ? accQty : 0,
+        accessoryFee: type === "Thuê đồ" ? accFee : 0,
+        accessoryNote: type === "Thuê đồ" ? accNote : "",
         discount,
         deposit: type === "Thuê đồ" ? deposit : 0,
         depositStatus: type === "Thuê đồ" ? depositStatus : "Không có",
         accountId,
-        note
+        note: type === "Thuê đồ" ? dressRowNote : note
       });
     }
 
@@ -2540,6 +2562,9 @@ function initEvents() {
     e.target.reset();
     document.getElementById("incDate").value = date;
     document.getElementById("incMakeupPrice").value = formatMoneyInput(400000);
+    if (document.getElementById("incAccQty")) document.getElementById("incAccQty").value = 0;
+    if (document.getElementById("incAccFee")) document.getElementById("incAccFee").value = "0";
+    if (document.getElementById("incAccNote")) document.getElementById("incAccNote").value = "";
     document.getElementById("incDiscount").value = "0";
     document.getElementById("incDeposit").value = "0";
     updateIncomeFormUI();
