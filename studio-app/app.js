@@ -170,6 +170,23 @@ function formatMoneyInput(val) {
   return num.toLocaleString("en-US");
 }
 
+function normalizeSearchText(str) {
+  return String(str ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+function matchesSearch(rawQuery, fields) {
+  const q = normalizeSearchText(rawQuery);
+  if (!q) return true;
+  const haystack = normalizeSearchText(fields.filter(Boolean).join(" "));
+  return haystack.includes(q);
+}
+
 function showToast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -625,7 +642,26 @@ function updateIncomeLiveTotal() {
 
 function renderIncomes() {
   const tbody = document.getElementById("incomeTableBody");
-  const sorted = [...state.incomes].sort((a, b) => b.date.localeCompare(a.date));
+  const query = document.getElementById("incSearchInput")?.value || "";
+  const sorted = [...state.incomes]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((item) =>
+      matchesSearch(query, [
+        item.customer,
+        item.dressCode,
+        item.id,
+        item.category,
+        item.accessoryNote,
+        item.note,
+        getAccountName(inferAccountId(item)),
+        formatDateVN(item.date)
+      ])
+    );
+
+  if (sorted.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12" class="search-empty-cell">Không tìm thấy kết quả phù hợp</td></tr>`;
+    return;
+  }
 
   tbody.innerHTML = sorted
     .map((item) => {
@@ -663,7 +699,24 @@ function renderIncomes() {
 /* ---------------- EXPENSE TAB ---------------- */
 function renderExpenses() {
   const tbody = document.getElementById("expenseTableBody");
-  const sorted = [...state.expenses].sort((a, b) => b.date.localeCompare(a.date));
+  const query = document.getElementById("expSearchInput")?.value || "";
+  const sorted = [...state.expenses]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((item) =>
+      matchesSearch(query, [
+        item.desc,
+        item.payer,
+        item.category,
+        item.note,
+        getAccountName(inferAccountId(item)),
+        formatDateVN(item.date)
+      ])
+    );
+
+  if (sorted.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="8" class="search-empty-cell">Không tìm thấy kết quả phù hợp</td></tr>`;
+    return;
+  }
 
   tbody.innerHTML = sorted
     .map(
@@ -984,10 +1037,18 @@ function renderWardrobe() {
     cleaningBtn.textContent = `Đang giặt ủi (${cleaningCount})`;
   }
 
+  const wdQuery = document.getElementById("wdSearchInput")?.value || "";
   const items = state.wardrobe.filter((w) => {
     const wStatus = normalizeWardrobeStatus(w.status);
-    return wardrobeFilter === "ALL" || wStatus === wardrobeFilter;
+    const matchFilter = wardrobeFilter === "ALL" || wStatus === wardrobeFilter;
+    if (!matchFilter) return false;
+    return matchesSearch(wdQuery, [w.code, w.name, w.category, wStatus, w.status]);
   });
+
+  if (items.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="search-empty-cell">Không tìm thấy kết quả phù hợp</td></tr>`;
+    return;
+  }
 
   tbody.innerHTML = items
     .map((w) => {
@@ -3034,6 +3095,26 @@ function initEvents() {
     renderForecast();
     showToast("Đã khôi phục số dự kiến mặc định");
   });
+
+  // Real-time Search Bars (Thu, Chi, Tủ đồ)
+  const setupSearchBar = (inputId, clearId, renderFn) => {
+    const input = document.getElementById(inputId);
+    const clearBtn = document.getElementById(clearId);
+    if (!input || !clearBtn) return;
+    input.addEventListener("input", () => {
+      clearBtn.classList.toggle("hidden", !input.value.trim());
+      renderFn();
+    });
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      clearBtn.classList.add("hidden");
+      input.focus();
+      renderFn();
+    });
+  };
+  setupSearchBar("incSearchInput", "incSearchClear", renderIncomes);
+  setupSearchBar("expSearchInput", "expSearchClear", renderExpenses);
+  setupSearchBar("wdSearchInput", "wdSearchClear", renderWardrobe);
 
   // CSV Exports
   document.getElementById("btnExportIncome").addEventListener("click", () => {

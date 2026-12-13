@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261213a" />
+  <link rel="stylesheet" href="styles.css?v=20261214a" />
 </head>
 <body>
   <div class="app-shell">
@@ -537,6 +537,11 @@
       <div class="card">
         <div class="card-header">
           <h2>Danh sách Thu</h2>
+          <div class="search-bar-wrap">
+            <svg class="search-bar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="incSearchInput" class="search-bar-input" placeholder="Tìm tên khách, SĐT, mã đồ, dịch vụ, ghi chú..." autocomplete="off" />
+            <button type="button" id="incSearchClear" class="search-bar-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
+          </div>
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -626,6 +631,11 @@
       <div class="card">
         <div class="card-header">
           <h2>Danh sách Chi</h2>
+          <div class="search-bar-wrap">
+            <svg class="search-bar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="expSearchInput" class="search-bar-input" placeholder="Tìm nội dung chi, người ứng, danh mục, ghi chú..." autocomplete="off" />
+            <button type="button" id="expSearchClear" class="search-bar-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
+          </div>
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -701,6 +711,13 @@
             <button type="button" class="pill" data-filter="Sẵn sàng">Sẵn sàng</button>
             <button type="button" class="pill" data-filter="Đang cho thuê">Đang cho thuê</button>
             <button type="button" class="pill" data-filter="Đang giặt ủi" id="filterCleaningBtn">Đang giặt ủi (0)</button>
+          </div>
+        </div>
+        <div class="search-bar-row">
+          <div class="search-bar-wrap search-bar-full">
+            <svg class="search-bar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="wdSearchInput" class="search-bar-input" placeholder="Tìm tên váy/áo dài, mã đồ, loại, trạng thái (Sẵn sàng, Đang cho thuê, Đang giặt ủi)..." autocomplete="off" />
+            <button type="button" id="wdSearchClear" class="search-bar-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
           </div>
         </div>
         <div class="table-scroll">
@@ -1197,6 +1214,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261213b"></script>
+  <script src="app.js?v=20261214a"></script>
 </body>
 </html>

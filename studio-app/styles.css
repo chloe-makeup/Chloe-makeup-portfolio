@@ -1863,3 +1863,77 @@ body {
     grid-column: 1 / -1;
   }
 }
+
+/* Real-time Search Bars (Thu, Chi, Tủ đồ) */
+.search-bar-row {
+  margin-bottom: 12px;
+}
+
+.search-bar-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(360px, 100%);
+}
+
+.search-bar-wrap.search-bar-full {
+  width: 100%;
+}
+
+.search-bar-ico {
+  position: absolute;
+  left: 12px;
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+  pointer-events: none;
+}
+
+.search-bar-input {
+  width: 100%;
+  padding: 9px 34px 9px 36px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: #F9FAFB;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.search-bar-input:focus {
+  outline: none;
+  background: #FFFFFF;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(93, 95, 239, 0.14);
+}
+
+.search-bar-clear {
+  position: absolute;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: #E2E8F0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.search-bar-clear:hover {
+  background: #CBD5E1;
+  color: var(--ink);
+}
+
+.search-empty-cell {
+  text-align: center !important;
+  padding: 28px 16px !important;
+  color: var(--muted);
+  font-size: 13.5px;
+}
