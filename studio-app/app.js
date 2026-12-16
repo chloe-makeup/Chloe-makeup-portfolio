@@ -76,11 +76,26 @@ const DEFAULT_STATE = {
       { id: "o4", name: "Điện, nước, internet", qty: 1, unitPrice: 800000 },
       { id: "o5", name: "Chi phí phát sinh hằng tháng", qty: 1, unitPrice: 2000000 }
     ]
-  }
+  },
+  makeupPrices: [
+    { id: "pl-1", group: "MAKEUP BRIDAL", name: "Makeup dâu tại nhà", price: 2200000, note: "Tặng kèm Lens + hỗ trợ phụ kiện", active: true },
+    { id: "pl-2", group: "MAKEUP BRIDAL", name: "Makeup dâu tại tiệm", price: 1800000, note: "Tặng kèm Lens + hỗ trợ phụ kiện", active: true },
+    { id: "pl-3", group: "MAKEUP BRIDAL", name: "Makeup test cô dâu", price: 1000000, note: "", active: true },
+    { id: "pl-4", group: "MAKEUP BRIDAL", name: "Makeup dặm ngõ", price: 1000000, note: "Tặng kèm Lens", active: true },
+    { id: "pl-5", group: "MAKEUP BRIDAL", name: "Makeup chú rể", price: 500000, note: "", active: true },
+    { id: "pl-6", group: "MAKEUP BRIDAL", name: "Makeup bà sui", price: 600000, note: "", active: true },
+    { id: "pl-7", group: "MAKEUP BRIDAL", name: "Take care cô dâu", price: 500000, note: "", active: true },
+    { id: "pl-8", group: "MAKEUP EVENT", name: "Makeup nhẹ nhàng", price: 350000, note: "", active: true },
+    { id: "pl-9", group: "MAKEUP EVENT", name: "Makeup kỷ yếu", price: 450000, note: "", active: true },
+    { id: "pl-10", group: "MAKEUP EVENT", name: "Makeup event", price: 800000, note: "Tặng kèm Lens", active: true },
+    { id: "pl-11", group: "KHOÁ DẠY MAKEUP CÁ NHÂN", name: "Khoá cá nhân (5 buổi)", price: 1590000, note: "Bốc thăm tặng mỹ phẩm", active: true },
+    { id: "pl-12", group: "KHOÁ DẠY MAKEUP CÁ NHÂN", name: "Khoá cá nhân nâng cao (8 buổi)", price: 2490000, note: "Tặng kèm 1 bộ cọ", active: true }
+  ]
 };
 
 let state = loadState();
 let wardrobeFilter = "ALL";
+let selectedIncServices = [];
 
 function loadState() {
   try {
@@ -92,6 +107,9 @@ function loadState() {
       ...parsed,
       dailyTasks: Array.isArray(parsed.dailyTasks) ? parsed.dailyTasks : [],
       socialPosts: Array.isArray(parsed.socialPosts) ? parsed.socialPosts : [],
+      makeupPrices: Array.isArray(parsed.makeupPrices) && parsed.makeupPrices.length
+        ? parsed.makeupPrices
+        : structuredClone(DEFAULT_STATE.makeupPrices),
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
       forecast: { ...DEFAULT_STATE.forecast, ...(parsed.forecast || {}) }
     };
@@ -584,6 +602,7 @@ function updateIncomeFormUI() {
   const hasMakeup = type === "Makeup" || type === "Dạy học" || type === "Phụ kiện/Khác" || type === "Combo";
   const hasDress = type === "Thuê đồ" || type === "Combo";
 
+  document.getElementById("incServicePickerWrap")?.classList.toggle("hidden", !hasMakeup);
   document.getElementById("incMakeupPriceWrap").classList.toggle("hidden", !hasMakeup);
   document.getElementById("incDressWrap").classList.toggle("hidden", !hasDress);
   document.getElementById("incDressPriceWrap").classList.toggle("hidden", !hasDress);
@@ -594,14 +613,106 @@ function updateIncomeFormUI() {
   document.getElementById("incDepositStatusWrap").classList.toggle("hidden", !hasDress);
 
   document.getElementById("incMakeupPriceLabel").textContent =
-    type === "Combo" ? "Giá Makeup trong Combo (đ)" : "Giá dịch vụ (đ)";
+    type === "Combo" ? "Giá Makeup trong Combo (đ)" : "Số tiền thu dịch vụ (đ)";
 
   if (type === "Combo" && parseMoneyInput(document.getElementById("incDiscount").value) === 0) {
     document.getElementById("incDiscount").value = formatMoneyInput(50000);
   }
 
+  renderIncServicePicker();
   populateAvailableDressOptions();
   updateIncomeLiveTotal();
+}
+
+function renderIncServicePicker() {
+  const chipsEl = document.getElementById("incServiceChips");
+  const dropdownEl = document.getElementById("incServiceDropdown");
+  const searchEl = document.getElementById("incServiceSearch");
+  if (!chipsEl || !dropdownEl) return;
+
+  const activeItems = (state.makeupPrices || []).filter((p) => p.active !== false);
+  const query = searchEl?.value || "";
+
+  chipsEl.innerHTML = selectedIncServices
+    .map((id) => state.makeupPrices.find((p) => p.id === id))
+    .filter(Boolean)
+    .map((p) => `<span class="dress-chip">${esc(p.name)} (${formatVND(p.price)}) <button type="button" data-remove-inc-service="${esc(p.id)}" title="Bỏ chọn">✕</button></span>`)
+    .join("");
+
+  const filtered = activeItems.filter((p) => matchesSearch(query, [p.name, p.group, p.note]));
+
+  dropdownEl.innerHTML = filtered.map((p) => {
+    const isSel = selectedIncServices.includes(p.id);
+    return `<button type="button" class="dress-option ${isSel ? "is-selected" : ""}" data-pick-inc-service="${esc(p.id)}">
+      <span class="dress-opt-left">
+        <span>
+          <div class="dress-opt-title">${esc(p.name)}</div>
+          <div class="dress-opt-sub">${esc(p.group)}${p.note ? ` • ${esc(p.note)}` : ""}</div>
+        </span>
+      </span>
+      <span class="badge">${formatVND(p.price)}</span>
+    </button>`;
+  }).join("") || `<div class="muted" style="padding:8px;">Không tìm thấy gói dịch vụ phù hợp</div>`;
+}
+
+function applySelectedServicesToIncomeForm() {
+  const pkgs = selectedIncServices
+    .map((id) => state.makeupPrices.find((p) => p.id === id))
+    .filter(Boolean);
+  if (pkgs.length > 0) {
+    const total = pkgs.reduce((s, p) => s + (Number(p.price) || 0), 0);
+    document.getElementById("incMakeupPrice").value = formatMoneyInput(total);
+    const desc = pkgs
+      .map((p) => (p.note ? `${p.name} (${p.note})` : p.name))
+      .join(" + ");
+    document.getElementById("incNote").value = desc;
+  } else {
+    document.getElementById("incMakeupPrice").value = "0";
+    document.getElementById("incNote").value = "";
+  }
+  updateIncomeLiveTotal();
+}
+
+/* ---------------- BẢNG GIÁ MAKEUP TAB ---------------- */
+function renderPriceList() {
+  const container = document.getElementById("priceListGroups");
+  if (!container) return;
+
+  const defaultGroups = ["MAKEUP BRIDAL", "MAKEUP EVENT", "KHOÁ DẠY MAKEUP CÁ NHÂN"];
+  const allGroups = [...defaultGroups];
+  (state.makeupPrices || []).forEach((p) => {
+    if (p.group && !allGroups.includes(p.group)) allGroups.push(p.group);
+  });
+
+  container.innerHTML = allGroups.map((grp) => {
+    const rows = (state.makeupPrices || []).filter((p) => p.group === grp);
+    const rowsHtml = rows.length
+      ? rows.map((p) => {
+          const isOn = p.active !== false;
+          return `<div class="pricelist-row ${isOn ? "" : "is-hidden-pkg"}">
+            <div class="pricelist-row-main">
+              <div class="pricelist-row-name">${esc(p.name)}</div>
+              ${p.note ? `<div class="pricelist-row-note">(${esc(p.note)})</div>` : ""}
+            </div>
+            <div class="pricelist-row-right">
+              <span class="pricelist-price-tag">${formatVND(p.price)}</span>
+              <button type="button" class="btn-pl-quick-bill" data-pl-bill="${esc(p.id)}" ${isOn ? "" : "disabled"}>Tạo phiếu thu</button>
+              <button type="button" class="pl-toggle-pill ${isOn ? "is-on" : "is-off"}" data-pl-toggle="${esc(p.id)}">${isOn ? "Đang mở" : "Tạm ẩn"}</button>
+              <button type="button" class="btn-pl-ghost" data-pl-edit="${esc(p.id)}">Sửa</button>
+              <button type="button" class="btn-pl-ghost" data-pl-del="${esc(p.id)}">Xóa</button>
+            </div>
+          </div>`;
+        }).join("")
+      : `<p class="muted" style="padding:8px 0;">Chưa có gói dịch vụ nào trong nhóm này.</p>`;
+
+    return `<div class="pricelist-card">
+      <div class="pricelist-card-head">
+        <h2 class="pricelist-group-title">${esc(grp)}</h2>
+        <span class="badge">${rows.filter((r) => r.active !== false).length}/${rows.length} đang mở</span>
+      </div>
+      <div class="pricelist-rows">${rowsHtml}</div>
+    </div>`;
+  }).join("");
 }
 
 function populateAvailableDressOptions() {
@@ -1706,11 +1817,18 @@ function applyRemoteData(data) {
       postTime: p.postTime ? normalizeTime(p.postTime) : ""
     }));
   }
+  if (Array.isArray(data.makeupPrices) && data.makeupPrices.length) {
+    state.makeupPrices = data.makeupPrices;
+  }
 }
 
 async function syncFromSheets() {
   const url = getApiUrl();
   if (!url) return;
+  if (url.includes("docs.google.com/spreadsheets")) {
+    showToast("Lỗi: Bạn đang dán link Google Sheet! Cần dán link Web App (script.google.com/macros/s/.../exec)");
+    return;
+  }
   updateSyncUI(true);
   try {
     const res = await fetch(url);
@@ -1721,11 +1839,11 @@ async function syncFromSheets() {
       renderAll();
       showToast("Đã đồng bộ dữ liệu từ Google Sheets");
     } else {
-      showToast("Sheets trả về lỗi — đang dùng dữ liệu tạm");
+      showToast(`Sheets trả về lỗi: ${data?.error || "không xác định"}`);
     }
   } catch (err) {
     console.error("Sync error:", err);
-    showToast("Không tải được từ Sheets — đang dùng dữ liệu tạm");
+    showToast("Không tải được từ Sheets — kiểm tra lại URL Web App & quyền 'Bất kỳ ai'");
   } finally {
     updateSyncUI(false);
   }
@@ -1733,7 +1851,11 @@ async function syncFromSheets() {
 
 async function postToSheets(payload) {
   const url = getApiUrl();
-  if (!url) return;
+  if (!url) return false;
+  if (url.includes("docs.google.com/spreadsheets")) {
+    showToast("Lỗi: Bạn đang dán link Google Sheet! Cần dán link Web App (script.google.com/macros/s/.../exec)");
+    return false;
+  }
   updateSyncUI(true);
   try {
     const res = await fetch(url, {
@@ -1746,10 +1868,14 @@ async function postToSheets(payload) {
       applyRemoteData(data);
       saveState();
       renderAll();
+      return true;
     }
+    showToast(`Lỗi từ Google Sheets: ${data?.error || "không xác định"}`);
+    return false;
   } catch (err) {
     console.error("Post sync error:", err);
     showToast("Lỗi đồng bộ lên Sheets (đã lưu tạm trên máy)");
+    return false;
   } finally {
     updateSyncUI(false);
   }
@@ -2099,7 +2225,9 @@ function renderAll() {
   renderOverview();
   renderCalendar();
   renderIncomes();
+  renderIncServicePicker();
   renderExpenses();
+  renderPriceList();
   renderWardrobe();
   populateAvailableDressOptions();
   renderAccounts();
@@ -2498,16 +2626,21 @@ function initEvents() {
     localStorage.setItem(API_URL_KEY, url);
     saveState();
     document.getElementById("syncModal").classList.add("hidden");
-    await postToSheets({
+    const ok = await postToSheets({
       action: "syncAllFromClient",
       settings: state.settings,
       accounts: state.accounts,
+      wardrobe: state.wardrobe,
+      incomes: state.incomes,
+      expenses: state.expenses,
       dailyTasks: state.dailyTasks,
       socialPosts: state.socialPosts,
-      appointments: state.appointments,
-      wardrobe: state.wardrobe
+      makeupPrices: state.makeupPrices,
+      appointments: state.appointments
     });
-    showToast("Đã đẩy toàn bộ dữ liệu từ máy lên Google Sheets");
+    if (ok) {
+      showToast("Đã đẩy toàn bộ dữ liệu từ máy lên Google Sheets");
+    }
   });
 
   // Income form interactions
@@ -2619,6 +2752,7 @@ function initEvents() {
     }
 
     const newEntries = state.incomes.slice(type === "Combo" ? -2 : -1);
+    selectedIncServices = [];
     saveState();
     e.target.reset();
     document.getElementById("incDate").value = date;
@@ -3094,6 +3228,149 @@ function initEvents() {
     saveState();
     renderForecast();
     showToast("Đã khôi phục số dự kiến mặc định");
+  });
+
+  // Income Service Picker (from Bảng giá Makeup)
+  const incSvcSearch = document.getElementById("incServiceSearch");
+  const incSvcDropdown = document.getElementById("incServiceDropdown");
+  const incSvcPicker = document.getElementById("incServicePicker");
+  if (incSvcSearch && incSvcDropdown && incSvcPicker) {
+    incSvcSearch.addEventListener("focus", () => {
+      renderIncServicePicker();
+      incSvcDropdown.classList.remove("hidden");
+    });
+    incSvcSearch.addEventListener("input", () => {
+      renderIncServicePicker();
+      incSvcDropdown.classList.remove("hidden");
+    });
+    incSvcPicker.addEventListener("click", (e) => {
+      const remBtn = e.target.closest("[data-remove-inc-service]");
+      if (remBtn) {
+        const id = remBtn.dataset.removeIncService;
+        selectedIncServices = selectedIncServices.filter((x) => x !== id);
+        renderIncServicePicker();
+        applySelectedServicesToIncomeForm();
+        return;
+      }
+      const optBtn = e.target.closest("[data-pick-inc-service]");
+      if (optBtn) {
+        const id = optBtn.dataset.pickIncService;
+        if (selectedIncServices.includes(id)) {
+          selectedIncServices = selectedIncServices.filter((x) => x !== id);
+        } else {
+          selectedIncServices.push(id);
+        }
+        incSvcSearch.value = "";
+        renderIncServicePicker();
+        applySelectedServicesToIncomeForm();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (!incSvcPicker.contains(e.target)) {
+        incSvcDropdown.classList.add("hidden");
+      }
+    });
+  }
+
+  // Bảng giá Makeup CRUD + Quick Bill
+  const resetPriceForm = () => {
+    document.getElementById("priceForm")?.reset();
+    document.getElementById("plEditId").value = "";
+    document.getElementById("priceFormTitle").textContent = "Thêm / Cập nhật gói dịch vụ";
+    document.getElementById("btnSavePrice").textContent = "Lưu gói dịch vụ";
+    document.getElementById("btnCancelPriceEdit").classList.add("hidden");
+  };
+
+  document.getElementById("btnCancelPriceEdit")?.addEventListener("click", resetPriceForm);
+
+  document.getElementById("priceForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("plEditId").value;
+    const group = document.getElementById("plGroup").value;
+    const name = document.getElementById("plName").value.trim();
+    const price = parseMoneyInput(document.getElementById("plPrice").value);
+    const active = document.getElementById("plActive").value === "true";
+    const note = document.getElementById("plNote").value.trim();
+    if (!name) return;
+
+    let savedPkg = null;
+    if (editId) {
+      const pkg = state.makeupPrices.find((p) => p.id === editId);
+      if (pkg) {
+        Object.assign(pkg, { group, name, price, active, note });
+        savedPkg = pkg;
+      }
+      showToast(`Đã cập nhật gói "${name}"`);
+    } else {
+      savedPkg = { id: `pl-${Date.now()}`, group, name, price, active, note };
+      state.makeupPrices.push(savedPkg);
+      showToast(`Đã thêm gói "${name}"`);
+    }
+    saveState();
+    resetPriceForm();
+    renderPriceList();
+    renderIncServicePicker();
+    if (savedPkg) postToSheets({ action: "saveMakeupPrice", item: savedPkg });
+  });
+
+  document.getElementById("priceListGroups")?.addEventListener("click", (e) => {
+    const billId = e.target.dataset.plBill;
+    if (billId) {
+      const pkg = state.makeupPrices.find((p) => p.id === billId);
+      if (!pkg) return;
+      switchTab("income");
+      document.getElementById("incType").value = pkg.group === "KHOÁ DẠY MAKEUP CÁ NHÂN" ? "Dạy học" : "Makeup";
+      updateIncomeFormUI();
+      selectedIncServices = [pkg.id];
+      renderIncServicePicker();
+      applySelectedServicesToIncomeForm();
+      document.getElementById("incCustomer")?.focus();
+      showToast(`Đã chọn "${pkg.name}" — vui lòng nhập tên khách để lưu`);
+      return;
+    }
+
+    const toggleId = e.target.dataset.plToggle;
+    if (toggleId) {
+      const pkg = state.makeupPrices.find((p) => p.id === toggleId);
+      if (pkg) {
+        pkg.active = pkg.active === false;
+        saveState();
+        renderPriceList();
+        renderIncServicePicker();
+        postToSheets({ action: "saveMakeupPrice", item: pkg });
+        showToast(pkg.active ? `Đã bật "${pkg.name}"` : `Đã tạm ẩn "${pkg.name}"`);
+      }
+      return;
+    }
+
+    const editId = e.target.dataset.plEdit;
+    if (editId) {
+      const pkg = state.makeupPrices.find((p) => p.id === editId);
+      if (pkg) {
+        document.getElementById("plEditId").value = pkg.id;
+        document.getElementById("plGroup").value = pkg.group;
+        document.getElementById("plName").value = pkg.name;
+        document.getElementById("plPrice").value = formatMoneyInput(pkg.price);
+        document.getElementById("plActive").value = pkg.active === false ? "false" : "true";
+        document.getElementById("plNote").value = pkg.note || "";
+        document.getElementById("priceFormTitle").textContent = `Chỉnh sửa: ${pkg.name}`;
+        document.getElementById("btnSavePrice").textContent = "Cập nhật gói dịch vụ";
+        document.getElementById("btnCancelPriceEdit").classList.remove("hidden");
+        document.getElementById("plName").focus();
+      }
+      return;
+    }
+
+    const delId = e.target.dataset.delPl || e.target.dataset.plDel;
+    if (delId) {
+      state.makeupPrices = state.makeupPrices.filter((p) => p.id !== delId);
+      selectedIncServices = selectedIncServices.filter((id) => id !== delId);
+      saveState();
+      renderPriceList();
+      renderIncServicePicker();
+      postToSheets({ action: "deleteMakeupPrice", id: delId });
+      showToast("Đã xóa gói dịch vụ");
+    }
   });
 
   // Real-time Search Bars (Thu, Chi, Tủ đồ)

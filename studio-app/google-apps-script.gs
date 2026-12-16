@@ -12,7 +12,8 @@ const SHEETS = {
   CALENDAR: "LỊCH HẸN",
   ACCOUNTS: "TÀI KHOẢN",
   DAILY_TASKS: "CÔNG VIỆC NGÀY",
-  SOCIAL: "SOCIAL MEDIA"
+  SOCIAL: "SOCIAL MEDIA",
+  PRICELIST: "BẢNG GIÁ MAKEUP"
 };
 
 function doGet() {
@@ -60,6 +61,10 @@ function doPost(e) {
       handleUpsertSocialPost(ss, payload.item);
     } else if (action === "deleteSocialPost") {
       handleDeleteByIdColA(ss, SHEETS.SOCIAL, payload.id);
+    } else if (action === "saveMakeupPrice") {
+      handleUpsertMakeupPrice(ss, payload.item);
+    } else if (action === "deleteMakeupPrice") {
+      handleDeleteByIdColA(ss, SHEETS.PRICELIST, payload.id);
     } else if (action === "syncAllFromClient") {
       handleSyncAllFromClient(ss, payload);
     }
@@ -80,7 +85,8 @@ function readAllData(ss) {
     appointments: readAppointments(ss),
     accounts: readAccounts(ss),
     dailyTasks: readDailyTasks(ss),
-    socialPosts: readSocialPosts(ss)
+    socialPosts: readSocialPosts(ss),
+    makeupPrices: readMakeupPrices(ss)
   };
 }
 
@@ -296,7 +302,9 @@ function readSocialPosts(ss) {
 }
 
 function handleAddIncome(ss, payload) {
-  const sh = ss.getSheetByName(SHEETS.INCOME);
+  const sh = getOrCreateSheet(ss, SHEETS.INCOME, [
+    "Ngày", "Khách hàng / SĐT", "Mã đồ", "Phân loại", "Giá niêm yết", "Giảm giá", "Thực thu", "Tiền cọc", "Trạng thái cọc", "Ghi chú", "ID Tài khoản"
+  ]);
   const items = payload.items || [];
   items.forEach((item) => {
     const row = getNextRowInColA(sh);
@@ -332,7 +340,9 @@ function handleDeleteRowById(ss, sheetName, rowIndex) {
 }
 
 function handleAddExpense(ss, item) {
-  const sh = ss.getSheetByName(SHEETS.EXPENSE);
+  const sh = getOrCreateSheet(ss, SHEETS.EXPENSE, [
+    "Ngày", "Nội dung chi", "Phân loại", "Người chi", "Số tiền", "Ghi chú", "ID Tài khoản"
+  ]);
   const row = getNextRowInColA(sh);
   sh.getRange(row, 1, 1, 7).setValues([[
     item.date,
@@ -346,7 +356,9 @@ function handleAddExpense(ss, item) {
 }
 
 function handleAddWardrobe(ss, item) {
-  const sh = ss.getSheetByName(SHEETS.WARDROBE);
+  const sh = getOrCreateSheet(ss, SHEETS.WARDROBE, [
+    "Mã đồ", "Tên mẫu", "Phân loại", "Giá vốn", "Giá thuê", "Số lần thuê", "Tổng doanh thu", "Trạng thái", "Mã sẵn sàng", "Ngày thuê gần nhất", "Ngày dự kiến trả/giặt"
+  ]);
   const row = getNextRowInColA(sh);
   sh.getRange(row, 1, 1, 11).setValues([[
     item.code,
@@ -363,8 +375,34 @@ function handleAddWardrobe(ss, item) {
   ]]);
 }
 
+function handleUpsertWardrobe(ss, item) {
+  if (!item || !item.code) return;
+  const sh = getOrCreateSheet(ss, SHEETS.WARDROBE, [
+    "Mã đồ", "Tên mẫu", "Phân loại", "Giá vốn", "Giá thuê", "Số lần thuê", "Tổng doanh thu", "Trạng thái", "Mã sẵn sàng", "Ngày thuê gần nhất", "Ngày dự kiến trả/giặt"
+  ]);
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow >= 2) {
+    const codes = sh.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < codes.length; i++) {
+      if (String(codes[i][0]).trim() === String(item.code).trim()) {
+        const r = i + 2;
+        sh.getRange(r, 2, 1, 4).setValues([[
+          item.name || "",
+          item.category || "Váy thường",
+          Number(item.cost) || 0,
+          Number(item.price) || 0
+        ]]);
+        sh.getRange(r, 8).setValue(item.status || "Sẵn sàng");
+        return;
+      }
+    }
+  }
+  handleAddWardrobe(ss, item);
+}
+
 function handleUpdateWardrobeStatus(ss, code, status) {
   const sh = ss.getSheetByName(SHEETS.WARDROBE);
+  if (!sh) return;
   const lastRow = getNextRowInColA(sh) - 1;
   if (lastRow < 2) return;
   const codes = sh.getRange(2, 1, lastRow - 1, 1).getValues();
@@ -488,6 +526,54 @@ function handleSyncAllFromClient(ss, payload) {
   if (Array.isArray(payload.accounts)) {
     payload.accounts.forEach((acc) => handleUpsertAccount(ss, acc));
   }
+  if (Array.isArray(payload.wardrobe)) {
+    payload.wardrobe.forEach((w) => handleUpsertWardrobe(ss, w));
+  }
+  if (Array.isArray(payload.incomes)) {
+    const incSh = getOrCreateSheet(ss, SHEETS.INCOME, [
+      "Ngày", "Khách hàng / SĐT", "Mã đồ", "Phân loại", "Giá niêm yết", "Giảm giá", "Thực thu", "Tiền cọc", "Trạng thái cọc", "Ghi chú", "ID Tài khoản"
+    ]);
+    const lastInc = incSh.getLastRow();
+    if (lastInc >= 2) incSh.getRange(2, 1, lastInc - 1, 11).clearContent();
+    if (payload.incomes.length > 0) {
+      const rows = payload.incomes.map((item, idx) => {
+        const row = idx + 2;
+        return [
+          item.date || "",
+          item.customer || "",
+          item.dressCode || "",
+          item.category || "Makeup",
+          Number(item.listPrice) || 0,
+          Number(item.discount) || 0,
+          `=IF(E${row}="","",E${row}-F${row})`,
+          Number(item.deposit) || 0,
+          item.depositStatus || "Không có",
+          item.note || "",
+          item.accountId || ""
+        ];
+      });
+      incSh.getRange(2, 1, rows.length, 11).setValues(rows);
+    }
+  }
+  if (Array.isArray(payload.expenses)) {
+    const expSh = getOrCreateSheet(ss, SHEETS.EXPENSE, [
+      "Ngày", "Nội dung chi", "Phân loại", "Người chi", "Số tiền", "Ghi chú", "ID Tài khoản"
+    ]);
+    const lastExp = expSh.getLastRow();
+    if (lastExp >= 2) expSh.getRange(2, 1, lastExp - 1, 7).clearContent();
+    if (payload.expenses.length > 0) {
+      const rows = payload.expenses.map((item) => [
+        item.date || "",
+        item.desc || "",
+        item.category || "Khác",
+        item.payer || "Quỹ tiệm",
+        Number(item.amount) || 0,
+        item.note || "",
+        item.accountId || ""
+      ]);
+      expSh.getRange(2, 1, rows.length, 7).setValues(rows);
+    }
+  }
   if (Array.isArray(payload.dailyTasks)) {
     payload.dailyTasks.forEach((t) => handleUpsertDailyTask(ss, t));
   }
@@ -497,7 +583,40 @@ function handleSyncAllFromClient(ss, payload) {
   if (Array.isArray(payload.appointments)) {
     payload.appointments.forEach((a) => handleAddAppointment(ss, a));
   }
-  if (Array.isArray(payload.wardrobe)) {
-    payload.wardrobe.forEach((w) => handleUpdateWardrobeStatus(ss, w.code, w.status));
+  if (Array.isArray(payload.makeupPrices)) {
+    payload.makeupPrices.forEach((p) => handleUpsertMakeupPrice(ss, p));
   }
+}
+
+function readMakeupPrices(ss) {
+  const sh = ss.getSheetByName(SHEETS.PRICELIST);
+  if (!sh) return [];
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow < 2) return [];
+  const rows = sh.getRange(2, 1, lastRow - 1, 6).getValues();
+  return rows
+    .filter((r) => String(r[0]).trim() !== "")
+    .map((r) => ({
+      id: String(r[0]).trim(),
+      group: String(r[1] || "MAKEUP BRIDAL"),
+      name: String(r[2] || ""),
+      price: Number(r[3]) || 0,
+      note: String(r[4] || ""),
+      active: r[5] === "" ? true : (r[5] === true || String(r[5]).toUpperCase() === "TRUE")
+    }));
+}
+
+function handleUpsertMakeupPrice(ss, item) {
+  if (!item || !item.id) return;
+  const sh = getOrCreateSheet(ss, SHEETS.PRICELIST, [
+    "ID", "Nhóm dịch vụ", "Tên dịch vụ", "Giá niêm yết", "Ghi chú", "Đang mở"
+  ]);
+  upsertRowById(sh, item.id, [
+    item.id,
+    item.group || "MAKEUP BRIDAL",
+    item.name || "",
+    Number(item.price) || 0,
+    item.note || "",
+    item.active !== false
+  ]);
 }

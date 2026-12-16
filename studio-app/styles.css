@@ -1937,3 +1937,271 @@ body {
   color: var(--muted);
   font-size: 13.5px;
 }
+
+/* Bảng giá Makeup — Minimalist Monochrome (Black / Gray / White + Playfair Display) */
+.pricelist-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pricelist-hero {
+  background: #111111;
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 26px 28px;
+  border: 1px solid #27272A;
+  box-shadow: 0 10px 28px rgba(17, 17, 17, 0.12);
+}
+
+.pricelist-brand-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #A1A1AA;
+  margin-bottom: 6px;
+}
+
+.pricelist-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+
+.pricelist-sub {
+  font-size: 13.5px;
+  color: #D4D4D8;
+  margin: 0;
+}
+
+.pricelist-card {
+  background: #FFFFFF;
+  border: 1px solid #E4E4E7;
+  border-radius: 20px;
+  padding: 20px 24px;
+  box-shadow: 0 4px 20px rgba(24, 24, 27, 0.04);
+}
+
+.pricelist-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1.5px solid #18181B;
+}
+
+.pricelist-card-head h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #111111;
+  margin: 0;
+}
+
+.pricelist-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pricelist-group-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: #111111;
+  letter-spacing: 0.04em;
+}
+
+.pricelist-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.pricelist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 10px;
+  border-bottom: 1px solid #F4F4F5;
+  transition: background 0.15s ease;
+}
+
+.pricelist-row:last-child {
+  border-bottom: none;
+}
+
+.pricelist-row:hover {
+  background: #FAFAFA;
+}
+
+.pricelist-row.is-hidden-pkg {
+  opacity: 0.52;
+}
+
+.pricelist-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.pricelist-row-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #18181B;
+}
+
+.pricelist-row-note {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: #52525B;
+}
+
+.pricelist-row-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.pricelist-price-tag {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111111;
+  background: #F4F4F5;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.btn-pl-dark {
+  background: #111111;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.18s ease, transform 0.12s ease;
+  white-space: nowrap;
+}
+
+.btn-pl-dark:hover {
+  background: #27272A;
+}
+
+.btn-pl-dark:active {
+  transform: scale(0.97);
+}
+
+.btn-pl-quick-bill {
+  background: #18181B;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.btn-pl-quick-bill:hover {
+  background: #3F3F46;
+}
+
+.btn-pl-quick-bill:disabled {
+  background: #E4E4E7;
+  color: #A1A1AA;
+  cursor: not-allowed;
+}
+
+.btn-pl-ghost {
+  background: #FFFFFF;
+  color: #3F3F46;
+  border: 1px solid #D4D4D8;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.btn-pl-ghost:hover {
+  background: #F4F4F5;
+  color: #111111;
+}
+
+.pl-toggle-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border: 1px solid #D4D4D8;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.pl-toggle-pill.is-on {
+  background: #18181B;
+  color: #FFFFFF;
+  border-color: #18181B;
+}
+
+.pl-toggle-pill.is-off {
+  background: #F4F4F5;
+  color: #71717A;
+  border-color: #E4E4E7;
+}
+
+.pricelist-note-box {
+  background: #FAFAFA;
+  border: 1px solid #E4E4E7;
+  border-radius: 16px;
+  padding: 16px 22px;
+  color: #27272A;
+}
+
+.pricelist-note-title {
+  font-family: "Playfair Display", Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 6px;
+  color: #111111;
+}
+
+.pricelist-note-box ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #3F3F46;
+}
+
+@media (max-width: 720px) {
+  .pricelist-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pricelist-row-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}

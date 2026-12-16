@@ -6,8 +6,8 @@
   <title>Chloe Makeup / Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261214a" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261216a" />
 </head>
 <body>
   <div class="app-shell">
@@ -55,6 +55,14 @@
           <button type="button" class="tab-btn" data-tab="expense">
             <img src="icons/icon-nhat-ky-chi.png" class="nav-ico nav-ico-img" alt="" />
             <span>Nhật ký Chi</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="pricelist">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/>
+              <path d="M9 12h6M9 16h4"/>
+            </svg>
+            <span>Bảng giá Makeup</span>
           </button>
           <button type="button" class="tab-btn" data-tab="wardrobe">
             <img src="icons/icon-tu-do.png?v=20261212c" class="nav-ico nav-ico-img" alt="" />
@@ -463,8 +471,17 @@
             </select>
           </label>
 
+          <div class="field field-wide" id="incServicePickerWrap">
+            <span>Dịch vụ / Gói Makeup (chọn nhanh hoặc chọn nhiều gói)</span>
+            <div class="dress-picker" id="incServicePicker">
+              <div class="dress-chips" id="incServiceChips"></div>
+              <input type="text" id="incServiceSearch" placeholder="Tìm theo tên gói (dâu tại nhà, bà sui, kỷ yếu, khoá cá nhân...)..." autocomplete="off" />
+              <div class="dress-dropdown hidden" id="incServiceDropdown"></div>
+            </div>
+          </div>
+
           <label class="field" id="incMakeupPriceWrap">
-            <span id="incMakeupPriceLabel">Giá dịch vụ (đ)</span>
+            <span id="incMakeupPriceLabel">Số tiền thu dịch vụ (đ)</span>
             <input type="text" inputmode="numeric" class="money-input" id="incMakeupPrice" value="400,000" />
           </label>
 
@@ -653,6 +670,68 @@
             </thead>
             <tbody id="expenseTableBody"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: BẢNG GIÁ MAKEUP -->
+    <section id="tab-pricelist" class="tab-panel">
+      <div class="pricelist-shell">
+        <div class="pricelist-hero">
+          <div class="pricelist-brand-eyebrow">CHLOE MAKEUP • TIỆC &amp; CÔ DÂU &amp; DẠY CÁ NHÂN</div>
+          <h1 class="pricelist-title">Bảng giá Makeup</h1>
+          <p class="pricelist-sub">Quản lý gói dịch vụ chính thức, bật/tắt trạng thái &amp; tạo phiếu thu nhanh 1 chạm</p>
+        </div>
+
+        <form id="priceForm" class="pricelist-card pricelist-form">
+          <div class="pricelist-card-head">
+            <h2 id="priceFormTitle">Thêm / Cập nhật gói dịch vụ</h2>
+            <button type="button" class="btn-pl-ghost hidden" id="btnCancelPriceEdit">Hủy sửa</button>
+          </div>
+          <input type="hidden" id="plEditId" />
+          <div class="form-grid">
+            <label class="field">
+              <span>Nhóm dịch vụ</span>
+              <select id="plGroup" required>
+                <option value="MAKEUP BRIDAL">MAKEUP BRIDAL</option>
+                <option value="MAKEUP EVENT">MAKEUP EVENT</option>
+                <option value="KHOÁ DẠY MAKEUP CÁ NHÂN">KHOÁ DẠY MAKEUP CÁ NHÂN</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Tên dịch vụ / gói</span>
+              <input type="text" id="plName" placeholder="VD: Makeup dâu tại nhà" required />
+            </label>
+            <label class="field">
+              <span>Giá niêm yết (đ)</span>
+              <input type="text" inputmode="numeric" class="money-input" id="plPrice" placeholder="VD: 2,200,000" required />
+            </label>
+            <label class="field">
+              <span>Trạng thái</span>
+              <select id="plActive">
+                <option value="true">Đang mở</option>
+                <option value="false">Tạm ẩn</option>
+              </select>
+            </label>
+            <label class="field field-wide">
+              <span>Ghi chú tặng kèm / Mô tả</span>
+              <input type="text" id="plNote" placeholder="VD: Tặng kèm Lens + hỗ trợ phụ kiện" />
+            </label>
+          </div>
+          <div class="form-footer">
+            <span></span>
+            <button type="submit" class="btn-pl-dark" id="btnSavePrice">Lưu gói dịch vụ</button>
+          </div>
+        </form>
+
+        <div id="priceListGroups" class="pricelist-groups"></div>
+
+        <div class="pricelist-note-box">
+          <div class="pricelist-note-title">Note</div>
+          <ul>
+            <li>Giá makeup trên đã bao gồm chi phí làm tóc.</li>
+            <li>Áp dụng tại tiệm chưa bao gồm chi phí di chuyển.</li>
+          </ul>
         </div>
       </div>
     </section>
@@ -1214,6 +1293,6 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261214a"></script>
+  <script src="app.js?v=20261216a"></script>
 </body>
 </html>
