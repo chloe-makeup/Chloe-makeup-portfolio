@@ -30,8 +30,8 @@
 
       <nav class="main-nav" aria-label="Điều hướng chính">
         <a href="#hero" class="nav-link">Trang chủ</a>
-        <a href="#services" class="nav-link">Bảng giá</a>
         <a href="#gallery" class="nav-link">Bộ sưu tập</a>
+        <a href="#services" class="nav-link">Bảng giá</a>
         <a href="#commitment" class="nav-link">Cam kết</a>
         <a href="#contact" class="nav-link">Liên hệ</a>
       </nav>
@@ -56,8 +56,8 @@
     <div class="mobile-drawer" id="mobileDrawer" hidden>
       <nav class="mobile-nav" aria-label="Menu di động">
         <a href="#hero" class="mobile-nav-link">Trang chủ</a>
-        <a href="#services" class="mobile-nav-link">Bảng giá dịch vụ</a>
         <a href="#gallery" class="mobile-nav-link">Bộ sưu tập ảnh</a>
+        <a href="#services" class="mobile-nav-link">Bảng giá dịch vụ</a>
         <a href="#commitment" class="mobile-nav-link">Cam kết chất lượng</a>
         <a href="#contact" class="mobile-nav-link">Liên hệ &amp; Zalo QR</a>
       </nav>
@@ -132,357 +132,6 @@
       </div>
     </section>
 
-    <!-- Portfolio & Service Pricing Section -->
-    <section class="services-section" id="services">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Portfolio &amp; Bảng Báo Giá</span>
-          <h2 class="section-title">Bộ Sưu Tập Layout &amp; Dịch Vụ</h2>
-          <p class="section-subtitle">
-            Lựa chọn gói dịch vụ phù hợp cho ngày trọng đại, buổi tiệc sang trọng hoặc hành trình tự làm đẹp mỗi ngày. Giá niêm yết minh bạch cùng nhiều ưu đãi tặng kèm.
-          </p>
-        </div>
-
-        <!-- Category Filter Tabs -->
-        <div class="filter-bar" role="tablist" aria-label="Lọc dịch vụ trang điểm">
-          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
-            Tất cả <span class="filter-count">9</span>
-          </button>
-          <button class="filter-btn" data-filter="bridal" role="tab" aria-selected="false">
-            Makeup Cô Dâu <span class="filter-count">6</span>
-          </button>
-          <button class="filter-btn" data-filter="event" role="tab" aria-selected="false">
-            Makeup Tiệc &amp; Event <span class="filter-count">2</span>
-          </button>
-          <button class="filter-btn" data-filter="class" role="tab" aria-selected="false">
-            Dạy Makeup Cá Nhân <span class="filter-count">1</span>
-          </button>
-        </div>
-
-        <!-- Mobile Swipe Hint -->
-        <p class="mobile-swipe-hint">
-          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <path d="M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          Vuốt ngang hoặc cuộn để xem chi tiết từng layout &amp; bảng giá
-        </p>
-
-        <!-- Service & Portfolio Grid -->
-        <div class="services-grid" id="servicesGrid">
-          <!-- Cards are rendered cleanly in HTML for SEO & instant load, and filtered via JS -->
-
-          <!-- 1. Makeup Cô Dâu -->
-          <article class="service-card" data-category="bridal">
-            <div class="card-media" data-lightbox-gallery="assets/bridal-classic-1.jpg, assets/bridal-classic-1-2.jpg, assets/bridal-classic-1-3.jpg" data-lightbox-title="Makeup Cô Dâu — Layout Bridal Trong Trẻo">
-              <img src="assets/bridal-classic-1.jpg" alt="Layout Makeup Cô Dâu tự nhiên sang trọng" loading="lazy" />
-              <span class="layout-tag">Makeup Bridal</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Cô Dâu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Cô Dâu</span>
-              </div>
-              <h3 class="card-title">Makeup Cô Dâu</h3>
-              <p class="card-desc">
-                Thiết kế layout riêng theo đường nét gương mặt, lớp nền mỏng mịn bền màu suốt lễ gia tiên và tiệc tối.
-              </p>
-              <div class="card-gift">
-                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Ưu đãi: Tặng 1 lần dặm makeup</span>
-              </div>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">3.000.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Cô Dâu (3.000.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 2. Makeup Cô Dâu Tỉnh -->
-          <article class="service-card" data-category="bridal">
-            <div class="card-media" data-lightbox-src="assets/makeup-codau-tinh.jpg" data-lightbox-title="Makeup Cô Dâu Tỉnh — Layout Bridal Cao Cấp">
-              <img src="assets/makeup-codau-tinh.jpg" alt="Layout Makeup Cô Dâu Tỉnh rạng rỡ" loading="lazy" />
-              <span class="layout-tag">Makeup Bridal</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Cô Dâu Tỉnh">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Cô Dâu</span>
-              </div>
-              <h3 class="card-title">Makeup Cô Dâu Tỉnh</h3>
-              <p class="card-desc">
-                Đồng hành tận nơi tại các tỉnh lân cận, đảm bảo cô dâu luôn chỉn chu, rạng ngời trong mọi khung hình cưới.
-              </p>
-              <div class="card-gift">
-                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Ưu đãi: Bao chi phí đi lại tối đa 50km</span>
-              </div>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">3.600.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Cô Dâu Tỉnh (3.600.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 3. Makeup Dặm Ngõ -->
-          <article class="service-card" data-category="bridal">
-            <div class="card-media" data-lightbox-src="assets/makeup-damngo.jpg" data-lightbox-title="Makeup Dặm Ngõ — Layout Beauty Nhẹ Nhàng">
-              <img src="assets/makeup-damngo.jpg" alt="Layout Makeup Dặm Ngõ trong trẻo thanh lịch" loading="lazy" />
-              <span class="layout-tag">Makeup Beauty</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Dặm Ngõ">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Cô Dâu</span>
-              </div>
-              <h3 class="card-title">Makeup Dặm Ngõ</h3>
-              <p class="card-desc">
-                Phong cách ngọt ngào, tươi tắn và gần gũi với áo dài truyền thống, giữ nét duyên dáng tự nhiên trong lễ dạm ngõ.
-              </p>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">1.500.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Dặm Ngõ (1.500.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 4. Makeup Test Cô Dâu -->
-          <article class="service-card" data-category="bridal">
-            <div class="card-media" data-lightbox-src="assets/makeu-cpdau-test.jpg" data-lightbox-title="Makeup Test Cô Dâu — Layout Concept Thử Nghiệm">
-              <img src="assets/makeu-cpdau-test.jpg" alt="Layout Makeup Test Cô Dâu tinh tế" loading="lazy" />
-              <span class="layout-tag">Makeup Concept</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Test Cô Dâu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Cô Dâu</span>
-              </div>
-              <h3 class="card-title">Makeup Test Cô Dâu</h3>
-              <p class="card-desc">
-                Thử nghiệm trước tone makeup, kiểu tóc và độ bám nền phù hợp với làn da trước ngày cưới chính thức.
-              </p>
-              <div class="card-gift">
-                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Ưu đãi: Giảm 10% giá test nếu book makeup dâu</span>
-              </div>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">1.000.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Test Cô Dâu (1.000.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 5. Makeup Bà Sui -->
-          <article class="service-card" data-category="bridal">
-            <div class="card-media" data-lightbox-src="assets/basui-makeup.jpg" data-lightbox-title="Makeup Bà Sui — Layout Quý Phái Thanh Lịch">
-              <img src="assets/basui-makeup.jpg" alt="Layout Makeup Bà Sui sang trọng quý phái" loading="lazy" />
-              <span class="layout-tag">Makeup Beauty</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Bà Sui">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Cô Dâu</span>
-              </div>
-              <h3 class="card-title">Makeup Bà Sui</h3>
-              <p class="card-desc">
-                Kỹ thuật nâng cơ thị giác, che khuyết điểm tinh tế và lớp nền mềm mịn giúp mẹ cô dâu, chú rể trẻ trung, quý phái.
-              </p>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">600.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Bà Sui (600.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 6. Makeup Chú Rể -->
-          <article class="service-card" data-category="bridal">
-            <div class="card-media" data-lightbox-src="assets/groom-makeup.jpg" data-lightbox-title="Makeup Chú Rể — Tự Nhiên Chuẩn Men">
-              <img src="assets/groom-makeup.jpg" alt="Layout Makeup Chú Rể tự nhiên chỉn chu" loading="lazy" />
-              <span class="layout-tag">Makeup Groom</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Chú Rể">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Cô Dâu</span>
-              </div>
-              <h3 class="card-title">Makeup Chú Rể</h3>
-              <p class="card-desc">
-                Tạo khối nhẹ, kiềm dầu, che khuyết điểm tự nhiên và định hình chân mày nam tính, ăn ảnh dưới ánh đèn tiệc cưới.
-              </p>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">500.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Chú Rể (500.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 7. Makeup Tiệc / Kỷ Yếu -->
-          <article class="service-card" data-category="event">
-            <div class="card-media" data-lightbox-src="assets/party-beauty.jpg" data-lightbox-title="Makeup Tiệc / Kỷ Yếu — Layout Party Rạng Rỡ">
-              <img src="assets/party-beauty.jpg" alt="Layout Makeup Tiệc và Kỷ yếu trẻ trung" loading="lazy" />
-              <span class="layout-tag">Makeup Party</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Tiệc / Kỷ Yếu">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Tiệc &amp; Event</span>
-              </div>
-              <h3 class="card-title">Makeup Tiệc / Kỷ Yếu</h3>
-              <p class="card-desc">
-                Tone trang điểm trẻ trung, bắt sáng đẹp khi chụp ảnh ngoại cảnh hoặc dự tiệc cùng bạn bè, người thân.
-              </p>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">700.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Tiệc / Kỷ Yếu (700.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 8. Makeup Event -->
-          <article class="service-card" data-category="event">
-            <div class="card-media" data-lightbox-gallery="assets/party-beauty-1.jpg, assets/party-beauty-1-1.jpg" data-lightbox-title="Makeup Event — Layout Concept Ấn Tượng">
-              <img src="assets/party-beauty-1.jpg" alt="Layout Makeup Event sang trọng quyến rũ" loading="lazy" />
-              <span class="layout-tag">Makeup Concept</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Event">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Makeup Tiệc &amp; Event</span>
-              </div>
-              <h3 class="card-title">Makeup Event</h3>
-              <p class="card-desc">
-                Layout sắc nét, thời thượng phù hợp thảm đỏ, gala dinner, chụp lookbook hay sự kiện thương hiệu quan trọng.
-              </p>
-              <div class="card-gift">
-                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Ưu đãi: Tặng 1 cặp lens</span>
-              </div>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Giá niêm yết</span>
-                  <span class="price-value">1.000.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Makeup Event (1.000.000 VNĐ)">
-                  Đặt lịch
-                </button>
-              </div>
-            </div>
-          </article>
-
-          <!-- 9. Khóa Cá Nhân -->
-          <article class="service-card" data-category="class">
-            <div class="card-media" data-lightbox-src="assets/personal-class.jpg" data-lightbox-title="Khóa Dạy Makeup Cá Nhân 1:1">
-              <img src="assets/personal-class.jpg" alt="Khóa học dạy makeup cá nhân tại Chloe Makeup" loading="lazy" />
-              <span class="layout-tag">Personal Class</span>
-              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Khóa Cá Nhân">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </button>
-            </div>
-            <div class="card-body">
-              <div class="card-meta">
-                <span class="category-label">Dạy Makeup Cá Nhân</span>
-              </div>
-              <h3 class="card-title">Khóa Cá Nhân</h3>
-              <p class="card-desc">
-                Hướng dẫn 1:1 cách chọn mỹ phẩm, xử lý nền mịn đẹp và tự trang điểm đi làm, đi tiệc phù hợp gương mặt bạn.
-              </p>
-              <div class="card-gift">
-                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Ưu đãi: Tặng 1 buổi học tóc cơ bản</span>
-              </div>
-              <div class="card-footer">
-                <div class="price-box">
-                  <span class="price-label">Học phí</span>
-                  <span class="price-value">2.500.000 VNĐ</span>
-                </div>
-                <button type="button" class="btn-book-service" data-service="Khóa Cá Nhân (2.500.000 VNĐ)">
-                  Đăng ký
-                </button>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- Portfolio Gallery Section -->
     <section class="gallery-section" id="gallery">
       <div class="container">
@@ -498,11 +147,11 @@
           <button class="gallery-filter-btn active" data-filter="all" role="tab" aria-selected="true">
             Tất cả <span class="filter-count">20</span>
           </button>
-          <button class="gallery-filter-btn" data-filter="bridal" role="tab" aria-selected="false">
-            Makeup Cô Dâu <span class="filter-count">10</span>
-          </button>
           <button class="gallery-filter-btn" data-filter="event" role="tab" aria-selected="false">
             Tiệc &amp; Event <span class="filter-count">7</span>
+          </button>
+          <button class="gallery-filter-btn" data-filter="bridal" role="tab" aria-selected="false">
+            Makeup Cô Dâu <span class="filter-count">10</span>
           </button>
           <button class="gallery-filter-btn" data-filter="family" role="tab" aria-selected="false">
             Bà Sui &amp; Chú Rể <span class="filter-count">2</span>
@@ -520,7 +169,69 @@
         </p>
 
         <div class="gallery-grid" id="galleryGrid">
-          <!-- Bridal -->
+          <!-- Party & Event (7) -->
+          <div class="gallery-item" data-category="event" data-lightbox-src="assets/party-beauty.jpg" data-lightbox-title="Makeup Tiệc / Kỷ Yếu — Party Beauty">
+            <img src="assets/party-beauty.jpg" alt="Layout Makeup Tiệc Party Beauty" loading="lazy" />
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty Signature</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-1.jpg, assets/party-beauty-1-1.jpg" data-lightbox-title="Makeup Event — Party Beauty 01">
+            <img src="assets/party-beauty-1.jpg" alt="Layout Makeup Event 01" loading="lazy" />
+            <span class="gallery-album-badge">2 ảnh</span>
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty 01</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-2.jpg, assets/party-beauty-2-1.jpg" data-lightbox-title="Makeup Tiệc — Party Beauty 02">
+            <img src="assets/party-beauty-2.jpg" alt="Layout Makeup Tiệc 02" loading="lazy" />
+            <span class="gallery-album-badge">2 ảnh</span>
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty 02</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-3.jpg, assets/party-beauty-3-1.jpg" data-lightbox-title="Makeup Tiệc — Party Beauty 03">
+            <img src="assets/party-beauty-3.jpg" alt="Layout Makeup Tiệc 03" loading="lazy" />
+            <span class="gallery-album-badge">2 ảnh</span>
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty 03</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" data-category="event" data-lightbox-src="assets/party-beauty-4.jpg" data-lightbox-title="Makeup Tiệc — Party Beauty 04">
+            <img src="assets/party-beauty-4.jpg" alt="Layout Makeup Tiệc 04" loading="lazy" />
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty 04</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-5.jpg, assets/party-beauty-5-1.jpg" data-lightbox-title="Makeup Event — Party Beauty 05">
+            <img src="assets/party-beauty-5.jpg" alt="Layout Makeup Event 05" loading="lazy" />
+            <span class="gallery-album-badge">2 ảnh</span>
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty 05</span>
+            </div>
+          </div>
+
+          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-6.jpg, assets/party-beauty-6-1.jpg" data-lightbox-title="Makeup Event — Party Beauty 06">
+            <img src="assets/party-beauty-6.jpg" alt="Layout Makeup Event 06" loading="lazy" />
+            <span class="gallery-album-badge">2 ảnh</span>
+            <div class="gallery-overlay">
+              <span class="gallery-badge">Party &amp; Event</span>
+              <span class="gallery-title">Party Beauty 06</span>
+            </div>
+          </div>
+
+          <!-- Bridal (10) -->
           <div class="gallery-item" data-category="bridal" data-lightbox-gallery="assets/bridal-classic-1.jpg, assets/bridal-classic-1-2.jpg, assets/bridal-classic-1-3.jpg" data-lightbox-title="Makeup Cô Dâu — Bridal Classic 01">
             <img src="assets/bridal-classic-1.jpg" alt="Layout Makeup Cô Dâu 01" loading="lazy" />
             <span class="gallery-album-badge">3 ảnh</span>
@@ -605,68 +316,6 @@
             </div>
           </div>
 
-          <!-- Party & Event (7) -->
-          <div class="gallery-item" data-category="event" data-lightbox-src="assets/party-beauty.jpg" data-lightbox-title="Makeup Tiệc / Kỷ Yếu — Party Beauty">
-            <img src="assets/party-beauty.jpg" alt="Layout Makeup Tiệc Party Beauty" loading="lazy" />
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty Signature</span>
-            </div>
-          </div>
-
-          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-1.jpg, assets/party-beauty-1-1.jpg" data-lightbox-title="Makeup Event — Party Beauty 01">
-            <img src="assets/party-beauty-1.jpg" alt="Layout Makeup Event 01" loading="lazy" />
-            <span class="gallery-album-badge">2 ảnh</span>
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty 01</span>
-            </div>
-          </div>
-
-          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-2.jpg, assets/party-beauty-2-1.jpg" data-lightbox-title="Makeup Tiệc — Party Beauty 02">
-            <img src="assets/party-beauty-2.jpg" alt="Layout Makeup Tiệc 02" loading="lazy" />
-            <span class="gallery-album-badge">2 ảnh</span>
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty 02</span>
-            </div>
-          </div>
-
-          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-3.jpg, assets/party-beauty-3-1.jpg" data-lightbox-title="Makeup Tiệc — Party Beauty 03">
-            <img src="assets/party-beauty-3.jpg" alt="Layout Makeup Tiệc 03" loading="lazy" />
-            <span class="gallery-album-badge">2 ảnh</span>
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty 03</span>
-            </div>
-          </div>
-
-          <div class="gallery-item" data-category="event" data-lightbox-src="assets/party-beauty-4.jpg" data-lightbox-title="Makeup Tiệc — Party Beauty 04">
-            <img src="assets/party-beauty-4.jpg" alt="Layout Makeup Tiệc 04" loading="lazy" />
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty 04</span>
-            </div>
-          </div>
-
-          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-5.jpg, assets/party-beauty-5-1.jpg" data-lightbox-title="Makeup Event — Party Beauty 05">
-            <img src="assets/party-beauty-5.jpg" alt="Layout Makeup Event 05" loading="lazy" />
-            <span class="gallery-album-badge">2 ảnh</span>
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty 05</span>
-            </div>
-          </div>
-
-          <div class="gallery-item" data-category="event" data-lightbox-gallery="assets/party-beauty-6.jpg, assets/party-beauty-6-1.jpg" data-lightbox-title="Makeup Event — Party Beauty 06">
-            <img src="assets/party-beauty-6.jpg" alt="Layout Makeup Event 06" loading="lazy" />
-            <span class="gallery-album-badge">2 ảnh</span>
-            <div class="gallery-overlay">
-              <span class="gallery-badge">Party &amp; Event</span>
-              <span class="gallery-title">Party Beauty 06</span>
-            </div>
-          </div>
-
           <!-- Bà Sui & Chú Rể (2) -->
           <div class="gallery-item" data-category="family" data-lightbox-src="assets/basui-makeup.jpg" data-lightbox-title="Makeup Bà Sui — Quý Phái Sang Trọng">
             <img src="assets/basui-makeup.jpg" alt="Layout Makeup Bà Sui quý phái" loading="lazy" />
@@ -692,6 +341,361 @@
               <span class="gallery-title">Khóa Makeup Cá Nhân</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Portfolio & Service Pricing Section -->
+    <section class="services-section" id="services">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Portfolio &amp; Bảng Báo Giá</span>
+          <h2 class="section-title">Bộ Sưu Tập Layout &amp; Dịch Vụ</h2>
+          <p class="section-subtitle">
+            Lựa chọn gói dịch vụ phù hợp cho ngày trọng đại, buổi tiệc sang trọng hoặc hành trình tự làm đẹp mỗi ngày. Giá niêm yết minh bạch cùng nhiều ưu đãi tặng kèm.
+          </p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div class="filter-bar" role="tablist" aria-label="Lọc dịch vụ trang điểm">
+          <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">
+            Tất cả <span class="filter-count">9</span>
+          </button>
+          <button class="filter-btn" data-filter="event" role="tab" aria-selected="false">
+            Makeup Tiệc &amp; Event <span class="filter-count">2</span>
+          </button>
+          <button class="filter-btn" data-filter="class" role="tab" aria-selected="false">
+            Dạy Makeup Cá Nhân <span class="filter-count">1</span>
+          </button>
+          <button class="filter-btn" data-filter="bridal" role="tab" aria-selected="false">
+            Makeup Cô Dâu <span class="filter-count">6</span>
+          </button>
+        </div>
+
+        <!-- Mobile Swipe Hint -->
+        <p class="mobile-swipe-hint">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Vuốt ngang hoặc cuộn để xem chi tiết từng layout &amp; bảng giá
+        </p>
+
+        <!-- Service & Portfolio Grid -->
+        <div class="services-grid" id="servicesGrid">
+          <!-- 1. Makeup Tiệc / Kỷ Yếu (Makeup Party) -->
+          <article class="service-card" data-category="event">
+            <div class="card-media" data-lightbox-src="assets/party-beauty.jpg" data-lightbox-title="Makeup Tiệc / Kỷ Yếu — Layout Party Rạng Rỡ">
+              <img src="assets/party-beauty.jpg" alt="Layout Makeup Tiệc và Kỷ yếu trẻ trung" loading="lazy" />
+              <span class="layout-tag">Makeup Party</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Tiệc / Kỷ Yếu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Tiệc &amp; Event</span>
+              </div>
+              <h3 class="card-title">Makeup Tiệc / Kỷ Yếu</h3>
+              <p class="card-desc">
+                Tone trang điểm trẻ trung, bắt sáng đẹp khi chụp ảnh ngoại cảnh hoặc dự tiệc cùng bạn bè, người thân.
+              </p>
+              <div class="card-gift">
+                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ưu đãi: Tặng 1 cặp lens</span>
+              </div>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">700.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Tiệc / Kỷ Yếu (700.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2. Makeup Event (Makeup Concept) -->
+          <article class="service-card" data-category="event">
+            <div class="card-media" data-lightbox-gallery="assets/party-beauty-1.jpg, assets/party-beauty-1-1.jpg" data-lightbox-title="Makeup Event — Layout Concept Ấn Tượng">
+              <img src="assets/party-beauty-1.jpg" alt="Layout Makeup Event sang trọng quyến rũ" loading="lazy" />
+              <span class="layout-tag">Makeup Concept</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Event">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Tiệc &amp; Event</span>
+              </div>
+              <h3 class="card-title">Makeup Event</h3>
+              <p class="card-desc">
+                Layout sắc nét, thời thượng phù hợp thảm đỏ, gala dinner, chụp lookbook hay sự kiện thương hiệu quan trọng.
+              </p>
+              <div class="card-gift">
+                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ưu đãi: Tặng 1 cặp lens</span>
+              </div>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">1.000.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Event (1.000.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. Khóa Cá Nhân -->
+          <article class="service-card" data-category="class">
+            <div class="card-media" data-lightbox-src="assets/personal-class.jpg" data-lightbox-title="Khóa Dạy Makeup Cá Nhân 1:1">
+              <img src="assets/personal-class.jpg" alt="Khóa học dạy makeup cá nhân tại Chloe Makeup" loading="lazy" />
+              <span class="layout-tag">Personal Class</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Khóa Cá Nhân">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Dạy Makeup Cá Nhân</span>
+              </div>
+              <h3 class="card-title">Khóa Cá Nhân</h3>
+              <p class="card-desc">
+                Hướng dẫn 1:1 cách chọn mỹ phẩm, xử lý nền mịn đẹp và tự trang điểm đi làm, đi tiệc phù hợp gương mặt bạn.
+              </p>
+              <div class="card-gift">
+                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ưu đãi: Tặng 1 buổi học tóc cơ bản</span>
+              </div>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Học phí</span>
+                  <span class="price-value">2.500.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Khóa Cá Nhân (2.500.000 VNĐ)">
+                  Đăng ký
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. Makeup Cô Dâu -->
+          <article class="service-card" data-category="bridal">
+            <div class="card-media" data-lightbox-gallery="assets/bridal-classic-1.jpg, assets/bridal-classic-1-2.jpg, assets/bridal-classic-1-3.jpg" data-lightbox-title="Makeup Cô Dâu — Layout Bridal Trong Trẻo">
+              <img src="assets/bridal-classic-1.jpg" alt="Layout Makeup Cô Dâu tự nhiên sang trọng" loading="lazy" />
+              <span class="layout-tag">Makeup Bridal</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Cô Dâu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Cô Dâu</span>
+              </div>
+              <h3 class="card-title">Makeup Cô Dâu</h3>
+              <p class="card-desc">
+                Thiết kế layout riêng theo đường nét gương mặt, lớp nền mỏng mịn bền màu suốt lễ gia tiên và tiệc tối.
+              </p>
+              <div class="card-gift">
+                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ưu đãi: Tặng 1 lần dặm makeup</span>
+              </div>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">3.000.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Cô Dâu (3.000.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Makeup Cô Dâu Tỉnh -->
+          <article class="service-card" data-category="bridal">
+            <div class="card-media" data-lightbox-src="assets/makeup-codau-tinh.jpg" data-lightbox-title="Makeup Cô Dâu Tỉnh — Layout Bridal Cao Cấp">
+              <img src="assets/makeup-codau-tinh.jpg" alt="Layout Makeup Cô Dâu Tỉnh rạng rỡ" loading="lazy" />
+              <span class="layout-tag">Makeup Bridal</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Cô Dâu Tỉnh">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Cô Dâu</span>
+              </div>
+              <h3 class="card-title">Makeup Cô Dâu Tỉnh</h3>
+              <p class="card-desc">
+                Đồng hành tận nơi tại các tỉnh lân cận, đảm bảo cô dâu luôn chỉn chu, rạng ngời trong mọi khung hình cưới.
+              </p>
+              <div class="card-gift">
+                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ưu đãi: Bao chi phí đi lại tối đa 50km</span>
+              </div>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">3.600.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Cô Dâu Tỉnh (3.600.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Makeup Dặm Ngõ -->
+          <article class="service-card" data-category="bridal">
+            <div class="card-media" data-lightbox-src="assets/makeup-damngo.jpg" data-lightbox-title="Makeup Dặm Ngõ — Layout Beauty Nhẹ Nhàng">
+              <img src="assets/makeup-damngo.jpg" alt="Layout Makeup Dặm Ngõ trong trẻo thanh lịch" loading="lazy" />
+              <span class="layout-tag">Makeup Beauty</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Dặm Ngõ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Cô Dâu</span>
+              </div>
+              <h3 class="card-title">Makeup Dặm Ngõ</h3>
+              <p class="card-desc">
+                Phong cách ngọt ngào, tươi tắn và gần gũi với áo dài truyền thống, giữ nét duyên dáng tự nhiên trong lễ dạm ngõ.
+              </p>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">1.500.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Dặm Ngõ (1.500.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7. Makeup Test Cô Dâu -->
+          <article class="service-card" data-category="bridal">
+            <div class="card-media" data-lightbox-src="assets/makeu-cpdau-test.jpg" data-lightbox-title="Makeup Test Cô Dâu — Layout Concept Thử Nghiệm">
+              <img src="assets/makeu-cpdau-test.jpg" alt="Layout Makeup Test Cô Dâu tinh tế" loading="lazy" />
+              <span class="layout-tag">Makeup Concept</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Test Cô Dâu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Cô Dâu</span>
+              </div>
+              <h3 class="card-title">Makeup Test Cô Dâu</h3>
+              <p class="card-desc">
+                Thử nghiệm trước tone makeup, kiểu tóc và độ bám nền phù hợp với làn da trước ngày cưới chính thức.
+              </p>
+              <div class="card-gift">
+                <svg class="gift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M20 12v10H4V12M2 7h20v5H2V7zm10 15V7m0 0H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zm0 0h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Ưu đãi: Giảm 10% giá test nếu book makeup dâu</span>
+              </div>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">1.000.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Test Cô Dâu (1.000.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 8. Makeup Bà Sui -->
+          <article class="service-card" data-category="bridal">
+            <div class="card-media" data-lightbox-src="assets/basui-makeup.jpg" data-lightbox-title="Makeup Bà Sui — Layout Quý Phái Thanh Lịch">
+              <img src="assets/basui-makeup.jpg" alt="Layout Makeup Bà Sui sang trọng quý phái" loading="lazy" />
+              <span class="layout-tag">Makeup Beauty</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Bà Sui">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Cô Dâu</span>
+              </div>
+              <h3 class="card-title">Makeup Bà Sui</h3>
+              <p class="card-desc">
+                Kỹ thuật nâng cơ thị giác, che khuyết điểm tinh tế và lớp nền mềm mịn giúp mẹ cô dâu, chú rể trẻ trung, quý phái.
+              </p>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">600.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Bà Sui (600.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 9. Makeup Chú Rể -->
+          <article class="service-card" data-category="bridal">
+            <div class="card-media" data-lightbox-src="assets/groom-makeup.jpg" data-lightbox-title="Makeup Chú Rể — Tự Nhiên Chuẩn Men">
+              <img src="assets/groom-makeup.jpg" alt="Layout Makeup Chú Rể tự nhiên chỉn chu" loading="lazy" />
+              <span class="layout-tag">Makeup Groom</span>
+              <button type="button" class="zoom-btn" aria-label="Phóng to ảnh Makeup Chú Rể">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="category-label">Makeup Cô Dâu</span>
+              </div>
+              <h3 class="card-title">Makeup Chú Rể</h3>
+              <p class="card-desc">
+                Tạo khối nhẹ, kiềm dầu, che khuyết điểm tự nhiên và định hình chân mày nam tính, ăn ảnh dưới ánh đèn tiệc cưới.
+              </p>
+              <div class="card-footer">
+                <div class="price-box">
+                  <span class="price-label">Giá niêm yết</span>
+                  <span class="price-value">500.000 VNĐ</span>
+                </div>
+                <button type="button" class="btn-book-service" data-service="Makeup Chú Rể (500.000 VNĐ)">
+                  Đặt lịch
+                </button>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>

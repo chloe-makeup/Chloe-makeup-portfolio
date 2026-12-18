@@ -550,10 +550,14 @@ textarea {
   margin-bottom: 16px;
 }
 
+.services-section .container {
+  max-width: 1320px;
+}
+
 .services-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
 }
 
 .service-card {
@@ -598,14 +602,14 @@ textarea {
 
 .layout-tag {
   position: absolute;
-  left: 14px;
-  top: 14px;
+  left: 10px;
+  top: 10px;
   background: rgba(253, 251, 247, 0.92);
   backdrop-filter: blur(8px);
   color: var(--wine);
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   font-weight: 600;
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
   letter-spacing: 0.03em;
 }
@@ -644,27 +648,27 @@ textarea {
 }
 
 .card-body {
-  padding: 16px 18px 18px;
+  padding: 14px 14px 16px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
 .card-meta {
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .category-label {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--dusty-rose);
 }
 
 .card-title {
   font-family: var(--font-display);
-  font-size: 1.22rem;
+  font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.25;
   color: var(--wine-dark);
@@ -672,30 +676,30 @@ textarea {
 }
 
 .card-desc {
-  font-size: 0.85rem;
-  line-height: 1.45;
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--text-muted);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   flex: 1;
 }
 
 .card-gift {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 10px;
+  gap: 6px;
+  padding: 6px 8px;
   border-radius: var(--radius-sm);
   background-color: var(--pastel-pink);
   color: var(--wine);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  line-height: 1.35;
-  margin-bottom: 12px;
+  line-height: 1.3;
+  margin-bottom: 10px;
 }
 
 .gift-icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
@@ -703,8 +707,8 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 14px;
+  gap: 8px;
+  padding-top: 10px;
   border-top: 1px solid rgba(107, 29, 47, 0.08);
 }
 
@@ -714,25 +718,26 @@ textarea {
 }
 
 .price-label {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   color: var(--text-muted);
 }
 
 .price-value {
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: 1.02rem;
   font-weight: 700;
   color: var(--wine);
 }
 
 .btn-book-service {
-  padding: 9px 18px;
+  padding: 7px 12px;
   border-radius: 999px;
   border: 1px solid var(--wine);
   background-color: transparent;
   color: var(--wine);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -1179,6 +1184,13 @@ textarea {
 /* ==========================================================================
    Responsive Design (Tablet & Mobile)
    ========================================================================== */
+@media (max-width: 1200px) {
+  .services-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero-grid {
     gap: 36px;
@@ -1421,6 +1433,13 @@ textarea {
   font-size: 1rem;
   font-weight: 600;
   color: var(--white);
+}
+
+@media (max-width: 1200px) {
+  .services-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
 }
 
 @media (max-width: 1024px) {
