@@ -1,21 +1,21 @@
 /* ==========================================================================
    Chloe Makeup — Luxury Editorial Stylesheet
-   Palette: Wine Red (#6B1D2F) • Pastel Pink (#F7E4E8) • Cream White (#FDFBF7)
+   Palette: Espresso Ink (#26211E) • Champagne Gold (#9B8263) • Ivory (#FAF7F2)
    ========================================================================== */
 
 :root {
-  --wine: #6b1d2f;
-  --wine-dark: #4a121f;
-  --wine-light: #8b263e;
-  --pastel-pink: #f7e4e8;
-  --pastel-rose: #ead0d6;
-  --dusty-rose: #c98f9c;
-  --cream: #fdfbf7;
-  --cream-warm: #f6efe6;
+  --wine: #26211e;
+  --wine-dark: #1f1b18;
+  --wine-light: #3e3631;
+  --pastel-pink: #f2eae0;
+  --pastel-rose: #dfd2c0;
+  --dusty-rose: #9b8263;
+  --cream: #faf7f2;
+  --cream-warm: #f4ede3;
   --white: #ffffff;
-  --text-main: #2a1a1f;
-  --text-muted: #654f56;
-  --border-soft: rgba(107, 29, 47, 0.12);
+  --text-main: #26211e;
+  --text-muted: #6e655e;
+  --border-soft: rgba(155, 130, 99, 0.22);
 
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -23,8 +23,8 @@
   --radius-sm: 10px;
   --radius-md: 18px;
   --radius-lg: 28px;
-  --shadow-soft: 0 14px 40px rgba(74, 18, 31, 0.08);
-  --shadow-hover: 0 22px 50px rgba(74, 18, 31, 0.14);
+  --shadow-soft: 0 12px 34px rgba(31, 27, 24, 0.05);
+  --shadow-hover: 0 20px 44px rgba(31, 27, 24, 0.1);
   --transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1574,4 +1574,132 @@ textarea {
 
 .lightbox-counter[hidden] {
   display: none;
+}
+
+/* ==========================================================================
+   Champagne Gold & Ivory Theme Refinements
+   ========================================================================== */
+.site-header {
+  background-color: rgba(250, 247, 242, 0.92);
+}
+
+.hero-bg-accent {
+  background: radial-gradient(circle, rgba(235, 221, 202, 0.85) 0%, rgba(250, 247, 242, 0) 72%);
+}
+
+.hero-eyebrow {
+  background-color: #ffffff;
+  border: 1px solid rgba(155, 130, 99, 0.38);
+  color: #8c704e;
+}
+
+.hero-eyebrow .dot {
+  background-color: #9b8263;
+}
+
+.hero-title .italic-accent,
+.hero-slogan,
+.section-kicker {
+  color: #8c704e;
+}
+
+.hero-image-frame {
+  background: linear-gradient(145deg, #ede2d3, #ffffff);
+  border: 1px solid rgba(155, 130, 99, 0.25);
+}
+
+.floating-badge {
+  background-color: #f2eae0;
+  color: #8c704e;
+}
+
+.btn-primary {
+  background-color: #26211e;
+  color: #faf7f2;
+  box-shadow: 0 10px 24px rgba(38, 33, 30, 0.16);
+}
+
+.btn-primary:hover {
+  background-color: #3e3631;
+  box-shadow: 0 14px 30px rgba(38, 33, 30, 0.22);
+}
+
+.btn-outline {
+  border-color: rgba(140, 112, 78, 0.45);
+  color: #26211e;
+}
+
+.btn-outline:hover {
+  background-color: #f2eae0;
+  border-color: #8c704e;
+}
+
+.filter-btn.active,
+.gallery-filter-btn.active {
+  background-color: #26211e;
+  border-color: #26211e;
+  color: #faf7f2;
+  box-shadow: 0 8px 20px rgba(38, 33, 30, 0.18);
+}
+
+.filter-count {
+  background-color: rgba(155, 130, 99, 0.14);
+  color: #8c704e;
+}
+
+.service-card {
+  border-color: rgba(155, 130, 99, 0.2);
+}
+
+.card-gift {
+  background-color: #f5efe6;
+  color: #7c6244;
+  border: 1px solid rgba(155, 130, 99, 0.2);
+}
+
+.price-value {
+  color: #26211e;
+}
+
+.btn-book-service {
+  border-color: #8c704e;
+  color: #6f573b;
+}
+
+.btn-book-service:hover {
+  background-color: #26211e;
+  border-color: #26211e;
+  color: #faf7f2;
+}
+
+.gallery-album-badge {
+  background: rgba(31, 27, 24, 0.8);
+}
+
+.gallery-badge {
+  color: #e6d5bd;
+}
+
+.commitment-section {
+  background: linear-gradient(135deg, #221e1b 0%, #352e28 100%);
+}
+
+.commitment-card {
+  background: rgba(250, 247, 242, 0.05);
+  border-color: rgba(223, 210, 192, 0.18);
+}
+
+.commitment-icon {
+  background-color: #f2eae0;
+  color: #8c704e;
+}
+
+.site-footer {
+  background-color: #1f1b18;
+}
+
+.footer-logo,
+.footer-heading,
+.contact-link {
+  color: #e6d5bd;
 }
