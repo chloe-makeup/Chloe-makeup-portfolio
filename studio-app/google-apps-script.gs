@@ -13,7 +13,8 @@ const SHEETS = {
   ACCOUNTS: "TÀI KHOẢN",
   DAILY_TASKS: "CÔNG VIỆC NGÀY",
   SOCIAL: "SOCIAL MEDIA",
-  PRICELIST: "BẢNG GIÁ MAKEUP"
+  PRICELIST: "BẢNG GIÁ MAKEUP",
+  STUDENTS: "HỌC VIÊN"
 };
 
 function doGet() {
@@ -65,6 +66,10 @@ function doPost(e) {
       handleUpsertMakeupPrice(ss, payload.item);
     } else if (action === "deleteMakeupPrice") {
       handleDeleteByIdColA(ss, SHEETS.PRICELIST, payload.id);
+    } else if (action === "saveStudent") {
+      handleUpsertStudent(ss, payload.item);
+    } else if (action === "deleteStudent") {
+      handleDeleteByIdColA(ss, SHEETS.STUDENTS, payload.id);
     } else if (action === "syncAllFromClient") {
       handleSyncAllFromClient(ss, payload);
     }
@@ -86,7 +91,8 @@ function readAllData(ss) {
     accounts: readAccounts(ss),
     dailyTasks: readDailyTasks(ss),
     socialPosts: readSocialPosts(ss),
-    makeupPrices: readMakeupPrices(ss)
+    makeupPrices: readMakeupPrices(ss),
+    students: readStudents(ss)
   };
 }
 
@@ -586,6 +592,52 @@ function handleSyncAllFromClient(ss, payload) {
   if (Array.isArray(payload.makeupPrices)) {
     payload.makeupPrices.forEach((p) => handleUpsertMakeupPrice(ss, p));
   }
+  if (Array.isArray(payload.students)) {
+    payload.students.forEach((s) => handleUpsertStudent(ss, s));
+  }
+}
+
+function readStudents(ss) {
+  const sh = ss.getSheetByName(SHEETS.STUDENTS);
+  if (!sh) return [];
+  const lastRow = getNextRowInColA(sh) - 1;
+  if (lastRow < 2) return [];
+  const rows = sh.getRange(2, 1, lastRow - 1, 9).getValues();
+  return rows
+    .filter((r) => String(r[0]).trim() !== "")
+    .map((r) => {
+      let sessions = [];
+      try { sessions = JSON.parse(String(r[8] || "[]")); } catch {}
+      return {
+        id: String(r[0]).trim(),
+        name: String(r[1] || ""),
+        phone: String(r[2] || ""),
+        startDate: toISODate(r[3]),
+        packageId: String(r[4] || ""),
+        packageName: String(r[5] || ""),
+        totalSessions: Number(r[6]) || 1,
+        tuitionFee: Number(r[7]) || 0,
+        sessions: Array.isArray(sessions) ? sessions : []
+      };
+    });
+}
+
+function handleUpsertStudent(ss, item) {
+  if (!item || !item.id) return;
+  const sh = getOrCreateSheet(ss, SHEETS.STUDENTS, [
+    "ID", "Tên học viên", "SĐT", "Ngày bắt đầu", "ID Gói", "Tên gói", "Tổng buổi", "Học phí", "Lịch sử buổi (JSON)"
+  ]);
+  upsertRowById(sh, item.id, [
+    item.id,
+    item.name || "",
+    item.phone || "",
+    item.startDate || "",
+    item.packageId || "",
+    item.packageName || "",
+    Number(item.totalSessions) || 1,
+    Number(item.tuitionFee) || 0,
+    JSON.stringify(Array.isArray(item.sessions) ? item.sessions : [])
+  ]);
 }
 
 function readMakeupPrices(ss) {

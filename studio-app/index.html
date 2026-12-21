@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216c" />
+  <link rel="stylesheet" href="styles.css?v=20261221a" />
 </head>
 <body>
   <div class="app-shell">
@@ -50,6 +50,15 @@
           <button type="button" class="tab-btn" data-tab="pricelist">
             <img src="icons/icon-bang-gia-makeup.png?v=20261216b" class="nav-ico nav-ico-img" alt="" />
             <span>Bảng giá Makeup</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="students">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>Học viên &amp; Điểm danh</span>
           </button>
           <button type="button" class="tab-btn" data-tab="wardrobe">
             <img src="icons/icon-tu-do.png?v=20261212c" class="nav-ico nav-ico-img" alt="" />
@@ -723,6 +732,124 @@
       </div>
     </section>
 
+    <!-- TAB: HỌC VIÊN & ĐIỂM DANH -->
+    <section id="tab-students" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Học viên &amp; Điểm danh</h1>
+          <p class="muted">Quản lý tiến độ buổi học, điểm danh +1 buổi &amp; đối soát học phí tự động với Nhật ký Thu</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <strong class="kpi-value" id="stuTotalCount">0</strong>
+          <span class="kpi-label">Tổng số học viên</span>
+          <div class="kpi-breakdown" id="stuCountSub">0 đang học • 0 hoàn thành</div>
+        </div>
+        <div class="kpi-card kpi-income">
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <strong class="kpi-value" id="stuTotalFee">0đ</strong>
+          <span class="kpi-label">Tổng học phí khóa</span>
+          <div class="kpi-breakdown">Theo gói đã đăng ký</div>
+        </div>
+        <div class="kpi-card kpi-profit">
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          </div>
+          <strong class="kpi-value" id="stuTotalPaid">0đ</strong>
+          <span class="kpi-label">Đã đóng (Từ Nhật ký Thu)</span>
+          <div class="kpi-breakdown">Tự động cộng dồn real-time</div>
+        </div>
+        <div class="kpi-card kpi-expense">
+          <div class="kpi-icon-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          </div>
+          <strong class="kpi-value" id="stuTotalDebt">0đ</strong>
+          <span class="kpi-label">Công nợ còn lại</span>
+          <div class="kpi-breakdown" id="stuDebtSub">0 học viên còn nợ</div>
+        </div>
+      </div>
+
+      <form id="studentForm" class="card form-card">
+        <div class="card-header">
+          <h2 id="studentFormTitle">Thêm học viên mới</h2>
+          <button type="button" class="btn btn-secondary hidden" id="btnCancelStuEdit">Hủy sửa</button>
+        </div>
+        <input type="hidden" id="stuEditId" />
+        <div class="form-grid">
+          <label class="field">
+            <span>Tên học viên</span>
+            <input type="text" id="stuName" placeholder="VD: Bạn Mai" required />
+          </label>
+          <label class="field">
+            <span>Số điện thoại</span>
+            <input type="text" id="stuPhone" placeholder="VD: 0912345678" required />
+          </label>
+          <label class="field">
+            <span>Ngày bắt đầu học</span>
+            <input type="date" id="stuStartDate" required />
+          </label>
+          <label class="field">
+            <span>Gói khóa học (Từ Bảng giá Makeup)</span>
+            <select id="stuPackageId" required></select>
+          </label>
+          <label class="field">
+            <span>Tổng số buổi</span>
+            <input type="number" id="stuTotalSessions" min="1" value="5" required />
+          </label>
+          <label class="field">
+            <span>Tổng học phí (đ)</span>
+            <input type="text" inputmode="numeric" class="money-input" id="stuTuitionFee" value="1,590,000" required />
+          </label>
+        </div>
+        <div class="form-footer">
+          <span class="muted">Chọn gói sẽ tự điền Tổng số buổi &amp; Tổng học phí</span>
+          <button type="submit" class="btn btn-primary" id="btnSaveStudent">Lưu học viên</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Danh sách Học viên &amp; Tiến độ</h2>
+          <div class="filter-pills" id="stuFilterPills">
+            <button type="button" class="pill active" data-stu-filter="ALL">Tất cả</button>
+            <button type="button" class="pill" data-stu-filter="Đang học">Đang học</button>
+            <button type="button" class="pill" data-stu-filter="Đã hoàn thành">Đã hoàn thành</button>
+            <button type="button" class="pill" data-stu-filter="Còn nợ học phí">Còn nợ học phí</button>
+          </div>
+        </div>
+        <div class="search-bar-row">
+          <div class="search-bar-wrap search-bar-full">
+            <svg class="search-bar-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="stuSearchInput" class="search-bar-input" placeholder="Tìm theo tên học viên hoặc số điện thoại (có dấu / không dấu)..." autocomplete="off" />
+            <button type="button" id="stuSearchClear" class="search-bar-clear hidden" aria-label="Xóa tìm kiếm">✕</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Học viên</th>
+                <th>Gói khóa học</th>
+                <th>Tiến độ buổi học</th>
+                <th class="num">Tổng học phí</th>
+                <th>Đã đóng (Tài khoản)</th>
+                <th>Công nợ &amp; Trạng thái</th>
+                <th>Thao tác nhanh</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 4: QUẢN LÝ TỦ ĐỒ -->
     <section id="tab-wardrobe" class="tab-panel">
       <div class="panel-header">
@@ -1278,8 +1405,73 @@
     </div>
   </div>
 
+  <div id="attendanceModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="attModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="attModalTitle">Điểm danh &amp; Lịch sử buổi học</h2>
+        <button type="button" class="btn-icon-del" id="btnCloseAttModal">✕</button>
+      </div>
+      <form id="attendanceForm" style="margin-bottom: 16px;">
+        <input type="hidden" id="attStudentId" />
+        <input type="hidden" id="attEditSessionId" />
+        <div class="form-grid">
+          <label class="field">
+            <span>Ngày học</span>
+            <input type="date" id="attDate" required />
+          </label>
+          <label class="field field-wide">
+            <span>Ghi chú bài học</span>
+            <input type="text" id="attNote" placeholder="VD: Buổi 3: Đánh nền & che khuyết điểm" required />
+          </label>
+        </div>
+        <div class="form-footer">
+          <button type="button" class="btn btn-secondary hidden" id="btnCancelAttEdit">Hủy sửa buổi</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveAtt">+ Ghi nhận buổi học</button>
+        </div>
+      </form>
+      <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+        <h3 style="font-size: 14px; font-weight: 700; margin-bottom: 10px;">Lịch sử các buổi đã học</h3>
+        <div id="attHistoryList" class="daily-tasks-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tuitionPayModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h2 id="payModalTitle">Thu học phí nhanh</h2>
+        <button type="button" class="btn-icon-del" id="btnClosePayModal">✕</button>
+      </div>
+      <form id="tuitionPayForm">
+        <input type="hidden" id="payStudentId" />
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <label class="field">
+            <span>Ngày thu</span>
+            <input type="date" id="payDate" required />
+          </label>
+          <label class="field">
+            <span>Số tiền đóng thêm (đ)</span>
+            <input type="text" inputmode="numeric" class="money-input" id="payAmount" required />
+          </label>
+          <label class="field">
+            <span>Tài khoản nhận tiền</span>
+            <select id="payAccountId" required></select>
+          </label>
+          <label class="field">
+            <span>Ghi chú thu học phí</span>
+            <input type="text" id="payNote" placeholder="VD: Cọc đợt 1 / Đóng phần còn lại" />
+          </label>
+        </div>
+        <div class="form-footer">
+          <span class="muted">Tự động tạo dòng thu bên Nhật ký Thu</span>
+          <button type="submit" class="btn btn-primary">Xác nhận thu học phí</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=20261216a"></script>
+  <script src="app.js?v=20261221a"></script>
 </body>
 </html>

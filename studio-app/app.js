@@ -90,11 +90,27 @@ const DEFAULT_STATE = {
     { id: "pl-10", group: "MAKEUP EVENT", name: "Makeup event", price: 800000, note: "Tặng kèm Lens", active: true },
     { id: "pl-11", group: "KHOÁ DẠY MAKEUP CÁ NHÂN", name: "Khoá cá nhân (5 buổi)", price: 1590000, note: "Bốc thăm tặng mỹ phẩm", active: true },
     { id: "pl-12", group: "KHOÁ DẠY MAKEUP CÁ NHÂN", name: "Khoá cá nhân nâng cao (8 buổi)", price: 2490000, note: "Tặng kèm 1 bộ cọ", active: true }
+  ],
+  students: [
+    {
+      id: "stu-1",
+      name: "Bạn Mai",
+      phone: "0912345678",
+      startDate: "2026-12-06",
+      packageId: "pl-11",
+      packageName: "Khoá cá nhân (5 buổi)",
+      totalSessions: 5,
+      tuitionFee: 1590000,
+      sessions: [
+        { id: "ses-1", date: "2026-12-06", note: "Buổi 1: Skincare & Chọn nền phù hợp" }
+      ]
+    }
   ]
 };
 
 let state = loadState();
 let wardrobeFilter = "ALL";
+let studentFilter = "ALL";
 let selectedIncServices = [];
 
 function loadState() {
@@ -110,6 +126,7 @@ function loadState() {
       makeupPrices: Array.isArray(parsed.makeupPrices) && parsed.makeupPrices.length
         ? parsed.makeupPrices
         : structuredClone(DEFAULT_STATE.makeupPrices),
+      students: Array.isArray(parsed.students) ? parsed.students : structuredClone(DEFAULT_STATE.students),
       settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
       forecast: { ...DEFAULT_STATE.forecast, ...(parsed.forecast || {}) }
     };
@@ -261,6 +278,7 @@ function getAccountName(accountId) {
 function populateAccountDropdowns() {
   const incSel = document.getElementById("incAccount");
   const expSel = document.getElementById("expAccount");
+  const paySel = document.getElementById("payAccountId");
   const cfSel = document.getElementById("cfAccountFilter");
   const opts = state.accounts.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("");
 
@@ -273,6 +291,11 @@ function populateAccountDropdowns() {
     const prev = expSel.value;
     expSel.innerHTML = opts;
     if (prev && state.accounts.some((a) => a.id === prev)) expSel.value = prev;
+  }
+  if (paySel) {
+    const prev = paySel.value;
+    paySel.innerHTML = opts;
+    if (prev && state.accounts.some((a) => a.id === prev)) paySel.value = prev;
   }
   if (cfSel) {
     const prev = cfSel.value || "ALL";
@@ -713,6 +736,228 @@ function renderPriceList() {
       <div class="pricelist-rows">${rowsHtml}</div>
     </div>`;
   }).join("");
+}
+
+/* ---------------- HỌC VIÊN & ĐIỂM DANH TAB ---------------- */
+function parseSessionsFromPackageName(name) {
+  const m = String(name || "").match(/(\d+)\s*buổi/i);
+  return m ? Math.max(1, Number(m[1])) : 1;
+}
+
+function getStudentIncomes(stu) {
+  const phoneNorm = normalizeSearchText(stu.phone);
+  const nameNorm = normalizeSearchText(stu.name);
+  return state.incomes.filter((i) => {
+    if (i.studentId && i.studentId === stu.id) return true;
+    if (i.category !== "Dạy học") return false;
+    const custNorm = normalizeSearchText(i.customer);
+    if (phoneNorm && custNorm.includes(phoneNorm)) return true;
+    if (nameNorm && custNorm.includes(nameNorm)) return true;
+    return false;
+  });
+}
+
+function getStudentFinance(stu) {
+  const matched = getStudentIncomes(stu);
+  const byAccount = {};
+  let paid = 0;
+  matched.forEach((i) => {
+    const net = Math.max(0, (Number(i.listPrice) || 0) - (Number(i.discount) || 0));
+    paid += net;
+    const accName = getAccountName(inferAccountId(i));
+    byAccount[accName] = (byAccount[accName] || 0) + net;
+  });
+  const totalFee = Math.max(0, Number(stu.tuitionFee) || 0);
+  const debt = Math.max(0, totalFee - paid);
+  let payStatus = "Chưa đóng";
+  let payCls = "status-rented";
+  if (totalFee > 0 && paid >= totalFee) {
+    payStatus = "Đã thanh toán đủ";
+    payCls = "status-ready";
+  } else if (paid > 0) {
+    payStatus = "Đã cọc - Còn thiếu";
+    payCls = "status-cleaning";
+  }
+  return { paid, debt, byAccount, payStatus, payCls };
+}
+
+function populateStudentPackageOptions() {
+  const sel = document.getElementById("stuPackageId");
+  if (!sel) return;
+  const prev = sel.value;
+  const active = (state.makeupPrices || []).filter((p) => p.active !== false);
+  const sorted = [...active].sort((a, b) => {
+    const aCourse = a.group === "KHOÁ DẠY MAKEUP CÁ NHÂN" ? 0 : 1;
+    const bCourse = b.group === "KHOÁ DẠY MAKEUP CÁ NHÂN" ? 0 : 1;
+    return aCourse - bCourse;
+  });
+  sel.innerHTML = sorted
+    .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} – ${formatVND(p.price)}</option>`)
+    .join("");
+  if (prev && sorted.some((p) => p.id === prev)) {
+    sel.value = prev;
+  } else if (sorted.length && !document.getElementById("stuEditId")?.value) {
+    const first = sorted[0];
+    document.getElementById("stuTotalSessions").value = parseSessionsFromPackageName(first.name);
+    document.getElementById("stuTuitionFee").value = formatMoneyInput(first.price);
+  }
+}
+
+function renderStudents() {
+  const tbody = document.getElementById("studentsTableBody");
+  if (!tbody) return;
+  const list = state.students || [];
+
+  let activeCount = 0;
+  let completedCount = 0;
+  let sumFee = 0;
+  let sumPaid = 0;
+  let sumDebt = 0;
+  let debtCount = 0;
+
+  const enriched = list.map((stu) => {
+    const sessions = Array.isArray(stu.sessions) ? stu.sessions : [];
+    const attended = sessions.length;
+    const totalSes = Math.max(1, Number(stu.totalSessions) || 1);
+    const isCompleted = attended >= totalSes;
+    if (isCompleted) completedCount++;
+    else activeCount++;
+
+    const fin = getStudentFinance(stu);
+    sumFee += Math.max(0, Number(stu.tuitionFee) || 0);
+    sumPaid += fin.paid;
+    sumDebt += fin.debt;
+    if (fin.debt > 0) debtCount++;
+
+    return { stu, sessions, attended, totalSes, isCompleted, fin };
+  });
+
+  const elCount = document.getElementById("stuTotalCount");
+  if (elCount) elCount.textContent = String(list.length);
+  const elCountSub = document.getElementById("stuCountSub");
+  if (elCountSub) elCountSub.textContent = `${activeCount} đang học • ${completedCount} hoàn thành`;
+  const elFee = document.getElementById("stuTotalFee");
+  if (elFee) elFee.textContent = formatVND(sumFee);
+  const elPaid = document.getElementById("stuTotalPaid");
+  if (elPaid) elPaid.textContent = formatVND(sumPaid);
+  const elDebt = document.getElementById("stuTotalDebt");
+  if (elDebt) elDebt.textContent = formatVND(sumDebt);
+  const elDebtSub = document.getElementById("stuDebtSub");
+  if (elDebtSub) elDebtSub.textContent = `${debtCount} học viên còn nợ`;
+
+  const query = document.getElementById("stuSearchInput")?.value || "";
+  const filtered = enriched.filter((row) => {
+    if (studentFilter === "Đang học" && row.isCompleted) return false;
+    if (studentFilter === "Đã hoàn thành" && !row.isCompleted) return false;
+    if (studentFilter === "Còn nợ học phí" && row.fin.debt <= 0) return false;
+    return matchesSearch(query, [row.stu.name, row.stu.phone, row.stu.packageName]);
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="search-empty-cell">Không tìm thấy học viên phù hợp</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(({ stu, attended, totalSes, isCompleted, fin }) => {
+    const remainingSes = Math.max(0, totalSes - attended);
+    const pct = Math.min(100, Math.round((attended / totalSes) * 100));
+    const accDetails = Object.entries(fin.byAccount)
+      .map(([acc, amt]) => `${esc(acc)}: ${formatVND(amt)}`)
+      .join(" • ");
+
+    return `<tr>
+      <td>
+        <strong>${esc(stu.name)}</strong>
+        <div class="muted" style="font-size:12px;">${esc(stu.phone)}</div>
+        <div class="muted" style="font-size:11.5px;">Bắt đầu: ${esc(formatDateVN(stu.startDate))}</div>
+      </td>
+      <td>
+        <span class="badge">${esc(stu.packageName || "Khoá cá nhân")}</span>
+      </td>
+      <td>
+        <div class="stu-progress-wrap">
+          <div class="stu-progress-top">
+            <span>${attended} / ${totalSes} buổi</span>
+            <span class="muted" style="font-size:11.5px;">${isCompleted ? "Hoàn thành" : `Còn ${remainingSes} buổi`}</span>
+          </div>
+          <div class="stu-progress-bar">
+            <div class="stu-progress-fill ${isCompleted ? "is-done" : ""}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </td>
+      <td class="num"><strong>${formatVND(stu.tuitionFee)}</strong></td>
+      <td>
+        <strong style="color:var(--green);">${formatVND(fin.paid)}</strong>
+        ${accDetails ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">${accDetails}</div>` : `<div class="muted" style="font-size:11.5px;">Chưa có khoản thu</div>`}
+      </td>
+      <td>
+        <div><strong>${formatVND(fin.debt)}</strong></div>
+        <span class="status-select ${fin.payCls}" style="margin-top:4px;display:inline-block;cursor:default;">${fin.payStatus}</span>
+      </td>
+      <td>
+        <div class="stu-actions-col">
+          <button type="button" class="btn-stu-attend" data-stu-attend="${esc(stu.id)}">+1 buổi (${attended}/${totalSes})</button>
+          <button type="button" class="btn-stu-pay" data-stu-pay="${esc(stu.id)}">Thu học phí</button>
+          <button type="button" class="btn-icon-edit" data-stu-edit="${esc(stu.id)}">Sửa</button>
+          <button type="button" class="btn-icon-del" data-stu-del="${esc(stu.id)}">Xóa</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function renderAttendanceHistory(stuId) {
+  const stu = state.students.find((s) => s.id === stuId);
+  const listEl = document.getElementById("attHistoryList");
+  if (!stu || !listEl) return;
+  const sessions = Array.isArray(stu.sessions) ? stu.sessions : [];
+  if (sessions.length === 0) {
+    listEl.innerHTML = `<p class="muted">Chưa có buổi học nào được điểm danh.</p>`;
+    return;
+  }
+  listEl.innerHTML = sessions.map((ses, idx) => `
+    <div class="task-item">
+      <div class="task-left" style="flex-direction:column;gap:2px;">
+        <div class="task-title">${esc(ses.note || `Buổi ${idx + 1}`)}</div>
+        <div class="muted" style="font-size:12px;">Ngày học: ${esc(formatDateVN(ses.date))}</div>
+      </div>
+      <div class="task-actions">
+        <button type="button" class="btn-icon-edit" data-att-edit="${esc(ses.id)}">Sửa</button>
+        <button type="button" class="btn-icon-del" data-att-del="${esc(ses.id)}">Xóa</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function openAttendanceModal(stuId) {
+  const stu = state.students.find((s) => s.id === stuId);
+  if (!stu) return;
+  const todayISO = new Date().toISOString().slice(0, 10);
+  const nextNum = (stu.sessions?.length || 0) + 1;
+  document.getElementById("attModalTitle").textContent = `Điểm danh: ${stu.name} (${stu.sessions?.length || 0}/${stu.totalSessions} buổi)`;
+  document.getElementById("attStudentId").value = stu.id;
+  document.getElementById("attEditSessionId").value = "";
+  document.getElementById("attDate").value = todayISO;
+  document.getElementById("attNote").value = `Buổi ${nextNum}: `;
+  document.getElementById("btnSaveAtt").textContent = "+ Ghi nhận buổi học";
+  document.getElementById("btnCancelAttEdit").classList.add("hidden");
+  renderAttendanceHistory(stu.id);
+  document.getElementById("attendanceModal").classList.remove("hidden");
+  document.getElementById("attNote").focus();
+}
+
+function openTuitionPayModal(stuId) {
+  const stu = state.students.find((s) => s.id === stuId);
+  if (!stu) return;
+  const fin = getStudentFinance(stu);
+  const todayISO = new Date().toISOString().slice(0, 10);
+  document.getElementById("payModalTitle").textContent = `Thu học phí: ${stu.name}`;
+  document.getElementById("payStudentId").value = stu.id;
+  document.getElementById("payDate").value = todayISO;
+  document.getElementById("payAmount").value = formatMoneyInput(fin.debt > 0 ? fin.debt : 0);
+  document.getElementById("payNote").value = fin.paid > 0 ? "Đóng tiếp học phí" : "Cọc / Đóng học phí đợt 1";
+  populateAccountDropdowns();
+  document.getElementById("tuitionPayModal").classList.remove("hidden");
 }
 
 function populateAvailableDressOptions() {
@@ -1820,6 +2065,13 @@ function applyRemoteData(data) {
   if (Array.isArray(data.makeupPrices) && data.makeupPrices.length) {
     state.makeupPrices = data.makeupPrices;
   }
+  if (Array.isArray(data.students)) {
+    state.students = data.students.map((s) => ({
+      ...s,
+      startDate: normalizeDate(s.startDate),
+      sessions: Array.isArray(s.sessions) ? s.sessions : []
+    }));
+  }
 }
 
 async function syncFromSheets() {
@@ -2228,6 +2480,8 @@ function renderAll() {
   renderIncServicePicker();
   renderExpenses();
   renderPriceList();
+  populateStudentPackageOptions();
+  renderStudents();
   renderWardrobe();
   populateAvailableDressOptions();
   renderAccounts();
@@ -2241,6 +2495,7 @@ function initEvents() {
   const today = new Date().toISOString().slice(0, 10);
   document.getElementById("incDate").value = today;
   document.getElementById("expDate").value = today;
+  if (document.getElementById("stuStartDate")) document.getElementById("stuStartDate").value = today;
   document.getElementById("overviewMonth").value = state.selectedMonth;
   document.getElementById("cfMonth").value = state.selectedMonth;
   document.getElementById("cfStartDate").value = `${state.selectedMonth}-01`;
@@ -2636,6 +2891,7 @@ function initEvents() {
       dailyTasks: state.dailyTasks,
       socialPosts: state.socialPosts,
       makeupPrices: state.makeupPrices,
+      students: state.students,
       appointments: state.appointments
     });
     if (ok) {
@@ -3392,6 +3648,244 @@ function initEvents() {
   setupSearchBar("incSearchInput", "incSearchClear", renderIncomes);
   setupSearchBar("expSearchInput", "expSearchClear", renderExpenses);
   setupSearchBar("wdSearchInput", "wdSearchClear", renderWardrobe);
+  setupSearchBar("stuSearchInput", "stuSearchClear", renderStudents);
+
+  // Học viên & Điểm danh
+  setupDatePicker("stuStartDate");
+  setupDatePicker("attDate");
+  setupDatePicker("payDate");
+
+  document.getElementById("stuPackageId")?.addEventListener("change", (e) => {
+    const pkg = state.makeupPrices.find((p) => p.id === e.target.value);
+    if (pkg) {
+      document.getElementById("stuTotalSessions").value = parseSessionsFromPackageName(pkg.name);
+      document.getElementById("stuTuitionFee").value = formatMoneyInput(pkg.price);
+    }
+  });
+
+  const resetStudentForm = () => {
+    document.getElementById("studentForm")?.reset();
+    document.getElementById("stuEditId").value = "";
+    document.getElementById("stuStartDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("studentFormTitle").textContent = "Thêm học viên mới";
+    document.getElementById("btnSaveStudent").textContent = "Lưu học viên";
+    document.getElementById("btnCancelStuEdit").classList.add("hidden");
+    populateStudentPackageOptions();
+  };
+
+  document.getElementById("btnCancelStuEdit")?.addEventListener("click", resetStudentForm);
+
+  document.getElementById("studentForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const editId = document.getElementById("stuEditId").value;
+    const name = document.getElementById("stuName").value.trim();
+    const phone = document.getElementById("stuPhone").value.trim();
+    const startDate = document.getElementById("stuStartDate").value;
+    const packageId = document.getElementById("stuPackageId").value;
+    const pkg = state.makeupPrices.find((p) => p.id === packageId);
+    const packageName = pkg ? pkg.name : "Khoá cá nhân";
+    const totalSessions = Math.max(1, Number(document.getElementById("stuTotalSessions").value) || 1);
+    const tuitionFee = parseMoneyInput(document.getElementById("stuTuitionFee").value);
+    if (!name) return;
+
+    let savedStu = null;
+    if (editId) {
+      const stu = state.students.find((s) => s.id === editId);
+      if (stu) {
+        Object.assign(stu, { name, phone, startDate, packageId, packageName, totalSessions, tuitionFee });
+        savedStu = stu;
+      }
+      showToast(`Đã cập nhật học viên "${name}"`);
+    } else {
+      savedStu = {
+        id: `stu-${Date.now()}`,
+        name,
+        phone,
+        startDate,
+        packageId,
+        packageName,
+        totalSessions,
+        tuitionFee,
+        sessions: []
+      };
+      state.students.unshift(savedStu);
+      showToast(`Đã thêm học viên "${name}"`);
+    }
+    saveState();
+    resetStudentForm();
+    renderStudents();
+    if (savedStu) postToSheets({ action: "saveStudent", item: savedStu });
+  });
+
+  document.getElementById("stuFilterPills")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-stu-filter]");
+    if (!btn) return;
+    studentFilter = btn.dataset.stuFilter;
+    document.querySelectorAll("#stuFilterPills .pill").forEach((p) => {
+      p.classList.toggle("active", p.dataset.stuFilter === studentFilter);
+    });
+    renderStudents();
+  });
+
+  document.getElementById("studentsTableBody")?.addEventListener("click", (e) => {
+    const attendId = e.target.dataset.stuAttend;
+    if (attendId) {
+      openAttendanceModal(attendId);
+      return;
+    }
+    const payId = e.target.dataset.stuPay;
+    if (payId) {
+      openTuitionPayModal(payId);
+      return;
+    }
+    const editId = e.target.dataset.stuEdit;
+    if (editId) {
+      const stu = state.students.find((s) => s.id === editId);
+      if (stu) {
+        document.getElementById("stuEditId").value = stu.id;
+        document.getElementById("stuName").value = stu.name;
+        document.getElementById("stuPhone").value = stu.phone || "";
+        document.getElementById("stuStartDate").value = stu.startDate || "";
+        populateStudentPackageOptions();
+        if (stu.packageId && Array.from(document.getElementById("stuPackageId").options).some((o) => o.value === stu.packageId)) {
+          document.getElementById("stuPackageId").value = stu.packageId;
+        }
+        document.getElementById("stuTotalSessions").value = stu.totalSessions || 5;
+        document.getElementById("stuTuitionFee").value = formatMoneyInput(stu.tuitionFee);
+        document.getElementById("studentFormTitle").textContent = `Chỉnh sửa: ${stu.name}`;
+        document.getElementById("btnSaveStudent").textContent = "Cập nhật học viên";
+        document.getElementById("btnCancelStuEdit").classList.remove("hidden");
+        document.getElementById("stuName").focus();
+      }
+      return;
+    }
+    const delId = e.target.dataset.stuDel;
+    if (delId) {
+      state.students = state.students.filter((s) => s.id !== delId);
+      saveState();
+      renderStudents();
+      postToSheets({ action: "deleteStudent", id: delId });
+      showToast("Đã xóa học viên");
+    }
+  });
+
+  // Attendance Modal
+  const resetAttEdit = () => {
+    document.getElementById("attEditSessionId").value = "";
+    document.getElementById("btnSaveAtt").textContent = "+ Ghi nhận buổi học";
+    document.getElementById("btnCancelAttEdit").classList.add("hidden");
+  };
+
+  document.getElementById("btnCloseAttModal")?.addEventListener("click", () => {
+    document.getElementById("attendanceModal").classList.add("hidden");
+  });
+  document.getElementById("btnCancelAttEdit")?.addEventListener("click", () => {
+    const stuId = document.getElementById("attStudentId").value;
+    const stu = state.students.find((s) => s.id === stuId);
+    resetAttEdit();
+    document.getElementById("attDate").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("attNote").value = `Buổi ${(stu?.sessions?.length || 0) + 1}: `;
+  });
+
+  document.getElementById("attendanceForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const stuId = document.getElementById("attStudentId").value;
+    const stu = state.students.find((s) => s.id === stuId);
+    if (!stu) return;
+    if (!Array.isArray(stu.sessions)) stu.sessions = [];
+    const editSesId = document.getElementById("attEditSessionId").value;
+    const date = document.getElementById("attDate").value;
+    const note = document.getElementById("attNote").value.trim();
+
+    if (editSesId) {
+      const ses = stu.sessions.find((s) => s.id === editSesId);
+      if (ses) {
+        ses.date = date;
+        ses.note = note;
+      }
+      resetAttEdit();
+      showToast("Đã cập nhật buổi học");
+    } else {
+      stu.sessions.push({ id: `ses-${Date.now()}`, date, note });
+      showToast(`Đã điểm danh +1 buổi cho ${stu.name}`);
+    }
+    saveState();
+    document.getElementById("attModalTitle").textContent = `Điểm danh: ${stu.name} (${stu.sessions.length}/${stu.totalSessions} buổi)`;
+    document.getElementById("attNote").value = `Buổi ${stu.sessions.length + 1}: `;
+    renderAttendanceHistory(stu.id);
+    renderStudents();
+    postToSheets({ action: "saveStudent", item: stu });
+  });
+
+  document.getElementById("attHistoryList")?.addEventListener("click", (e) => {
+    const stuId = document.getElementById("attStudentId").value;
+    const stu = state.students.find((s) => s.id === stuId);
+    if (!stu) return;
+    const editSesId = e.target.dataset.attEdit;
+    if (editSesId) {
+      const ses = (stu.sessions || []).find((s) => s.id === editSesId);
+      if (ses) {
+        document.getElementById("attEditSessionId").value = ses.id;
+        document.getElementById("attDate").value = ses.date;
+        document.getElementById("attNote").value = ses.note;
+        document.getElementById("btnSaveAtt").textContent = "Lưu sửa buổi";
+        document.getElementById("btnCancelAttEdit").classList.remove("hidden");
+        document.getElementById("attNote").focus();
+      }
+      return;
+    }
+    const delSesId = e.target.dataset.attDel;
+    if (delSesId) {
+      stu.sessions = (stu.sessions || []).filter((s) => s.id !== delSesId);
+      saveState();
+      document.getElementById("attModalTitle").textContent = `Điểm danh: ${stu.name} (${stu.sessions.length}/${stu.totalSessions} buổi)`;
+      renderAttendanceHistory(stu.id);
+      renderStudents();
+      postToSheets({ action: "saveStudent", item: stu });
+      showToast("Đã xóa buổi học");
+    }
+  });
+
+  // Tuition Quick Pay Modal (creates real Nhật ký Thu row)
+  document.getElementById("btnClosePayModal")?.addEventListener("click", () => {
+    document.getElementById("tuitionPayModal").classList.add("hidden");
+  });
+
+  document.getElementById("tuitionPayForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const stuId = document.getElementById("payStudentId").value;
+    const stu = state.students.find((s) => s.id === stuId);
+    if (!stu) return;
+    const date = document.getElementById("payDate").value;
+    const amount = parseMoneyInput(document.getElementById("payAmount").value);
+    const accountId = document.getElementById("payAccountId").value;
+    const noteText = document.getElementById("payNote").value.trim();
+    if (amount <= 0) {
+      showToast("Vui lòng nhập số tiền lớn hơn 0");
+      return;
+    }
+
+    const newInc = {
+      id: `i-${Date.now()}`,
+      date,
+      customer: `${stu.name}${stu.phone ? ` - ${stu.phone}` : ""}`,
+      dressCode: "",
+      category: "Dạy học",
+      studentId: stu.id,
+      listPrice: amount,
+      discount: 0,
+      deposit: 0,
+      depositStatus: "Không có",
+      accountId,
+      note: `Học phí ${stu.packageName}${noteText ? ` • ${noteText}` : ""}`
+    };
+    state.incomes.push(newInc);
+    saveState();
+    document.getElementById("tuitionPayModal").classList.add("hidden");
+    renderAll();
+    postToSheets({ action: "addIncome", items: [newInc] });
+    showToast(`Đã thu ${formatVND(amount)} học phí của ${stu.name} & ghi vào Nhật ký Thu`);
+  });
 
   // CSV Exports
   document.getElementById("btnExportIncome").addEventListener("click", () => {
